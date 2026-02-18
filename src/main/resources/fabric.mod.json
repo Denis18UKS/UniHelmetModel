@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "uni_workwear_models",
+  "name": "${mod_name}",
+  "version": "${mod_version}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "icon": "assets/uni_workwear_models/icon.png",
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.dvsh_mods.uni_workwear_models.UniWorkwearModels"],
+    "client": ["com.dvsh_mods.uni_workwear_models.client.ClientEvents"]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=21",
+    "geckolib": "*"
+  },
+  "suggests": {"another-mod": "*"}
+}

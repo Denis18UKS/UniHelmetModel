@@ -1,0 +1,84 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "bipedHead",
+					"pivot": [0, 24, 0]
+				},
+				{
+					"name": "armorHead",
+					"parent": "bipedHead",
+					"pivot": [0, 24, 0],
+					"cubes": [
+						{"origin": [-4, 24, -4], "size": [8, 8, 8], "inflate": 0.1, "uv": [0, 16]},
+						{"origin": [-4, 24, -4], "size": [8, 8, 8], "inflate": 0.1, "uv": [0, 16]}
+					]
+				},
+				{
+					"name": "hair01",
+					"parent": "armorHead",
+					"pivot": [4, 31.5, 0],
+					"cubes": [
+						{"origin": [3, 30, -1], "size": [2, 3, 2], "inflate": 0.1, "uv": [24, 19]}
+					]
+				},
+				{
+					"name": "hair02",
+					"parent": "hair01",
+					"pivot": [5, 32, 0],
+					"cubes": [
+						{
+							"origin": [5, 22, -1],
+							"size": [2, 10, 2],
+							"uv": {
+								"north": {"uv": [34, 24], "uv_size": [2, 8]},
+								"east": {"uv": [32, 24], "uv_size": [2, 8]},
+								"south": {"uv": [38, 24], "uv_size": [2, 8]},
+								"west": {"uv": [36, 24], "uv_size": [2, 8]},
+								"up": {"uv": [34, 22], "uv_size": [2, 2]},
+								"down": {"uv": [36, 24], "uv_size": [2, -2]}
+							}
+						}
+					]
+				},
+				{
+					"name": "hair2",
+					"parent": "armorHead",
+					"pivot": [-4, 31.5, 0],
+					"cubes": [
+						{"origin": [-5, 30, -1], "size": [2, 3, 2], "inflate": 0.1, "uv": [24, 19], "mirror": true}
+					]
+				},
+				{
+					"name": "hair3",
+					"parent": "hair2",
+					"pivot": [-5, 32, 0],
+					"cubes": [
+						{
+							"origin": [-7, 22, -1],
+							"size": [2, 10, 2],
+							"uv": {
+								"north": {"uv": [36, 24], "uv_size": [-2, 8]},
+								"east": {"uv": [38, 24], "uv_size": [-2, 8]},
+								"south": {"uv": [40, 24], "uv_size": [-2, 8]},
+								"west": {"uv": [34, 24], "uv_size": [-2, 8]},
+								"up": {"uv": [36, 22], "uv_size": [-2, 2]},
+								"down": {"uv": [38, 24], "uv_size": [-2, -2]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

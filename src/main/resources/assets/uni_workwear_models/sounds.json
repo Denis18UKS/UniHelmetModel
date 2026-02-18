@@ -1,0 +1,38 @@
+{
+    "gorgona_hiss": {
+        "subtitle": "subtitle.uni_workwear_models.gorgona_hiss",
+        "sounds": [
+            "uni_workwear_models:gorgona_hiss"
+        ]
+    },
+    "super_mario_jump": {
+        "subtitle": "subtitle.uni_workwear_models.super_mario_jump",
+        "sounds": [
+            "uni_workwear_models:super_mario_jump"
+        ]
+    },
+    "super_mario_bros_mushroom": {
+        "subtitle": "subtitle.uni_workwear_models.super_mario_bros_mushroom",
+        "sounds": [
+            "uni_workwear_models:super_mario_bros_mushroom"
+        ]
+    },
+    "flight_up": {
+        "subtitle": "subtitle.uni_workwear_models.flight_up",
+        "sounds": [
+            "uni_workwear_models:flight_up"
+        ]
+    },
+    "fall": {
+        "subtitle": "subtitle.uni_workwear_models.fall",
+        "sounds": [
+            "uni_workwear_models:fall"
+        ]
+    },
+    "screamer": {
+        "subtitle": "subtitle.uni_workwear_models.screamer",
+        "sounds": [
+            "uni_workwear_models:screamer"
+        ]
+    }
+}

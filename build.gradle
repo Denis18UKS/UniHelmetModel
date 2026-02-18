@@ -1,0 +1,87 @@
+plugins {
+	id 'fabric-loom' version '1.15.3'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {archivesName = project.archives_base_name}
+
+repositories {
+    maven {
+        name = "GeckoLib"
+        url = uri("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/")
+    }
+
+    maven {
+        name = "Ladysnake Mods"
+        url = "https://maven.ladysnake.org/releases"
+    }
+}
+
+fabricApi {configureDataGeneration()}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.3"
+    modImplementation "org.ladysnake:satin:2.0.0"
+}
+
+processResources {
+    def props = [
+            mod_version       : mod_version,
+            mod_name          : mod_name,
+            mod_description   : mod_description,
+            mod_authors       : mod_authors,
+            minecraft_version : minecraft_version,
+            loader_version    : loader_version,
+            fabric_version    : fabric_version,
+            archives_base_name: archives_base_name
+    ]
+    props.each { k, v -> inputs.property(k, v) }
+    filteringCharset = "UTF-8"
+    filesMatching("fabric.mod.json") {expand props}
+}
+
+tasks.withType(JavaCompile).configureEach {it.options.release = 21}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+	repositories {}
+}
+
+loom {
+    runs {
+        client {
+            client()
+            ideConfigGenerated = true
+            runDir = "run"
+
+            vmArgs "-Xmx6G", "-Xms2G"
+
+            property "sodium.checks.skipLwjglVersionCheck", "true"
+
+            if (project.hasProperty('local_player')) {
+                def playerConfig = project.property('local_player').toString().split(',')
+                if (playerConfig.length >= 2) {
+                    programArgs "--username", playerConfig[0].trim(), "--uuid", playerConfig[1].trim()
+                }
+            }
+        }
+    }
+}

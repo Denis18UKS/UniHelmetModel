@@ -1,0 +1,13 @@
+package com.dvsh_mods.uni_workwear_models.armor.render;
+
+import com.dvsh_mods.uni_workwear_models.armor.item.SamantaHairItem;
+import net.minecraft.util.Identifier;
+import software.bernie.geckolib.model.DefaultedItemGeoModel;
+import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+
+public final class SamantaHairArmorRenderer extends GeoArmorRenderer<SamantaHairItem> {
+    public SamantaHairArmorRenderer() {
+        super(new DefaultedItemGeoModel<>(Identifier.of(MOD_ID, "armor/samanta_hair")));
+    }
+}

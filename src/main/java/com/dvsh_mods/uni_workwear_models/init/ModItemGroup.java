@@ -1,0 +1,33 @@
+package com.dvsh_mods.uni_workwear_models.init;
+
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+
+public class ModItemGroup {
+    public static ItemGroup ITEM_GROUP;
+
+    public static void init() {
+        ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
+                Identifier.of(MOD_ID, "uni_workwear_models_items"),
+                FabricItemGroup.builder()
+                        .displayName(Text.translatable("itemGroup.uni_workwear_models.uni_workwear_models"))
+                        .icon(() -> new ItemStack(ModArmors.SONIC_X_HAIR))
+                        .entries((enabledFeatures, entries) -> {
+                            addHairs(entries);
+                        }).build()
+        );
+    }
+
+    private static void addHairs(ItemGroup.Entries entries) {
+        entries.add(ModArmors.SONIC_X_HAIR);
+        entries.add(ModArmors.GORGONA_HAIR);
+        entries.add(ModArmors.SAMANTA_HAIR);
+        entries.add(ModArmors.GERTY_HAIR);
+    }
+}

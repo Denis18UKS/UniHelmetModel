@@ -1,0 +1,80 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4.5,
+				"visible_bounds_offset": [0, 1.75, 0]
+			},
+			"bones": [
+				{
+					"name": "bone",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-16, 0, -1], "size": [32, 48, 2], "inflate": 0.1, "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "steklo1",
+					"parent": "bone",
+					"pivot": [-14, 46, 0.2],
+					"cubes": [
+						{"origin": [-16, 33, -0.8], "size": [16, 15, 0], "uv": [0, 50]}
+					]
+				},
+				{
+					"name": "steklo2",
+					"parent": "bone",
+					"pivot": [7, 46, 0.2],
+					"cubes": [
+						{"origin": [-2, 31, -0.8], "size": [18, 17, 0], "uv": [32, 50]}
+					]
+				},
+				{
+					"name": "steklo3",
+					"parent": "bone",
+					"pivot": [-14, 33, 0.2],
+					"cubes": [
+						{"origin": [-16, 18, -0.8], "size": [19, 21, 0], "uv": [0, 67]}
+					]
+				},
+				{
+					"name": "steklo4",
+					"parent": "bone",
+					"pivot": [14, 27, 0.2],
+					"cubes": [
+						{"origin": [-1, 14, -0.8], "size": [17, 27, 0], "uv": [38, 67]}
+					]
+				},
+				{
+					"name": "steklo5",
+					"parent": "bone",
+					"pivot": [-14, 14, 0.2],
+					"cubes": [
+						{"origin": [-16, 0, -0.8], "size": [17, 28, 0], "uv": [0, 88]}
+					]
+				},
+				{
+					"name": "steklo6",
+					"parent": "bone",
+					"pivot": [14, 8, 0.2],
+					"cubes": [
+						{"origin": [-1, 0, -0.8], "size": [17, 18, 0], "uv": [34, 94]}
+					]
+				},
+				{
+					"name": "steklo7",
+					"parent": "bone",
+					"pivot": [-3, 2, 0],
+					"cubes": [
+						{"origin": [-16, 0, -0.8], "size": [32, 13, 0], "uv": [34, 112]}
+					]
+				}
+			]
+		}
+	]
+}
