@@ -29,5 +29,6 @@ public class ModItemGroup {
         entries.add(ModArmors.GORGONA_HAIR);
         entries.add(ModArmors.SAMANTA_HAIR);
         entries.add(ModArmors.GERTY_HAIR);
+        entries.add(ModArmors.SUPERMARIO_HAIR);
     }
 }

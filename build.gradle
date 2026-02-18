@@ -86,99 +86,99 @@ loom {
     }
 }
 
-// ========== КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ ==========
+// // ========== КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ ==========
 
-// Копирование собранных модов в папку mods сборки
-task copyToMods(type: Copy) {
-    dependsOn build
+// // Копирование собранных модов в папку mods сборки
+// task copyToMods(type: Copy) {
+//     dependsOn build
     
-    def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
+//     def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
     
-    // Копируем все JAR файлы из build/libs
-    from layout.buildDirectory.dir("libs")
-    include "*.jar"
-    into targetDir
+//     // Копируем все JAR файлы из build/libs
+//     from layout.buildDirectory.dir("libs")
+//     include "*.jar"
+//     into targetDir
     
-    // Сохраняем имена файлов для вывода
-    doFirst {
-        println "=" * 50
-        println "КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ"
-        println "=" * 50
-        println "Из: ${layout.buildDirectory.dir("libs").get()}"
-        println "В:  ${targetDir}"
-        println ""
-        println "Копируемые файлы:"
+//     // Сохраняем имена файлов для вывода
+//     doFirst {
+//         println "=" * 50
+//         println "КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ"
+//         println "=" * 50
+//         println "Из: ${layout.buildDirectory.dir("libs").get()}"
+//         println "В:  ${targetDir}"
+//         println ""
+//         println "Копируемые файлы:"
         
-        def files = fileTree(layout.buildDirectory.dir("libs")).matching { include "*.jar" }
-        files.each { file ->
-            println "  ✅ ${file.name}"
-        }
-    }
+//         def files = fileTree(layout.buildDirectory.dir("libs")).matching { include "*.jar" }
+//         files.each { file ->
+//             println "  ✅ ${file.name}"
+//         }
+//     }
     
-    doLast {
-        println ""
-        println "✅ Все файлы успешно скопированы!"
-        println "=" * 50
-    }
-}
+//     doLast {
+//         println ""
+//         println "✅ Все файлы успешно скопированы!"
+//         println "=" * 50
+//     }
+// }
 
-// Очистка старых версий модов в папке сборки
-task cleanMods(type: Delete) {
-    def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
+// // Очистка старых версий модов в папке сборки
+// task cleanMods(type: Delete) {
+//     def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
     
-    // Удаляем все файлы этого мода, кроме текущих версий
-    delete fileTree(targetDir).matching {
-        include "${project.archives_base_name}-*.jar"
-        // Не удаляем текущие файлы (они будут перезаписаны)
-        exclude "${project.archives_base_name}-${project.mod_version}.jar"
-        exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
-    }
+//     // Удаляем все файлы этого мода, кроме текущих версий
+//     delete fileTree(targetDir).matching {
+//         include "${project.archives_base_name}-*.jar"
+//         // Не удаляем текущие файлы (они будут перезаписаны)
+//         exclude "${project.archives_base_name}-${project.mod_version}.jar"
+//         exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
+//     }
     
-    doFirst {
-        println ""
-        println "Очистка старых версий мода в: ${targetDir}"
+//     doFirst {
+//         println ""
+//         println "Очистка старых версий мода в: ${targetDir}"
         
-        def filesToDelete = fileTree(targetDir).matching {
-            include "${project.archives_base_name}-*.jar"
-            exclude "${project.archives_base_name}-${project.mod_version}.jar"
-            exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
-        }
+//         def filesToDelete = fileTree(targetDir).matching {
+//             include "${project.archives_base_name}-*.jar"
+//             exclude "${project.archives_base_name}-${project.mod_version}.jar"
+//             exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
+//         }
         
-        if (filesToDelete.isEmpty()) {
-            println "  Нет старых версий для удаления"
-        } else {
-            println "  Удаляемые файлы:"
-            filesToDelete.each { file ->
-                println "    🗑️ ${file.name}"
-            }
-        }
-    }
-}
+//         if (filesToDelete.isEmpty()) {
+//             println "  Нет старых версий для удаления"
+//         } else {
+//             println "  Удаляемые файлы:"
+//             filesToDelete.each { file ->
+//                 println "    🗑️ ${file.name}"
+//             }
+//         }
+//     }
+// }
 
-// Связать задачи: после сборки копируем, потом очищаем
-build.finalizedBy copyToMods
-copyToMods.finalizedBy cleanMods
+// // Связать задачи: после сборки копируем, потом очищаем
+// build.finalizedBy copyToMods
+// copyToMods.finalizedBy cleanMods
 
-// Для удобства можно добавить отдельную команду
-task deploy {
-    dependsOn build
-    dependsOn copyToMods
-    dependsOn cleanMods
-    tasks.findByName('copyToMods').mustRunAfter build
-    tasks.findByName('cleanMods').mustRunAfter copyToMods
+// // Для удобства можно добавить отдельную команду
+// task deploy {
+//     dependsOn build
+//     dependsOn copyToMods
+//     dependsOn cleanMods
+//     tasks.findByName('copyToMods').mustRunAfter build
+//     tasks.findByName('cleanMods').mustRunAfter copyToMods
     
-    doFirst {
-        println ""
-        println "=" * 50
-        println "ЗАПУСК ПОЛНОГО РАЗВЕРТЫВАНИЯ МОДА"
-        println "=" * 50
-    }
-}
+//     doFirst {
+//         println ""
+//         println "=" * 50
+//         println "ЗАПУСК ПОЛНОГО РАЗВЕРТЫВАНИЯ МОДА"
+//         println "=" * 50
+//     }
+// }
 
-// Дополнительная информация при сборке
-tasks.build.doFirst {
-    println ""
-    println "=" * 50
-    println "СБОРКА МОДА ${project.archives_base_name} версии ${project.mod_version}"
-    println "=" * 50
-}
+// // Дополнительная информация при сборке
+// tasks.build.doFirst {
+//     println ""
+//     println "=" * 50
+//     println "СБОРКА МОДА ${project.archives_base_name} версии ${project.mod_version}"
+//     println "=" * 50
+// }

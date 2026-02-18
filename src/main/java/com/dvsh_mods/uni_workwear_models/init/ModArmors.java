@@ -15,6 +15,7 @@ public class ModArmors {
     public static Item GORGONA_HAIR;
     public static Item SAMANTA_HAIR;
     public static Item GERTY_HAIR;
+    public static Item SUPERMARIO_HAIR;
 
     private static Item.Settings armorSettings() {
         return new Item.Settings().maxCount(1);
@@ -54,6 +55,11 @@ public class ModArmors {
         GERTY_HAIR = registerItem(
                 "gerty_hair",
                 new GertyHairItem(material, HELMET, armorSettings())
+        );
+
+        SUPERMARIO_HAIR = registerItem(
+                "super_mario_hair",
+                new SuperMarioHairItem(material, HELMET, armorSettings())
         );
     }
 }

@@ -8,6 +8,6 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 
 public final class SonicHairArmorRenderer extends GeoArmorRenderer<SonicHairItem> {
     public SonicHairArmorRenderer() {
-        super(new DefaultedItemGeoModel<>(Identifier.of(MOD_ID, "armor/sonic_hair_texture")));
+        super(new DefaultedItemGeoModel<>(Identifier.of(MOD_ID, "armor/sonic_hair")));
     }
 }
