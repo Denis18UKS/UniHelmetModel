@@ -26,7 +26,6 @@ public class ClientEvents implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 SamantaGlitch.INSTANCE.active = payload.active();
-                // ЗВУК УДАЛЕН
             });
         });
 
