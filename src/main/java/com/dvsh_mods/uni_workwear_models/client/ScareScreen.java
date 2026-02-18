@@ -14,7 +14,7 @@ public class ScareScreen extends Screen {
 
     // ========== НАСТРОЙКИ ВРЕМЕНИ ==========
     // Время показа скримера в тиках (20 тиков = 1 секунда)
-    private static final int SCARE_DURATION_TICKS = 100; // 3 секунды (было 40 = 2 секунды)
+    private static final int SCARE_DURATION_TICKS = 200;
     // ========================================
 
     private int ticks = 0;
