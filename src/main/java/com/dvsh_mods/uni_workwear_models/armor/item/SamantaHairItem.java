@@ -1,11 +1,11 @@
 package com.dvsh_mods.uni_workwear_models.armor.item;
 
 import com.dvsh_mods.uni_workwear_models.armor.render.SamantaHairArmorRenderer;
-
 import com.dvsh_mods.uni_workwear_models.config.ScreamerConfig;
 import com.dvsh_mods.uni_workwear_models.network.ScareType;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
+import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -41,11 +41,15 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     // ========== НАСТРОЙКИ СКРИМЕРОВ ==========
-    // Минимальный интервал между скримерами (в тиках) - 20 тиков = 1 секунда
     private static final int SCARE_MIN_INTERVAL = 20 * 10; // 10 секунд
-    // Максимальный интервал между скримерами (в тиках)
     private static final int SCARE_MAX_INTERVAL = 20 * 30; // 30 секунд
     // ========================================
+
+    // ========== НАСТРОЙКИ ГЛИТЧА ==========
+    private static final int GLITCH_MIN_INTERVAL = 20 * 5;  // 5 секунд
+    private static final int GLITCH_MAX_INTERVAL = 20 * 15; // 15 секунд
+    private static final int GLITCH_DURATION = 20 * 3;      // 3 секунды
+    // =======================================
 
     private static final int REQUIRED_TICKS = 20 * 30; // 30 секунд
     private static final double RADIUS = 10.0;
@@ -56,6 +60,13 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
     // playerUUID -> (mobUUID -> ticksLooking)
     private static final Map<UUID, Map<UUID, Integer>> LOOK_TIMERS = new HashMap<>();
     private static final Map<UUID, Integer> SCARE_TIMER = new HashMap<>();
+    
+    // таймеры для глитча
+    private static final Map<UUID, Integer> GLITCH_TIMER = new HashMap<>();
+    private static final Map<UUID, Integer> GLITCH_ACTIVE_TIMER = new HashMap<>();
+    
+    // НОВОЕ: отслеживаем, был ли уже активирован первый глитч
+    private static final Set<UUID> FIRST_GLITCH_DONE = new HashSet<>();
 
     private static boolean registered = false;
 
@@ -74,6 +85,14 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
                 if (!isWearing(player)) {
                     LOOK_TIMERS.remove(player.getUuid());
                     SCARE_TIMER.remove(player.getUuid());
+                    GLITCH_TIMER.remove(player.getUuid());
+                    GLITCH_ACTIVE_TIMER.remove(player.getUuid());
+                    FIRST_GLITCH_DONE.remove(player.getUuid()); // Очищаем флаг
+                    
+                    // Отправляем сигнал на клиент, чтобы выключить глитч
+                    if (player.networkHandler != null) {
+                        ServerPlayNetworking.send(player, new GlitchPayload(false));
+                    }
                     continue;
                 }
 
@@ -82,7 +101,7 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
                 // 🌑 Принудительная ночь
                 world.setTimeOfDay(18000);
 
-                // 👁 Таймер скримера с использованием констант интервала
+                // 👁 Таймер скримера
                 int scareTick = SCARE_TIMER.getOrDefault(player.getUuid(), 0) + 1;
                 if (scareTick > randomBetween(SCARE_MIN_INTERVAL, SCARE_MAX_INTERVAL)) {
                     triggerScare(player);
@@ -90,7 +109,43 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
                 }
                 SCARE_TIMER.put(player.getUuid(), scareTick);
 
-                // ===== Механика взгляда (без влияния на движение мобов) =====
+                // ===== Автоматический глитч =====
+                int glitchActive = GLITCH_ACTIVE_TIMER.getOrDefault(player.getUuid(), 0);
+                
+                // НОВОЕ: если игрок только что надел прическу и первый глитч еще не был активирован
+                if (!FIRST_GLITCH_DONE.contains(player.getUuid())) {
+                    // Активируем глитч мгновенно
+                    GLITCH_ACTIVE_TIMER.put(player.getUuid(), GLITCH_DURATION);
+                    FIRST_GLITCH_DONE.add(player.getUuid());
+                    
+                    // Отправляем сигнал на клиент
+                    if (player.networkHandler != null) {
+                        ServerPlayNetworking.send(player, new GlitchPayload(true));
+                    }
+                }
+                
+                if (glitchActive > 0) {
+                    // Глитч активен
+                    GLITCH_ACTIVE_TIMER.put(player.getUuid(), glitchActive - 1);
+                    
+                    // Отправляем сигнал на клиент, если глитч только начался (но не для первого, который уже отправили)
+                    if (glitchActive == GLITCH_DURATION && player.networkHandler != null && FIRST_GLITCH_DONE.contains(player.getUuid())) {
+                        ServerPlayNetworking.send(player, new GlitchPayload(true));
+                    }
+                } else {
+                    // Глитч не активен - обновляем таймер до следующего глитча
+                    int glitchTimer = GLITCH_TIMER.getOrDefault(player.getUuid(), 0) + 1;
+                    
+                    if (glitchTimer > randomBetween(GLITCH_MIN_INTERVAL, GLITCH_MAX_INTERVAL)) {
+                        // Активируем глитч
+                        GLITCH_ACTIVE_TIMER.put(player.getUuid(), GLITCH_DURATION);
+                        glitchTimer = 0;
+                    }
+                    GLITCH_TIMER.put(player.getUuid(), glitchTimer);
+                }
+                // ======================================
+
+                // ===== Механика взгляда =====
                 updateLookMechanic(player, world);
             }
             
@@ -113,7 +168,7 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
         List<MobEntity> mobs = world.getEntitiesByClass(
                 MobEntity.class,
                 new Box(player.getBlockPos()).expand(RADIUS),
-                mob -> mob.isAlive() && !MARKED_FOR_DEATH.contains(mob.getUuid()) // Не обрабатываем уже отмеченных
+                mob -> mob.isAlive() && !MARKED_FOR_DEATH.contains(mob.getUuid())
         );
 
         Map<UUID, Integer> playerTimers =
@@ -125,37 +180,30 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
             Vec3d toMob = mob.getBoundingBox().getCenter().subtract(eyePos).normalize();
             double dot = lookVec.dotProduct(toMob);
 
-            // Проверяем, смотрит ли игрок на моба и есть ли прямая видимость
             if (dot > DOT_THRESHOLD && player.canSee(mob)) {
                 stillLooking.add(mob.getUuid());
 
                 int ticks = playerTimers.getOrDefault(mob.getUuid(), 0) + 1;
                 playerTimers.put(mob.getUuid(), ticks);
 
-                // Визуальный индикатор прогресса (красные частицы вокруг моба)
                 if (ticks % 10 == 0) {
                     spawnProgressParticles(world, mob, ticks / (float) REQUIRED_TICKS);
                 }
 
-                // Проверяем, достигнут ли лимит времени
                 if (ticks >= REQUIRED_TICKS) {
-                    // Отмечаем моба для смерти и удаляем из таймеров
                     MARKED_FOR_DEATH.add(mob.getUuid());
                     playerTimers.remove(mob.getUuid());
-                    
-                    // Запускаем процесс смерти (с остановкой и частицами)
                     killMob(world, mob);
                 }
             }
         }
 
-        // Удаляем таймеры для мобов, на которых игрок больше не смотрит
         playerTimers.keySet().removeIf(uuid -> !stillLooking.contains(uuid));
     }
 
     private static void spawnProgressParticles(ServerWorld world, MobEntity mob, float progress) {
         Vec3d pos = mob.getPos();
-        int count = (int) (5 + 15 * progress); // Больше частиц ближе к завершению
+        int count = (int) (5 + 15 * progress);
         
         DustParticleEffect red = new DustParticleEffect(new Vector3f(1f, 0f, 0f), 1.2f);
         
@@ -191,14 +239,10 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
     private static void killMob(ServerWorld world, MobEntity mob) {
         Vec3d pos = mob.getPos();
 
-        // 🛑 Останавливаем моба ТОЛЬКО в момент смерти
         mob.setVelocity(Vec3d.ZERO);
         mob.velocityModified = true;
-        
-        // Добавляем эффект замедления для визуальной остановки
-        mob.setAiDisabled(true); // Отключаем AI чтобы точно стоял
+        mob.setAiDisabled(true);
 
-        // 🔴 Усиленная красная вспышка
         DustParticleEffect red = new DustParticleEffect(new Vector3f(1f, 0f, 0f), 2.5f);
 
         for (int i = 0; i < 120; i++) {
@@ -219,7 +263,6 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
             );
         }
 
-        // Дополнительные частицы для эффекта
         for (int i = 0; i < 60; i++) {
             world.spawnParticles(
                 red,
@@ -234,10 +277,7 @@ public final class SamantaHairItem extends ArmorItem implements GeoItem {
             );
         }
 
-        // 💀 Удаляем моба
         mob.discard();
-        
-        // Убираем из множества отмеченных (хотя моб уже удален)
         MARKED_FOR_DEATH.remove(mob.getUuid());
     }
 
