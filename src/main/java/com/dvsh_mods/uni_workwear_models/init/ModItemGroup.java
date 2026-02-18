@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.item.Items;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
@@ -17,7 +18,7 @@ public class ModItemGroup {
                 Identifier.of(MOD_ID, "uni_workwear_models_items"),
                 FabricItemGroup.builder()
                         .displayName(Text.translatable("itemGroup.uni_workwear_models.uni_workwear_models"))
-                        .icon(() -> new ItemStack(ModArmors.SONIC_X_HAIR))
+                        .icon(() -> new ItemStack(Items.DIAMOND))
                         .entries((enabledFeatures, entries) -> {
                             addHairs(entries);
                         }).build()
