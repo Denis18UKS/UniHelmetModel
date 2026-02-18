@@ -16,6 +16,10 @@ public class ModArmors {
     public static Item SAMANTA_HAIR;
     public static Item GERTY_HAIR;
     public static Item SUPERMARIO_HAIR;
+    public static Item LADYBAG_HAIR;
+    public static Item CATNOIR_HAIR;
+    public static Item TANOS_HAIR;
+    public static Item RICK_HAIR;
 
     private static Item.Settings armorSettings() {
         return new Item.Settings().maxCount(1);
@@ -37,29 +41,16 @@ public class ModArmors {
     }
 
     private static void initHairArmors(RegistryEntry<ArmorMaterial> material) {
-        SONIC_X_HAIR = registerItem(
-                "sonic_hair",
-                new SonicHairItem(material, HELMET, armorSettings())
-        );
 
-        GORGONA_HAIR = registerItem(
-                "gorgona_hair",
-                new GorgonaHairItem(material, HELMET, armorSettings())
-        );
+        SONIC_X_HAIR = registerItem("sonic_hair",new SonicHairItem(material, HELMET, armorSettings()));
+        GORGONA_HAIR = registerItem("gorgona_hair", new GorgonaHairItem(material, HELMET, armorSettings()));
+        SAMANTA_HAIR = registerItem("samanta_hair", new SamantaHairItem(material, HELMET, armorSettings()));
+        GERTY_HAIR = registerItem("gerty_hair", new GertyHairItem(material, HELMET, armorSettings()));
+        SUPERMARIO_HAIR = registerItem("super_mario_hair", new SuperMarioHairItem(material, HELMET, armorSettings()));
+        LADYBAG_HAIR = registerItem("ladybag_hair", new LadybagHairItem(material, HELMET, armorSettings()));
+        CATNOIR_HAIR = registerItem("catnoir_hair", new CatNoirHairItem(material, HELMET, armorSettings()));
+        TANOS_HAIR = registerItem("tanos_hair", new TanosHairItem(material, HELMET, armorSettings()));
+        RICK_HAIR = registerItem("rick_hair", new RickHairItem(material, HELMET, armorSettings()));
 
-        SAMANTA_HAIR = registerItem(
-                "samanta_hair",
-                new SamantaHairItem(material, HELMET, armorSettings())
-        );
-
-        GERTY_HAIR = registerItem(
-                "gerty_hair",
-                new GertyHairItem(material, HELMET, armorSettings())
-        );
-
-        SUPERMARIO_HAIR = registerItem(
-                "super_mario_hair",
-                new SuperMarioHairItem(material, HELMET, armorSettings())
-        );
     }
 }
