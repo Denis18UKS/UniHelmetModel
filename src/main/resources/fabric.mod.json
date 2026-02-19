@@ -16,7 +16,7 @@
       "com.dvsh_mods.uni_workwear_models.client.UniWorkwearModelsClient"
     ]
   },
-  "mixins": ["mixins.uni_workwear_models.json"],
+  "mixins": ["uni_helmet_model.mixins.json"],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",

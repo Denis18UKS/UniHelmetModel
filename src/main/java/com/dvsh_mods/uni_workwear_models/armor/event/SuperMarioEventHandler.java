@@ -12,18 +12,15 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 
 public class SuperMarioEventHandler {
     
     public static void register() {
-        // Обработка атаки с руки (домаживание)
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (!world.isClient && entity instanceof LivingEntity target) {
                 ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
                 if (helmet.getItem() instanceof SuperMarioHairItem) {
                     if (target.getHealth() > 0) {
-                        // Эффекты при ударе
                         world.playSound(null, target.getX(), target.getY(), target.getZ(),
                                 SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK,
                                 SoundCategory.PLAYERS, 0.7F, 1.2F);
@@ -36,7 +33,6 @@ public class SuperMarioEventHandler {
                             );
                         }
                         
-                        // Небольшой отброс
                         target.takeKnockback(0.3, player.getX() - target.getX(), player.getZ() - target.getZ());
                     }
                 }
@@ -44,7 +40,6 @@ public class SuperMarioEventHandler {
             return ActionResult.PASS;
         });
         
-        // Обработка смерти мобов для выпадения монеток
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             SuperMarioHairItem.onMobDeath(entity, damageSource);
         });

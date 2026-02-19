@@ -7,8 +7,7 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.damage.DamageSource;  // Этого импорта не хватало!
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
@@ -18,6 +17,7 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -33,6 +33,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -42,9 +43,10 @@ import java.util.function.Consumer;
 public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     
-    // NBT ключи
-    private static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
-    private static final String LAST_JUMP_TIME_KEY = "LastJumpTime";
+    // NBT ключи (публичные для доступа из миксина)
+    public static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
+    public static final String LAST_JUMP_TIME_KEY = "LastJumpTime";
+    
     private static final long COOLDOWN_TICKS = 400; // 20 секунд * 20 тиков = 400 тиков
     private static final double SUPER_JUMP_VELOCITY = 1.2; // Высота ~5 блоков
 
@@ -58,9 +60,15 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
             private GeoArmorRenderer<?> renderer;
             
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
-                if (this.renderer == null)
+            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(
+                    @Nullable T livingEntity, 
+                    ItemStack itemStack, 
+                    @Nullable EquipmentSlot equipmentSlot, 
+                    @Nullable BipedEntityModel<T> original) {
+                
+                if (this.renderer == null) {
                     this.renderer = new SuperMarioHairArmorRenderer();
+                }
                 return this.renderer;
             }
         });
@@ -68,7 +76,11 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, state -> PlayState.CONTINUE));
+        controllers.add(new AnimationController<>(this, "controller", 5, this::animationPredicate));
+    }
+    
+    private PlayState animationPredicate(software.bernie.geckolib.animation.AnimationState<SuperMarioHairItem> state) {
+        return state.setAndContinue(RawAnimation.begin().thenLoop("animation.super_mario_hair.idle"));
     }
 
     @Override
@@ -76,24 +88,18 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         return this.cache;
     }
 
-    // Работа с NBT
-    private NbtCompound getOrCreateNbt(ItemStack stack) {
-        NbtComponent component = stack.get(DataComponentTypes.CUSTOM_DATA);
-        if (component == null) {
-            component = NbtComponent.of(new NbtCompound());
-            stack.set(DataComponentTypes.CUSTOM_DATA, component);
+    // Публичные методы для работы с NBT (для доступа из миксина)
+    public NbtCompound getOrCreateNbt(ItemStack stack) {
+        NbtComponent component = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+        NbtCompound nbt = component.copyNbt();
+        if (nbt.isEmpty()) {
+            nbt = new NbtCompound();
         }
-        return component.copyNbt();
+        return nbt;
     }
 
-    private void setNbt(ItemStack stack, NbtCompound nbt) {
+    public void setNbt(ItemStack stack, NbtCompound nbt) {
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
-    }
-
-    @Nullable
-    private NbtCompound getNbt(ItemStack stack) {
-        NbtComponent component = stack.get(DataComponentTypes.CUSTOM_DATA);
-        return component != null ? component.copyNbt() : null;
     }
 
     @Override
@@ -101,7 +107,6 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         tooltip.add(Text.literal("§6★ Суперсила Марио ★"));
         tooltip.add(Text.literal("§a✓ Нажмите §eG §aдля суперпрыжка (20 сек кулдаун)"));
         tooltip.add(Text.literal("§a✓ Суперпрыжок на моба §cУБИВАЕТ §aего"));
-        tooltip.add(Text.literal("§a✓ Обычный прыжок не убивает"));
         tooltip.add(Text.literal("§a✓ Нет урона от падения"));
         tooltip.add(Text.literal("§a✓ С мобов выпадают §6монетки"));
         super.appendTooltip(stack, context, tooltip, type);
@@ -110,12 +115,9 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        
-        // Только надевание предмета
         ItemStack currentHelmet = user.getEquippedStack(EquipmentSlot.HEAD);
         
         if (currentHelmet.isEmpty()) {
-            // Если слот головы пуст, надеваем предмет
             user.equipStack(EquipmentSlot.HEAD, itemStack.copy());
             itemStack.setCount(0);
             
@@ -133,13 +135,12 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     }
 
     // Метод для вызова с сервера по нажатию клавиши G
-    public static void performSuperJumpFromServer(PlayerEntity player) {
+    public static void performSuperJumpFromServer(ServerPlayerEntity player) {
         if (player == null) return;
         
         ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
-        if (!(helmet.getItem() instanceof SuperMarioHairItem)) return;
+        if (!(helmet.getItem() instanceof SuperMarioHairItem item)) return;
         
-        SuperMarioHairItem item = (SuperMarioHairItem) helmet.getItem();
         NbtCompound nbt = item.getOrCreateNbt(helmet);
         
         long currentTime = player.getWorld().getTime();
@@ -155,6 +156,9 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                 return;
             }
         }
+        
+        // Сбрасываем текущую дистанцию падения перед прыжком
+        player.fallDistance = 0;
         
         // Сохраняем время прыжка и активируем суперпрыжок
         nbt.putLong(LAST_JUMP_TIME_KEY, currentTime);
@@ -197,7 +201,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
 
     private static void spawnCoins(LivingEntity entity) {
         World world = entity.getWorld();
-        int coinCount = 3 + world.random.nextInt(5); // 3-7 монеток
+        int coinCount = 3 + world.random.nextInt(5);
         
         for (int i = 0; i < coinCount; i++) {
             ItemStack coinStack = new ItemStack(Items.GOLD_NUGGET);
@@ -234,18 +238,6 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         
         NbtCompound nbt = getOrCreateNbt(stack);
         
-        // Защита от урона при падении и проверка на мобов (через миксин теперь не обязательно, но оставим для надежности)
-        if (nbt.contains(SUPER_JUMP_ACTIVE_KEY) && nbt.getBoolean(SUPER_JUMP_ACTIVE_KEY)) {
-            // Защищаем от урона при падении
-            player.fallDistance = 0;
-            
-            // Если игрок приземлился, снимаем флаг (убийство мобов обрабатывается в миксине)
-            if (player.isOnGround()) {
-                nbt.remove(SUPER_JUMP_ACTIVE_KEY);
-                setNbt(stack, nbt);
-            }
-        }
-        
         // Показываем кулдаун если предмет в руке
         if (selected || player.getMainHandStack() == stack || player.getOffHandStack() == stack) {
             if (nbt.contains(LAST_JUMP_TIME_KEY)) {
@@ -257,7 +249,6 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                     double secondsLeft = ticksLeft / 20.0;
                     int percentage = (int)((ticksPassed * 100) / COOLDOWN_TICKS);
                     
-                    // Создаем прогресс-бар
                     StringBuilder bar = new StringBuilder();
                     for (int i = 0; i < 10; i++) {
                         if (i < percentage / 10) {
