@@ -11,9 +11,12 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.dvsh_mods.uni_workwear_models.UniWorkwearModels"],
-    "client": ["com.dvsh_mods.uni_workwear_models.client.ClientEvents"]
+    "client": [
+      "com.dvsh_mods.uni_workwear_models.client.ClientEvents",
+      "com.dvsh_mods.uni_workwear_models.client.UniWorkwearModelsClient"
+    ]
   },
-  "mixins": [],
+  "mixins": ["mixins.uni_workwear_models.json"],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",

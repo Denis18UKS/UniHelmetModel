@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.dvsh_mods.uni_workwear_models.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "SuperJumpMixin"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
