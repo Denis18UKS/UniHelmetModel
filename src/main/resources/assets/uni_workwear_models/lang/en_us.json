@@ -1,8 +1,14 @@
 {
   "itemGroup.uni_workwear_models.uni_workwear_models": "Причёски",
 
+  "item.uni_workwear_models.sonic_hair": "Причёска Соника",
   "item.uni_workwear_models.gorgona_hair": "Причёска Горгоны",
   "item.uni_workwear_models.samanta_hair": "Причёска Саманты",
-  "item.uni_workwear_models.povar_clothes_leggings": "Штаны повара",
+  "item.uni_workwear_models.gerty_hair": "Причёска Герти Гирлзз",
+  "item.uni_workwear_models.super_mario_hair": "Причёска СуперМарио",
+  "item.uni_workwear_models.ladybag_hair": "Причёска Ледибаг",
+  "item.uni_workwear_models.catnoir_hair": "Причёска Кота Нуара",
+  "item.uni_workwear_models.tanos_hair": "Причёска Таноса",
+  "item.uni_workwear_models.rick_hair": "Причёска Рика",
   "subtitles.uni_workwear_models.gorgona_hiss": "Gorgon snakes hiss"
 }
