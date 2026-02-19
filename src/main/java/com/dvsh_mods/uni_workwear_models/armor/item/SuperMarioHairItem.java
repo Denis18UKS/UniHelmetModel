@@ -7,7 +7,7 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;  // Этого импорта не хватало!
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
@@ -47,8 +47,12 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     public static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
     public static final String LAST_JUMP_TIME_KEY = "LastJumpTime";
     
-    private static final long COOLDOWN_TICKS = 400; // 20 секунд * 20 тиков = 400 тиков
+    private static final long COOLDOWN_TICKS = 100; // 20 секунд * 20 тиков = 400 тиков
     private static final double SUPER_JUMP_VELOCITY = 1.2; // Высота ~5 блоков
+    
+    // Для отслеживания последнего отправленного сообщения (чтобы не спамить)
+    private static final int MESSAGE_COOLDOWN = 10; // Отправлять сообщение каждые 10 тиков (0.5 секунды)
+    private long lastMessageTime = 0;
 
     public SuperMarioHairItem(RegistryEntry<ArmorMaterial> armorMaterial, Type type, Settings settings) {
         super(armorMaterial, type, settings);
@@ -238,28 +242,41 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         
         NbtCompound nbt = getOrCreateNbt(stack);
         
-        // Показываем кулдаун если предмет в руке
-        if (selected || player.getMainHandStack() == stack || player.getOffHandStack() == stack) {
-            if (nbt.contains(LAST_JUMP_TIME_KEY)) {
-                long lastJumpTime = nbt.getLong(LAST_JUMP_TIME_KEY);
-                long ticksPassed = world.getTime() - lastJumpTime;
+        // ВСЕГДА показываем таймер, если есть кулдаун (независимо от того, в руке предмет или нет)
+        if (nbt.contains(LAST_JUMP_TIME_KEY)) {
+            long lastJumpTime = nbt.getLong(LAST_JUMP_TIME_KEY);
+            long currentTime = world.getTime();
+            long ticksPassed = currentTime - lastJumpTime;
+            
+            if (ticksPassed < COOLDOWN_TICKS) {
+                long ticksLeft = COOLDOWN_TICKS - ticksPassed;
+                double secondsLeft = ticksLeft / 20.0;
+                int percentage = (int)((ticksPassed * 100) / COOLDOWN_TICKS);
                 
-                if (ticksPassed < COOLDOWN_TICKS) {
-                    long ticksLeft = COOLDOWN_TICKS - ticksPassed;
-                    double secondsLeft = ticksLeft / 20.0;
-                    int percentage = (int)((ticksPassed * 100) / COOLDOWN_TICKS);
-                    
-                    StringBuilder bar = new StringBuilder();
-                    for (int i = 0; i < 10; i++) {
-                        if (i < percentage / 10) {
-                            bar.append("█");
-                        } else {
-                            bar.append("░");
-                        }
+                // Создаем красивый прогресс-бар
+                StringBuilder bar = new StringBuilder("§7[");
+                int filledBars = percentage / 10;
+                for (int i = 0; i < 10; i++) {
+                    if (i < filledBars) {
+                        bar.append("§a█");
+                    } else {
+                        bar.append("§7░");
                     }
-                    
-                    player.sendMessage(Text.literal("§6Суперпрыжок: §a" + bar.toString() + " §e" + String.format("%.1f", secondsLeft) + " сек"), true);
                 }
+                bar.append("§7]");
+                
+                // Форматируем время
+                int minutes = (int)(secondsLeft / 60);
+                double seconds = secondsLeft % 60;
+                String timeFormatted;
+                if (minutes > 0) {
+                    timeFormatted = String.format("%d мин %02.0f сек", minutes, seconds);
+                } else {
+                    timeFormatted = String.format("%.1f сек", seconds);
+                }
+                
+                // Отправляем сообщение в action bar (над хотбаром) - обновляется каждый тик
+                player.sendMessage(Text.literal("§6Суперпрыжок: " + bar.toString() + " §e" + timeFormatted + " §7до окончания перезарядки"), true);
             }
         }
     }
