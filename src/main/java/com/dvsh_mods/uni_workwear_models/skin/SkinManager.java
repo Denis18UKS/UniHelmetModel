@@ -1,0 +1,72 @@
+package com.dvsh_mods.uni_workwear_models.skin;
+
+import net.minecraft.util.Identifier;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class SkinManager {
+    
+    // Хранилище выбранных скинов для игроков (UUID -> название скина)
+    private static final Map<UUID, String> playerSkins = new HashMap<>();
+    
+    // Доступные скины для роли F1xPlay
+    public static final Map<String, Identifier> FIXPLAY_SKINS = new HashMap<>();
+    
+    // Доступные скины для роли Unikrol
+    public static final Map<String, Identifier> UNIKROL_SKINS = new HashMap<>();
+    
+    static {
+        // Инициализация скинов для F1xPlay - ВСЕ В НИЖНЕМ РЕГИСТРЕ!!!
+        FIXPLAY_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_igrok.png"));
+        FIXPLAY_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_lisik.png"));
+        FIXPLAY_SKINS.put("super_cat", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_super_cat.png"));
+        FIXPLAY_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/f1xplay/science_fixplay.png"));
+        
+        // Инициализация скинов для Unikrol - ВСЕ В НИЖНЕМ РЕГИСТРЕ!!!
+        UNIKROL_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/unikrol/uni_igrok.png"));
+        UNIKROL_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/unikrol/uni_lisik.png"));
+        UNIKROL_SKINS.put("ladybag", Identifier.of("uni_workwear_models", "textures/unikrol/uni_ladybag.png"));
+        UNIKROL_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/unikrol/science_uni.png"));
+    }
+    
+    public static void setPlayerSkin(UUID playerUuid, String skinName) {
+        playerSkins.put(playerUuid, skinName);
+    }
+    
+    public static String getPlayerSkin(UUID playerUuid) {
+        return playerSkins.get(playerUuid);
+    }
+    
+    public static void resetPlayerSkin(UUID playerUuid) {
+        playerSkins.remove(playerUuid);
+    }
+    
+    public static Identifier getSkinTexture(UUID playerUuid, String playerRole) {
+        String skinName = playerSkins.get(playerUuid);
+        
+        if (skinName == null) {
+            return null;
+        }
+        
+        // Возвращаем соответствующий скин в зависимости от роли
+        if ("F1xPlay".equals(playerRole)) {
+            return FIXPLAY_SKINS.get(skinName);
+        } else if ("Unikrol".equals(playerRole)) {
+            return UNIKROL_SKINS.get(skinName);
+        }
+        
+        return null;
+    }
+    
+    // Метод для проверки доступности скина для роли
+    public static boolean isSkinValidForRole(String skinName, String role) {
+        if ("F1xPlay".equals(role)) {
+            return FIXPLAY_SKINS.containsKey(skinName);
+        } else if ("Unikrol".equals(role)) {
+            return UNIKROL_SKINS.containsKey(skinName);
+        }
+        return false;
+    }
+}

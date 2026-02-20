@@ -2,6 +2,10 @@ package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
+import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
+import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -15,6 +19,32 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         System.out.println("UniWorkwearModelsClient инициализирован");
+        
+        // Регистрируем接收 пакетов для синхронизации ролей
+        ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (payload.role() == null || payload.role().isEmpty()) {
+                    RoleStorage.removePlayer(payload.playerUuid());
+                    System.out.println("Роль сброшена для UUID: " + payload.playerUuid());
+                } else {
+                    RoleStorage.setPlayerRole(payload.playerUuid(), payload.role());
+                    System.out.println("Роль установлена: " + payload.role() + " для UUID: " + payload.playerUuid());
+                }
+            });
+        });
+        
+        // Регистрируем接收 пакетов для синхронизации скинов
+        ClientPlayNetworking.registerGlobalReceiver(SyncSkinPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (payload.skinName() == null || payload.skinName().isEmpty()) {
+                    SkinManager.resetPlayerSkin(payload.playerUuid());
+                    System.out.println("Скин сброшен для UUID: " + payload.playerUuid());
+                } else {
+                    SkinManager.setPlayerSkin(payload.playerUuid(), payload.skinName());
+                    System.out.println("Скин установлен: " + payload.skinName() + " для UUID: " + payload.playerUuid());
+                }
+            });
+        });
         
         // Регистрируем клавиши
         KeyBindings.register();

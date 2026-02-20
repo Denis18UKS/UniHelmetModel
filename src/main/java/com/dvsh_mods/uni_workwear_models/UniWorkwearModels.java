@@ -7,16 +7,22 @@ import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
+import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
+import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.text.Text;
+import net.minecraft.server.network.ServerPlayerEntity;
 
 public class UniWorkwearModels implements ModInitializer {
     public static final String MOD_ID = "uni_workwear_models";
@@ -35,6 +41,10 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
         
+        // Регистрация пакетов для синхронизации
+        PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
+        
         // Обработчик пакета суперпрыжка на сервере
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
@@ -42,7 +52,6 @@ public class UniWorkwearModels implements ModInitializer {
                 var helmet = player.getEquippedStack(EquipmentSlot.HEAD);
                 
                 if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem) {
-                    // Вызываем метод суперпрыжка
                     com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem.performSuperJumpFromServer(player);
                 } else {
                     player.sendMessage(Text.literal("§cПричёска не надета!"), true);
@@ -50,8 +59,26 @@ public class UniWorkwearModels implements ModInitializer {
             });
         });
         
+        // Синхронизация данных при входе игрока
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.getPlayer();
+            
+            // Синхронизируем роль
+            String role = RoleCommand.getPlayerRole(player);
+            if (role != null) {
+                ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
+            }
+            
+            // Синхронизируем скин
+            String skin = SkinManager.getPlayerSkin(player.getUuid());
+            if (skin != null) {
+                ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
+            }
+        });
+        
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
+        CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
     }
