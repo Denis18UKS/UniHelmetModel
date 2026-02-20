@@ -19,16 +19,16 @@ public class SkinManager {
     
     static {
         // Инициализация скинов для F1xPlay - ВСЕ В НИЖНЕМ РЕГИСТРЕ!!!
-        FIXPLAY_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_igrok.png"));
-        FIXPLAY_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_lisik.png"));
-        FIXPLAY_SKINS.put("super_cat", Identifier.of("uni_workwear_models", "textures/f1xplay/fixplay_super_cat.png"));
-        FIXPLAY_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/f1xplay/science_fixplay.png"));
+        FIXPLAY_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/skins/f1xplay/fixplay_igrok.png"));
+        FIXPLAY_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/skins/f1xplay/fixplay_lisik.png"));
+        FIXPLAY_SKINS.put("super_cat", Identifier.of("uni_workwear_models", "textures/skins/f1xplay/fixplay_super_cat.png"));
+        FIXPLAY_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/skins/f1xplay/science_fixplay.png"));
         
         // Инициализация скинов для Unikrol - ВСЕ В НИЖНЕМ РЕГИСТРЕ!!!
-        UNIKROL_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/unikrol/uni_igrok.png"));
-        UNIKROL_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/unikrol/uni_lisik.png"));
-        UNIKROL_SKINS.put("ladybag", Identifier.of("uni_workwear_models", "textures/unikrol/uni_ladybag.png"));
-        UNIKROL_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/unikrol/science_uni.png"));
+        UNIKROL_SKINS.put("igrok", Identifier.of("uni_workwear_models", "textures/skins/unikrol/uni_igrok.png"));
+        UNIKROL_SKINS.put("lisik", Identifier.of("uni_workwear_models", "textures/skins/unikrol/uni_lisik.png"));
+        UNIKROL_SKINS.put("ladybag", Identifier.of("uni_workwear_models", "textures/skins/unikrol/uni_ladybag.png"));
+        UNIKROL_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/skins/unikrol/science_uni.png"));
     }
     
     public static void setPlayerSkin(UUID playerUuid, String skinName) {
