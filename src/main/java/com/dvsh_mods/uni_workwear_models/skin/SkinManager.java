@@ -31,18 +31,32 @@ public class SkinManager {
         UNIKROL_SKINS.put("science", Identifier.of("uni_workwear_models", "textures/skins/unikrol/science_uni.png"));
     }
     
+    /**
+     * Устанавливает скин игроку
+     */
     public static void setPlayerSkin(UUID playerUuid, String skinName) {
         playerSkins.put(playerUuid, skinName);
+        System.out.println("SkinManager: установлен скин " + skinName + " для UUID: " + playerUuid);
     }
     
+    /**
+     * Получает текущий скин игрока
+     */
     public static String getPlayerSkin(UUID playerUuid) {
         return playerSkins.get(playerUuid);
     }
     
+    /**
+     * Сбрасывает скин игрока (удаляет кастомный скин)
+     */
     public static void resetPlayerSkin(UUID playerUuid) {
         playerSkins.remove(playerUuid);
+        System.out.println("SkinManager: сброшен скин для UUID: " + playerUuid);
     }
     
+    /**
+     * Получает текстуру скина для отображения
+     */
     public static Identifier getSkinTexture(UUID playerUuid, String playerRole) {
         String skinName = playerSkins.get(playerUuid);
         
@@ -50,17 +64,26 @@ public class SkinManager {
             return null;
         }
         
+        System.out.println("SkinManager: запрос текстуры для роль=" + playerRole + ", скин=" + skinName);
+        
         // Возвращаем соответствующий скин в зависимости от роли
         if ("F1xPlay".equals(playerRole)) {
-            return FIXPLAY_SKINS.get(skinName);
+            Identifier tex = FIXPLAY_SKINS.get(skinName);
+            System.out.println("SkinManager: текстура F1xPlay: " + tex);
+            return tex;
         } else if ("Unikrol".equals(playerRole)) {
-            return UNIKROL_SKINS.get(skinName);
+            Identifier tex = UNIKROL_SKINS.get(skinName);
+            System.out.println("SkinManager: текстура Unikrol: " + tex);
+            return tex;
         }
         
+        System.out.println("SkinManager: неизвестная роль: " + playerRole);
         return null;
     }
     
-    // Метод для проверки доступности скина для роли
+    /**
+     * Проверяет, доступен ли скин для роли
+     */
     public static boolean isSkinValidForRole(String skinName, String role) {
         if ("F1xPlay".equals(role)) {
             return FIXPLAY_SKINS.containsKey(skinName);

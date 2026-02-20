@@ -74,7 +74,7 @@ public class SkinSetCommand {
         
         SkinManager.setPlayerSkin(player.getUuid(), skinType);
         
-        // ОТПРАВЛЯЕМ ПАКЕТ НА КЛИЕНТ!!!
+        // Отправляем пакет на клиент
         ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skinType));
         
         source.sendMessage(Text.literal("§a[Скин] §fВаш скин установлен: §e" + skinType));
@@ -90,7 +90,7 @@ public class SkinSetCommand {
         
         if (currentSkin != null) {
             SkinManager.resetPlayerSkin(player.getUuid());
-            // ОТПРАВЛЯЕМ ПАКЕТ НА КЛИЕНТ (пустая строка для сброса)!!!
+            // Отправляем пакет на клиент для сброса
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), ""));
             source.sendMessage(Text.literal("§a[Скин] §fВаш скин сброшен на стандартный"));
         } else {
@@ -98,5 +98,10 @@ public class SkinSetCommand {
         }
         
         return 1;
+    }
+    
+    // Публичный метод для получения скина игрока
+    public static String getPlayerSkin(ServerPlayerEntity player) {
+        return SkinManager.getPlayerSkin(player.getUuid());
     }
 }

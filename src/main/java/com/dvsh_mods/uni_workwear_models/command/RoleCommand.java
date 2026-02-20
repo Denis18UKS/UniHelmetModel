@@ -40,7 +40,7 @@ public class RoleCommand {
         
         playerRoles.put(player.getUuid(), role);
         
-        // ОТПРАВЛЯЕМ ПАКЕТ НА КЛИЕНТ!!!
+        // Отправляем пакет на клиент
         ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
         
         source.sendMessage(Text.literal("§a[Роль] §fВаша роль установлена: §e" + role));
@@ -69,7 +69,7 @@ public class RoleCommand {
         
         String removedRole = playerRoles.remove(player.getUuid());
         
-        // ОТПРАВЛЯЕМ ПАКЕТ НА КЛИЕНТ (пустая строка для сброса)!!!
+        // Отправляем пакет на клиент (пустая строка для сброса)
         ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), ""));
         
         if (removedRole != null) {

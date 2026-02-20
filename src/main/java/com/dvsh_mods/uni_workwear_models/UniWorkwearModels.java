@@ -1,25 +1,26 @@
 package com.dvsh_mods.uni_workwear_models;
 
+import com.dvsh_mods.uni_workwear_models.armor.event.ArmorEquipEventHandler;
+import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
+import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
+import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
+import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
+import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
-import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
-import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
+import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
-import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
-import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
-import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.text.Text;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -76,10 +77,14 @@ public class UniWorkwearModels implements ModInitializer {
             }
         });
         
+        // Регистрация команд
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
+        
+        // Регистрация обработчиков событий
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
+        ArmorEquipEventHandler.register();
     }
 }
