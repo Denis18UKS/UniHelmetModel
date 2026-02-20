@@ -8,6 +8,7 @@ import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
+import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 
 import net.fabricmc.api.ModInitializer;
@@ -50,6 +51,7 @@ public class UniWorkwearModels implements ModInitializer {
         });
         
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
+        CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
     }
