@@ -7,6 +7,8 @@ import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
+import com.dvsh_mods.uni_workwear_models.init.ModScreens;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -71,5 +73,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 }
             }
         });
+
+        ModScreens.registerScreens();
     }
 }

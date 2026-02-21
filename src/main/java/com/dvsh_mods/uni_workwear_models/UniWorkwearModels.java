@@ -7,7 +7,9 @@ import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
+import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
+import com.dvsh_mods.uni_workwear_models.init.ModBlockGroup;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
@@ -34,6 +36,8 @@ public class UniWorkwearModels implements ModInitializer {
     public void onInitialize() {
         
         ModArmors.init();
+        ModBlocks.init();
+        ModBlockGroup.init();
         ModItemGroup.init();
         ModSounds.init();
         

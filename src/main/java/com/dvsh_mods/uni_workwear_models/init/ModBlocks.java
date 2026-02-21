@@ -1,0 +1,66 @@
+package com.dvsh_mods.uni_workwear_models.init;
+
+import com.dvsh_mods.uni_workwear_models.block.MarioCoinBlock;
+import com.dvsh_mods.uni_workwear_models.block.SonicRingBlock;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
+
+import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+
+public class ModBlocks {
+
+    // Блоки
+    public static Block MARIO_COIN;
+    public static Block SONIC_RING;
+
+    private static Item.Settings defaultItemSettings() {
+        return new Item.Settings();
+    }
+
+    private static AbstractBlock.Settings defaultBlockSettings() {
+        return AbstractBlock.Settings.create()
+                .strength(0.5f, 0.5f)
+                .requiresTool()
+                .nonOpaque();
+    }
+
+    public static <B extends Block> B registerBlock(String name, B block) {
+        return Registry.register(
+                Registries.BLOCK,
+                Identifier.of(MOD_ID, name),
+                block
+        );
+    }
+
+    public static <I extends Item> I registerBlockItem(String name, I item) {
+        return Registry.register(
+                Registries.ITEM,
+                Identifier.of(MOD_ID, name),
+                item
+        );
+    }
+
+    // УБИРАЕМ void версию, оставляем только одну версию метода
+    public static Block registerBlockWithItem(String name, Block block) {
+        registerBlock(name, block);
+        registerBlockItem(name, new BlockItem(block, defaultItemSettings()));
+        return block;
+    }
+
+    public static void init() {
+        initBlocks();
+    }
+
+    private static void initBlocks() {
+        MARIO_COIN = registerBlockWithItem("mario_coin", 
+            new MarioCoinBlock(defaultBlockSettings()));
+        
+        SONIC_RING = registerBlockWithItem("sonic_ring", 
+            new SonicRingBlock(defaultBlockSettings()));
+    }
+}
