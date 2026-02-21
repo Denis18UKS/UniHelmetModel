@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.armor.item;
 
+import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager; // ДОБАВЬТЕ ЭТОТ ИМПОРТ
 import com.dvsh_mods.uni_workwear_models.armor.render.SuperMarioHairArmorRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
@@ -47,7 +48,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     public static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
     public static final String LAST_JUMP_TIME_KEY = "LastJumpTime";
     
-    private static final long COOLDOWN_TICKS = 100; // 20 секунд * 20 тиков = 400 тиков
+    private static final long COOLDOWN_TICKS = 400; // 20 секунд * 20 тиков = 400 тиков
     private static final double SUPER_JUMP_VELOCITY = 1.2; // Высота ~5 блоков
     
     // Для отслеживания последнего отправленного сообщения (чтобы не спамить)
@@ -70,6 +71,15 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                     @Nullable EquipmentSlot equipmentSlot, 
                     @Nullable BipedEntityModel<T> original) {
                 
+                // Если это клиент и живое существо - игрок, используем динамический рендерер
+                if (livingEntity instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
+                    GeoArmorRenderer<?> dynamicRenderer = HairRenderManager.getRendererForHair(itemStack, player);
+                    if (dynamicRenderer != null) {
+                        return dynamicRenderer;
+                    }
+                }
+                
+                // Иначе используем стандартный рендерер
                 if (this.renderer == null) {
                     this.renderer = new SuperMarioHairArmorRenderer();
                 }

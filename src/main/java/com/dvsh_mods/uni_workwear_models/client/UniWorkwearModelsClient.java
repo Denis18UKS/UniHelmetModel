@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
+import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
