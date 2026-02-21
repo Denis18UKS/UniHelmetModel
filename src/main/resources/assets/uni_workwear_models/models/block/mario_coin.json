@@ -3,8 +3,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
-		"0": "block/mario_coin_texture",
-		"particle": "block/mario_coin_texture"
+		"0": "uni_workwear_models:blocks/mario_coin_texture",
+		"particle": "uni_workwear_models:blocks/mario_coin_texture"
 	},
 	"elements": [
 		{
