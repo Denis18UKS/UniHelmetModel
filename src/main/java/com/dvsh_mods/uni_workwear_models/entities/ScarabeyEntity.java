@@ -9,9 +9,9 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
@@ -22,11 +22,17 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
+public class ScarabeyEntity extends MobEntity implements GeoEntity {
 
     /* ================= DATA TRACKER ================= */
 
     private static final TrackedData<Boolean> PETRIFIED =
+            DataTracker.registerData(
+                    ScarabeyEntity.class,
+                    TrackedDataHandlerRegistry.BOOLEAN
+            );
+
+    private static final TrackedData<Boolean> ANGRY =
             DataTracker.registerData(
                     ScarabeyEntity.class,
                     TrackedDataHandlerRegistry.BOOLEAN
@@ -37,7 +43,7 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
     private final AnimatableInstanceCache cache =
             GeckoLibUtil.createInstanceCache(this);
 
-    public ScarabeyEntity(EntityType<? extends AnimalEntity> type, World world) {
+    public ScarabeyEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
     }
 
@@ -46,14 +52,23 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(PETRIFIED, false);
+        builder.add(ANGRY, false);
     }
 
     public boolean isPetrified() {
-        return this.dataTracker.get(PETRIFIED);
+        return this.getDataTracker().get(PETRIFIED);
     }
 
     public void setPetrified(boolean petrified) {
-        this.dataTracker.set(PETRIFIED, petrified);
+        this.getDataTracker().set(PETRIFIED, petrified);
+    }
+
+    public boolean isAngry() {
+        return this.getDataTracker().get(ANGRY);
+    }
+
+    public void setAngry(boolean angry) {
+        this.getDataTracker().set(ANGRY, angry);
     }
 
     /* ================= AI ================= */
@@ -61,20 +76,42 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.add(0, new SwimGoal(this));
-        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.2));
-        this.goalSelector.add(2, new AnimalMateGoal(this, 1.0));
-        this.goalSelector.add(3, new TemptGoal(this, 1.1, stack -> stack.isOf(Items.WHEAT), false));
-        this.goalSelector.add(4, new FollowParentGoal(this, 1.0));
-        this.goalSelector.add(5, new WanderAroundFarGoal(this, 1.0));
-        this.goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
-        this.goalSelector.add(7, new LookAroundGoal(this));
+        this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.add(2, new LookAroundGoal(this));
+
+        this.targetSelector.add(0, new ActiveTargetGoal<>(this, PlayerEntity.class, true, true));
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 10.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 16.0);
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.6)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (!getWorld().isClient && !isPetrified() && getTarget() != null) {
+            setAngry(true);
+            
+            // Движение к цели
+            if (canSee(getTarget()) && getTarget().isAlive()) {
+                double distance = squaredDistanceTo(getTarget());
+                
+                // Если цель далеко - идём к ней
+                if (distance > 2.25) {
+                    getNavigation().startMovingTo(getTarget(), 0.6);
+                } else {
+                    // Атака цели
+                    float damage = (float) this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+                    getTarget().damage(this.getDamageSources().mobAttack(this), damage);
+                }
+            }
+        } else {
+            setAngry(false);
+        }
     }
 
     /* ================= GECKOLIB ANIMATION ================= */
@@ -93,6 +130,12 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
             return PlayState.CONTINUE;
         }
 
+        if (isAngry()) {
+            return state.setAndContinue(
+                    RawAnimation.begin().thenLoop("animation.scarabey.attack")
+            );
+        }
+
         if (state.isMoving()) {
             return state.setAndContinue(
                     RawAnimation.begin().thenLoop("animation.scarabey.walk")
@@ -107,18 +150,5 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
-    }
-
-    /* ================= BREEDING ================= */
-
-    @Override
-    public boolean isBreedingItem(ItemStack stack) {
-        return stack.isOf(Items.WHEAT);
-    }
-
-    @Nullable
-    @Override
-    public PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return ModEntities.SCARABEY.create(world);
     }
 }

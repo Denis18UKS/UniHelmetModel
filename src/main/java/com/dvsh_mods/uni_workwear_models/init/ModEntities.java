@@ -33,7 +33,7 @@ public class ModEntities {
     private static void initEntities() {
         SCARABEY = registerEntity("scarabey",
                 FabricEntityTypeBuilder.<ScarabeyEntity>create(SpawnGroup.CREATURE, ScarabeyEntity::new)
-                        .dimensions(EntityDimensions.changing(0.7f, 0.5f))
+                        .dimensions(EntityDimensions.changing(0.9f, 0.5f))
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)
                         .build());
