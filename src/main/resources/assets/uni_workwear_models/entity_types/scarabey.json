@@ -1,0 +1,28 @@
+{
+  "type": "entity",
+  "entity_class": "com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity",
+  "width": 0.7,
+  "height": 0.5,
+  "eye_height": 0.3,
+  "health": 10,
+  "passengers": [],
+  "spawn_egg": {
+    "base_colour": "#8B7355",
+    "spot_colour": "#D4AF37"
+  },
+  "spawn_group": "creature",
+  "spawn_probability": 5,
+  "spawn_min_group_size": 2,
+  "spawn_max_group_size": 4,
+  "spawn_biomes": "#minecraft:is_overworld",
+  "min_spawn_height": -64,
+  "max_spawn_height": 256,
+  "equipment": [],
+  "attributes": {
+    "max_health": 10,
+    "movement_speed": 0.25,
+    "follow_range": 16
+  },
+  "breedable": true,
+  "breeding_items": ["minecraft:wheat"]
+}

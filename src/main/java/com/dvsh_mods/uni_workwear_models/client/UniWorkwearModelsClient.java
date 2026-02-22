@@ -2,6 +2,8 @@ package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
 import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager;
+import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
+import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
@@ -12,6 +14,7 @@ import com.dvsh_mods.uni_workwear_models.init.ModScreens;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -22,6 +25,9 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         System.out.println("UniWorkwearModelsClient инициализирован");
+
+        // Регистрируем рендерер для скарабея
+        EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
         
         // Регистрируем接收 пакетов для синхронизации ролей
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {

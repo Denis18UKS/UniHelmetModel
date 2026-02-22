@@ -11,6 +11,7 @@ import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
 import com.dvsh_mods.uni_workwear_models.init.ModBlockGroup;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
+import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
@@ -34,12 +35,13 @@ public class UniWorkwearModels implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        
+
         ModArmors.init();
         ModBlocks.init();
         ModBlockGroup.init();
         ModItemGroup.init();
         ModSounds.init();
+        ModEntities.init();
         
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
