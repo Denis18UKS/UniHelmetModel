@@ -6,6 +6,7 @@
   "mixins": ["LivingEntityMixin"],
   "client": [
     "PlayerEntityRendererMixin",
+    "ScarabeyRendererMixin",
     "AbstractClientPlayerEntityMixin"
   ],
   "server": [],

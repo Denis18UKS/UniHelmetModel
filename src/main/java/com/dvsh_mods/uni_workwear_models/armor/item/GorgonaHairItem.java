@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.armor.item;
 
 import com.dvsh_mods.uni_workwear_models.armor.render.GargonaHairArmorRenderer;
+import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -32,277 +33,337 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Consumer;
 
 public final class GorgonaHairItem extends ArmorItem implements GeoItem {
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    
-    private static final double RANGE = 20.0;
-    private static final double PLAYER_LOOK_THRESHOLD = 0.8;
-    private static final double MOB_LOOK_THRESHOLD = 0.5;
-    private static final int PETRIFY_DURATION = 100;
-    private static boolean eventsRegistered = false;
-    
-    private static final int HISS_SOUND_INTERVAL = 200;
-    private static int hissSoundTimer = 0;
-    private static final Random random = new Random();
-    
-    private static final Map<UUID, Long> petrifiedMobs = new HashMap<>();
 
-    public GorgonaHairItem(RegistryEntry<ArmorMaterial> armorMaterial, Type type, Settings settings) {
-        super(armorMaterial, type, settings);
-        
-        if (!eventsRegistered) {
-            registerEvents();
-            eventsRegistered = true;
-        }
+    /* ==================== GECKOLIB ==================== */
+
+    private final AnimatableInstanceCache cache =
+            GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(
+                new AnimationController<>(this, "controller", 0,
+                        state -> PlayState.CONTINUE)
+        );
     }
 
     @Override
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
             private GeoArmorRenderer<?> renderer;
+
             @Override
-            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable BipedEntityModel<T> original) {
-                if (this.renderer == null)
-                    this.renderer = new GargonaHairArmorRenderer();
-                return this.renderer;
+            public <T extends LivingEntity> BipedEntityModel<?> getGeoArmorRenderer(
+                    @Nullable T livingEntity,
+                    ItemStack itemStack,
+                    @Nullable EquipmentSlot equipmentSlot,
+                    @Nullable BipedEntityModel<T> original
+            ) {
+                if (renderer == null) {
+                    renderer = new GargonaHairArmorRenderer();
+                }
+                return renderer;
             }
         });
     }
 
-    @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, state -> PlayState.CONTINUE));
+    /* ==================== CONSTANTS ==================== */
+
+    private static final double RANGE = 20.0;
+    private static final double PLAYER_LOOK_THRESHOLD = 0.8;
+    private static final double MOB_LOOK_THRESHOLD = 0.5;
+    private static final int PETRIFY_DURATION = 100;
+
+    private static final int HISS_SOUND_INTERVAL = 200;
+
+    /* ==================== STATE ==================== */
+
+    private static boolean eventsRegistered = false;
+    private static int hissSoundTimer = 0;
+
+    private static final Random random = new Random();
+
+    /** UUID -> time (ms) when petrification ends */
+    private static final Map<UUID, Long> petrifiedMobs = new HashMap<>();
+
+    /* ==================== CONSTRUCTOR ==================== */
+
+    public GorgonaHairItem(
+            RegistryEntry<ArmorMaterial> armorMaterial,
+            Type type,
+            Settings settings
+    ) {
+        super(armorMaterial, type, settings);
+
+        if (!eventsRegistered) {
+            registerEvents();
+            eventsRegistered = true;
+        }
     }
 
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return this.cache;
-    }
-    
+    /* ==================== LOOK EVENT ==================== */
+
     public interface EntityLookCallback {
-        Event<EntityLookCallback> EVENT = EventFactory.createArrayBacked(EntityLookCallback.class,
-            (listeners) -> (player, target) -> {
-                for (EntityLookCallback listener : listeners) {
-                    ActionResult result = listener.onLook(player, target);
-                    if (result != ActionResult.PASS) {
-                        return result;
-                    }
-                }
-                return ActionResult.PASS;
-            });
+        Event<EntityLookCallback> EVENT =
+                EventFactory.createArrayBacked(
+                        EntityLookCallback.class,
+                        listeners -> (player, target) -> {
+                            for (EntityLookCallback listener : listeners) {
+                                ActionResult result =
+                                        listener.onLook(player, target);
+                                if (result != ActionResult.PASS) {
+                                    return result;
+                                }
+                            }
+                            return ActionResult.PASS;
+                        });
 
         ActionResult onLook(PlayerEntity player, LivingEntity target);
     }
-    
+
+    /* ==================== EVENT REGISTRATION ==================== */
+
     private static void registerEvents() {
+
         ServerTickEvents.START_SERVER_TICK.register(server -> {
             hissSoundTimer++;
-            
-            for (var world : server.getWorlds()) {
-                if (world instanceof ServerWorld serverWorld) {
-                    tickWorld(serverWorld);
-                }
+
+            for (ServerWorld world : server.getWorlds()) {
+                tickWorld(world);
+            }
+
+            if (hissSoundTimer >= HISS_SOUND_INTERVAL) {
+                hissSoundTimer = 0;
             }
         });
-        
+
         EntityLookCallback.EVENT.register((player, target) -> {
             onEntityLook(player, target);
             return ActionResult.SUCCESS;
         });
     }
-    
+
+    /* ==================== WORLD TICK ==================== */
+
     private static void tickWorld(ServerWorld world) {
-        long currentTime = System.currentTimeMillis();
-        
+        long now = System.currentTimeMillis();
+
         petrifiedMobs.entrySet().removeIf(entry -> {
-            if (currentTime >= entry.getValue()) {
-                LivingEntity entity = findEntityByUuid(world, entry.getKey());
-                if (entity instanceof MobEntity mob && mob.isAiDisabled()) {
+            if (now >= entry.getValue()) {
+                LivingEntity entity =
+                        findEntityByUuid(world, entry.getKey());
+
+                if (entity instanceof MobEntity mob) {
                     mob.setAiDisabled(false);
                 }
+
+                if (entity instanceof ScarabeyEntity scarabey) {
+                    scarabey.setPetrified(false);
+                }
+
                 return true;
             }
             return false;
         });
-        
-        for (var player : world.getPlayers()) {
+
+        for (PlayerEntity player : world.getPlayers()) {
             if (hasGorgonaHair(player)) {
                 checkMutualLooks(player);
-                
-                if (hissSoundTimer >= HISS_SOUND_INTERVAL) {
+
+                if (hissSoundTimer == 0) {
                     playHissSound(world, player);
                 }
             }
         }
-        
-        if (hissSoundTimer >= HISS_SOUND_INTERVAL) {
-            hissSoundTimer = 0;
-        }
     }
-    
+
+    /* ==================== SOUND ==================== */
+
     private static void playHissSound(ServerWorld world, PlayerEntity player) {
-        Identifier hissId = Identifier.of("uni_workwear_models", "gorgona_hiss");
-        SoundEvent hissSound = SoundEvent.of(hissId);
-        
+        SoundEvent sound =
+                SoundEvent.of(
+                        Identifier.of("uni_workwear_models", "gorgona_hiss")
+                );
+
         world.playSound(
-            null,
-            player.getX(), player.getY(), player.getZ(),
-            hissSound,
-            SoundCategory.PLAYERS,
-            1.0f,
-            1.0f
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                sound,
+                SoundCategory.PLAYERS,
+                1.0f,
+                1.0f
         );
-        
-        System.out.println("[GorgonaHair] Звук шипения воспроизведен для игрока: " + player.getName().getString());
     }
-    
-    private static LivingEntity findEntityByUuid(ServerWorld world, UUID uuid) {
-        for (var entity : world.iterateEntities()) {
-            if (entity instanceof LivingEntity living && entity.getUuid().equals(uuid)) {
-                return living;
-            }
-        }
-        return null;
-    }
-    
+
+    /* ==================== LOOK CHECK ==================== */
+
     private static void checkMutualLooks(PlayerEntity player) {
-        var playerPos = player.getEyePos();
-        
-        var searchBox = new Box(
-            playerPos.x - RANGE, playerPos.y - RANGE, playerPos.z - RANGE,
-            playerPos.x + RANGE, playerPos.y + RANGE, playerPos.z + RANGE
+
+        Vec3d eyePos = player.getEyePos();
+
+        Box box = new Box(
+                eyePos.x - RANGE, eyePos.y - RANGE, eyePos.z - RANGE,
+                eyePos.x + RANGE, eyePos.y + RANGE, eyePos.z + RANGE
         );
-        
-        List<MobEntity> mobs = player.getWorld().getEntitiesByClass(
-            MobEntity.class,
-            searchBox,
-            entity -> isValidMobForCheck(entity, player)
-        );
-        
-        for (var mob : mobs) {
+
+        List<MobEntity> mobs =
+                player.getWorld().getEntitiesByClass(
+                        MobEntity.class,
+                        box,
+                        mob -> isValidMobForCheck(mob, player)
+                );
+
+        for (MobEntity mob : mobs) {
             if (isMutualLook(player, mob)) {
-                EntityLookCallback.EVENT.invoker().onLook(player, mob);
+                EntityLookCallback.EVENT.invoker()
+                        .onLook(player, mob);
             }
         }
     }
-    
-    private static void onEntityLook(PlayerEntity player, LivingEntity target) {
+
+    private static void onEntityLook(
+            PlayerEntity player,
+            LivingEntity target
+    ) {
         if (!hasGorgonaHair(player)) return;
-        
         if (!isValidTarget(target, player)) return;
-        
+
         applyPetrifyEffect(target);
     }
-    
+
+    /* ==================== VALIDATION ==================== */
+
     private static boolean hasGorgonaHair(PlayerEntity player) {
         ItemStack helmet = player.getInventory().getArmorStack(3);
         return helmet.getItem() instanceof GorgonaHairItem;
     }
-    
-    private static boolean isValidMobForCheck(MobEntity mob, PlayerEntity player) {
-        return !mob.equals(player) && 
-               mob.isAlive() &&
-               !mob.isSpectator() &&
-               !mob.isInvisibleTo(player) &&
-               !petrifiedMobs.containsKey(mob.getUuid());
+
+    private static boolean isValidMobForCheck(
+            MobEntity mob,
+            PlayerEntity player
+    ) {
+        return mob.isAlive()
+                && !mob.isInvisibleTo(player)
+                && !petrifiedMobs.containsKey(mob.getUuid());
     }
-    
-    private static boolean isValidTarget(LivingEntity entity, PlayerEntity player) {
-        return entity instanceof MobEntity && 
-               !entity.equals(player) && 
-               entity.isAlive() &&
-               !entity.hasVehicle() &&
-               !petrifiedMobs.containsKey(entity.getUuid());
+
+    private static boolean isValidTarget(
+            LivingEntity entity,
+            PlayerEntity player
+    ) {
+        return entity instanceof MobEntity
+                && entity.isAlive()
+                && !petrifiedMobs.containsKey(entity.getUuid());
     }
-    
-    private static boolean isMutualLook(PlayerEntity player, MobEntity mob) {
-        var playerPos = player.getEyePos();
-        var mobPos = mob.getEyePos();
-        
-        if (playerPos.distanceTo(mobPos) > RANGE) {
-            return false;
-        }
-        
-        Vec3d playerToMob = mobPos.subtract(playerPos).normalize();
-        Vec3d playerLookDir = player.getRotationVec(1.0F).normalize();
-        double playerDot = playerToMob.dotProduct(playerLookDir);
-        
-        boolean playerLookingAtMob = playerDot > PLAYER_LOOK_THRESHOLD && player.canSee(mob);
-        
-        Vec3d mobToPlayer = playerPos.subtract(mobPos).normalize();
-        
+
+    /* ==================== MUTUAL LOOK ==================== */
+
+    private static boolean isMutualLook(
+            PlayerEntity player,
+            MobEntity mob
+    ) {
+        Vec3d playerEye = player.getEyePos();
+        Vec3d mobEye = mob.getEyePos();
+
+        if (playerEye.distanceTo(mobEye) > RANGE) return false;
+
+        Vec3d toMob = mobEye.subtract(playerEye).normalize();
+        Vec3d playerLook =
+                player.getRotationVec(1.0F).normalize();
+
+        boolean playerLooking =
+                toMob.dotProduct(playerLook) > PLAYER_LOOK_THRESHOLD
+                        && player.canSee(mob);
+
+        Vec3d toPlayer =
+                playerEye.subtract(mobEye).normalize();
+
         float yaw = mob.getHeadYaw();
         double rad = Math.toRadians(yaw);
-        Vec3d mobLookDir = new Vec3d(-Math.sin(rad), 0, Math.cos(rad)).normalize();
-        
-        Vec3d mobLookDirHorizontal = new Vec3d(mobLookDir.x, 0, mobLookDir.z).normalize();
-        Vec3d mobToPlayerHorizontal = new Vec3d(mobToPlayer.x, 0, mobToPlayer.z).normalize();
-        
-        double mobDot = mobLookDirHorizontal.dotProduct(mobToPlayerHorizontal);
-        boolean mobLookingAtPlayer = mobDot > MOB_LOOK_THRESHOLD && mob.canSee(player);
-        
-        boolean isAquatic = mob.isTouchingWater() || mob.isSwimming();
-        if (isAquatic) {
-            mobLookingAtPlayer = mobDot > (MOB_LOOK_THRESHOLD - 0.2);
-        }
-        
-        if (playerLookingAtMob && mobLookingAtPlayer) {
-            System.out.println("[GorgonaHair] Взаимный взгляд: " + mob.getName().getString() + 
-                             " -> игрок " + player.getName().getString() + 
-                             " (playerDot=" + playerDot + ", mobDot=" + mobDot + 
-                             ", aquatic=" + isAquatic + ")");
-        }
-        
-        return playerLookingAtMob && mobLookingAtPlayer;
+
+        Vec3d mobLook =
+                new Vec3d(-Math.sin(rad), 0, Math.cos(rad)).normalize();
+
+        boolean mobLooking =
+                mobLook.dotProduct(
+                        new Vec3d(toPlayer.x, 0, toPlayer.z).normalize()
+                ) > MOB_LOOK_THRESHOLD
+                        && mob.canSee(player);
+
+        return playerLooking && mobLooking;
     }
-    
+
+    /* ==================== PETRIFICATION ==================== */
+
     private static void applyPetrifyEffect(LivingEntity entity) {
-        if (entity.hasStatusEffect(StatusEffects.SLOWNESS) && 
-            entity.getStatusEffect(StatusEffects.SLOWNESS).getAmplifier() >= 127) {
-            return;
-        }
-        
-        entity.addStatusEffect(new StatusEffectInstance(
-            StatusEffects.SLOWNESS, 
-            PETRIFY_DURATION, 
-            127,
-            false, false, true
-        ));
-        
-        entity.addStatusEffect(new StatusEffectInstance(
-            StatusEffects.MINING_FATIGUE, 
-            PETRIFY_DURATION, 
-            127,
-            false, false, true
-        ));
-        
-        entity.addStatusEffect(new StatusEffectInstance(
-            StatusEffects.RESISTANCE, 
-            PETRIFY_DURATION, 
-            4,
-            false, false, true
-        ));
-        
-        entity.addStatusEffect(new StatusEffectInstance(
-            StatusEffects.GLOWING,
-            PETRIFY_DURATION,
-            0,
-            false, false, true
-        ));
-        
+
+        entity.addStatusEffect(
+                new StatusEffectInstance(
+                        StatusEffects.SLOWNESS,
+                        PETRIFY_DURATION,
+                        127,
+                        false, false, true
+                )
+        );
+
+        entity.addStatusEffect(
+                new StatusEffectInstance(
+                        StatusEffects.MINING_FATIGUE,
+                        PETRIFY_DURATION,
+                        127,
+                        false, false, true
+                )
+        );
+
+        entity.addStatusEffect(
+                new StatusEffectInstance(
+                        StatusEffects.RESISTANCE,
+                        PETRIFY_DURATION,
+                        4,
+                        false, false, true
+                )
+        );
+
         entity.setVelocity(0, entity.getVelocity().y, 0);
         entity.velocityModified = true;
-        
+
         if (entity instanceof MobEntity mob) {
             mob.setAiDisabled(true);
-            
-            petrifiedMobs.put(entity.getUuid(), System.currentTimeMillis() + (PETRIFY_DURATION * 50));
+            petrifiedMobs.put(
+                    mob.getUuid(),
+                    System.currentTimeMillis()
+                            + PETRIFY_DURATION * 50L
+            );
         }
+
+        if (entity instanceof ScarabeyEntity scarabey) {
+            scarabey.setPetrified(true);
+        }
+    }
+
+    /* ==================== UTIL ==================== */
+
+    private static LivingEntity findEntityByUuid(
+            ServerWorld world,
+            UUID uuid
+    ) {
+        for (var entity : world.iterateEntities()) {
+            if (entity instanceof LivingEntity living
+                    && living.getUuid().equals(uuid)) {
+                return living;
+            }
+        }
+        return null;
     }
 }

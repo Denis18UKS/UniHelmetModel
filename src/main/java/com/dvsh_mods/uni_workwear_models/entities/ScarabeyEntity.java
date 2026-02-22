@@ -2,11 +2,13 @@ package com.dvsh_mods.uni_workwear_models.entities;
 
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -17,21 +19,44 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.function.Predicate;
-
 public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
-    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    public ScarabeyEntity(EntityType<? extends AnimalEntity> entityType, World world) {
-        super(entityType, world);
+    /* ================= DATA TRACKER ================= */
+
+    private static final TrackedData<Boolean> PETRIFIED =
+            DataTracker.registerData(
+                    ScarabeyEntity.class,
+                    TrackedDataHandlerRegistry.BOOLEAN
+            );
+
+    /* ================= GECKOLIB ================= */
+
+    private final AnimatableInstanceCache cache =
+            GeckoLibUtil.createInstanceCache(this);
+
+    public ScarabeyEntity(EntityType<? extends AnimalEntity> type, World world) {
+        super(type, world);
     }
+
+    /* ✅ НОВЫЙ API 1.21 */
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(PETRIFIED, false);
+    }
+
+    public boolean isPetrified() {
+        return this.dataTracker.get(PETRIFIED);
+    }
+
+    public void setPetrified(boolean petrified) {
+        this.dataTracker.set(PETRIFIED, petrified);
+    }
+
+    /* ================= AI ================= */
 
     @Override
     protected void initGoals() {
@@ -52,22 +77,39 @@ public class ScarabeyEntity extends AnimalEntity implements GeoEntity {
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 16.0);
     }
 
+    /* ================= GECKOLIB ANIMATION ================= */
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 5, this::animationPredicate));
+        controllers.add(
+                new AnimationController<>(this, "controller", 5, this::predicate)
+        );
     }
 
-    private <E extends ScarabeyEntity> PlayState animationPredicate(AnimationState<E> state) {
-        if (state.isMoving()) {
-            return state.setAndContinue(RawAnimation.begin().thenLoop("animation.scarabey.walk"));
+    private <E extends ScarabeyEntity> PlayState predicate(AnimationState<E> state) {
+
+        if (isPetrified()) {
+            state.getController().setAnimationSpeed(0);
+            return PlayState.CONTINUE;
         }
-        return state.setAndContinue(RawAnimation.begin().thenLoop("animation.scarabey.idle"));
+
+        if (state.isMoving()) {
+            return state.setAndContinue(
+                    RawAnimation.begin().thenLoop("animation.scarabey.walk")
+            );
+        }
+
+        return state.setAndContinue(
+                RawAnimation.begin().thenLoop("animation.scarabey.idle")
+        );
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.cache;
     }
+
+    /* ================= BREEDING ================= */
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
