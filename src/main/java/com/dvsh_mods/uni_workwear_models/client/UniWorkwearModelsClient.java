@@ -1,7 +1,8 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
+import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
-import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager;
 import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
@@ -21,65 +22,59 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
 public class UniWorkwearModelsClient implements ClientModInitializer {
-    
+
     @Override
     public void onInitializeClient() {
         System.out.println("UniWorkwearModelsClient инициализирован");
 
-        // Регистрируем рендерер для скарабея
         EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
-        
-        // Регистрируем接收 пакетов для синхронизации ролей
+
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 if (payload.role() == null || payload.role().isEmpty()) {
                     RoleStorage.removePlayer(payload.playerUuid());
-                    System.out.println("Роль сброшена для UUID: " + payload.playerUuid());
                 } else {
                     RoleStorage.setPlayerRole(payload.playerUuid(), payload.role());
-                    System.out.println("Роль установлена: " + payload.role() + " для UUID: " + payload.playerUuid());
                 }
             });
         });
-        
-        // Регистрируем接收 пакетов для синхронизации скинов
+
         ClientPlayNetworking.registerGlobalReceiver(SyncSkinPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 if (payload.skinName() == null || payload.skinName().isEmpty()) {
                     SkinManager.resetPlayerSkin(payload.playerUuid());
-                    System.out.println("Скин сброшен для UUID: " + payload.playerUuid());
                 } else {
                     SkinManager.setPlayerSkin(payload.playerUuid(), payload.skinName());
-                    System.out.println("Скин установлен: " + payload.skinName() + " для UUID: " + payload.playerUuid());
                 }
             });
         });
-        
-        // Регистрируем клавиши
+
         KeyBindings.register();
-        
-        // Обработчик нажатия клавиши
+
+        // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
-            
-            // Проверяем нажатие клавиши суперпрыжка
+
             while (KeyBindings.superJumpKey.wasPressed()) {
                 PlayerEntity player = client.player;
-                
-                // Проверяем, надет ли предмет
                 ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
-                if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem) {
-                    // Отправляем пакет на сервер
+
+                // Проверяем, надета ли нужная прическа
+                boolean isMario = helmet.getItem() instanceof SuperMarioHairItem;
+                boolean isThanos = helmet.getItem() instanceof TanosHairItem;
+
+                if (isMario || isThanos) {
+                    // Отправляем пакет на сервер (SuperJumpPayload теперь работает как общий пакет способностей)
                     if (ClientPlayNetworking.canSend(SuperJumpPayload.ID)) {
                         ClientPlayNetworking.send(new SuperJumpPayload());
-                        player.sendMessage(Text.literal("§aЗапрос на суперпрыжок отправлен"), true);
                     }
                 } else {
-                    player.sendMessage(Text.literal("§cНаденьте причёску Супер Марио для суперпрыжка!"), true);
+                    player.sendMessage(Text.literal("§cНаденьте причёску Марио или Таноса для использования способности!"), true);
                 }
             }
         });
 
+        SamantaLookTracker.register();
         ModScreens.registerScreens();
     }
 }

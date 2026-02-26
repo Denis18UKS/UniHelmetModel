@@ -28,7 +28,19 @@ public class LivingEntityMixin {
     @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
     private void onDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        
+
+        if (entity instanceof PlayerEntity player) {
+            ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
+            if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem hairItem) {
+                NbtCompound nbt = hairItem.getOrCreateNbt(helmet);
+                if (nbt.getBoolean(com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem.ACTIVE_KEY)) {
+                    cir.setReturnValue(false);
+                    cir.cancel();
+                    return;
+                }
+            }
+        }
+
         // Проверяем, что это урон от падения
         if (source.isOf(DamageTypes.FALL)) {
             // Проверяем, надет ли наш предмет на голову

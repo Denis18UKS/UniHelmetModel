@@ -3,6 +3,7 @@ package com.dvsh_mods.uni_workwear_models.client;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
+import com.dvsh_mods.uni_workwear_models.shaders.GorgonaStoneShader;
 import com.dvsh_mods.uni_workwear_models.shaders.SamantaGlitch;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -16,7 +17,6 @@ public class ClientEvents implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
-        // Получение скримера
         ClientPlayNetworking.registerGlobalReceiver(ScarePayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 MinecraftClient mc = MinecraftClient.getInstance();
@@ -25,7 +25,6 @@ public class ClientEvents implements ClientModInitializer {
             });
         });
 
-        // Получение сигнала глитча с сервера
         ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 SamantaGlitch.INSTANCE.active = payload.active();

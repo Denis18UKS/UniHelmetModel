@@ -60,6 +60,9 @@ public class UniWorkwearModels implements ModInitializer {
                 
                 if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem) {
                     com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem.performSuperJumpFromServer(player);
+                }
+                else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem) {
+                    com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem.activateAbilityFromServer(player);
                 } else {
                     player.sendMessage(Text.literal("§cПричёска не надета!"), true);
                 }
