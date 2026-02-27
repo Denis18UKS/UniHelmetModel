@@ -11,15 +11,40 @@ import java.util.List;
 
 public final class SgDollStoryController {
 
+    public enum Stage {
+        NONE,
+        INTRO,
+        THANOS_MOTIVATION
+    }
+
+    private record Line(String speaker, Formatting color, String message) {}
+    private record QueuedLine(long executeTick, String speaker, String message, Formatting color) {}
+
     private static final List<QueuedLine> QUEUE = new ArrayList<>();
-    private static boolean initialized = false;
-    private static int phase = 0;
-    private static int step = 0;
-    private static boolean firstImmuneMoveDone = false;
-    private static boolean redBanterDone = false;
 
     private static final String DOLL = "Кукла";
     private static final String THANOS = "Танос";
+
+    private static final List<Line> INTRO_LINES = List.of(
+            new Line(DOLL, Formatting.GREEN, "Правила просты: Когда кукла говорит \"Зелёный свет\" — вы можете двигаться."),
+            new Line(DOLL, Formatting.RED, "Когда кукла говорит \"Красный свет\" — стойте как статуи."),
+            new Line(DOLL, Formatting.RED, "Любое движение — и вы… больше не с нами."),
+            new Line(DOLL, Formatting.GREEN, "И пусть удача будет на вашей стороне!"),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Воу-воу, это вам не детский сад!"),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Игра простая — выжил, забрал бабки.")
+    );
+
+    private static final List<Line> MOTIVATION_LINES = List.of(
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Главное — поймать бит и сделать шаг вперёд."),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Двигайтесь, но с умом, не кипишуйте."),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Вижу в вас силу, чувствую движ.")
+    );
+
+    private static boolean initialized = false;
+    private static Stage stage = Stage.NONE;
+    private static int step = 0;
+    private static boolean firstImmuneMoveDone = false;
+    private static boolean redBanterDone = false;
 
     private SgDollStoryController() {}
 
@@ -30,77 +55,69 @@ public final class SgDollStoryController {
     }
 
     public static void start(ServerWorld world) {
-        phase = 1;
+        stage = Stage.INTRO;
         step = 0;
         firstImmuneMoveDone = false;
         redBanterDone = false;
         QUEUE.clear();
-        sendDoll(world, "Добро пожаловать в \"Красный свет — Зелёный свет\".", Formatting.RED);
+
+        // Авто-фраза после появления на локации
+        send(world, DOLL, "Добро пожаловать в \"Красный свет — Зелёный свет\".", Formatting.RED);
+        sendSystem(world, "Далее по кнопке: /sgstory next (или /sgstory button)");
     }
 
-    public static void startPhase2(ServerWorld world) {
-        phase = 2;
+    public static void startStage2(ServerWorld world) {
+        stage = Stage.THANOS_MOTIVATION;
         step = 0;
-        sendThanos(world, "Время — фейк, бро.");
+
+        // Авто-фраза второй стадии
+        send(world, THANOS, "Время — фейк, бро.", Formatting.LIGHT_PURPLE);
+        sendSystem(world, "Продолжение по кнопке: /sgstory next");
     }
 
     public static void next(ServerWorld world) {
-        if (phase == 1) {
-            switch (step++) {
-                case 0 -> sendDoll(world, "Правила просты: Когда кукла говорит \"Зелёный свет\" — вы можете двигаться.", Formatting.GREEN);
-                case 1 -> sendDoll(world, "Когда кукла говорит \"Красный свет\" — стойте как статуи.", Formatting.RED);
-                case 2 -> sendDoll(world, "Любое движение — и вы… больше не с нами.", Formatting.RED);
-                case 3 -> sendDoll(world, "И пусть удача будет на вашей стороне!", Formatting.GREEN);
-                case 4 -> sendThanos(world, "Воу-воу, это вам не детский сад!");
-                case 5 -> sendThanos(world, "Игра простая — выжил, забрал бабки.");
-                default -> sendSystem(world, "Сцена 1 завершена. Используйте /sgstory phase2 для следующего блока.");
-            }
-            return;
+        switch (stage) {
+            case INTRO -> sendNextFrom(world, INTRO_LINES, "Стадия INTRO завершена. Запускайте вторую: /sgstory stage2");
+            case THANOS_MOTIVATION -> sendNextFrom(world, MOTIVATION_LINES, "Стадия THANOS_MOTIVATION завершена. Финал: /sgstory finish");
+            case NONE -> sendSystem(world, "Сначала начните сценарий: /sgstory start");
         }
-
-        if (phase == 2) {
-            switch (step++) {
-                case 0 -> sendThanos(world, "Главное — поймать бит и сделать шаг вперёд.");
-                case 1 -> sendThanos(world, "Двигайтесь, но с умом, не кипишуйте.");
-                case 2 -> sendThanos(world, "Вижу в вас силу, чувствую движ.");
-                default -> sendSystem(world, "Сцена 2 завершена. Финал: /sgstory finish");
-            }
-            return;
-        }
-
-        sendSystem(world, "Сначала запустите сцену: /sgstory start");
     }
 
     public static void onRedLight(ServerWorld world) {
         if (!redBanterDone) {
             redBanterDone = true;
-            sendThanos(world, "Я шагнул, когда весь мир замер — и остался в игре.");
+            send(world, THANOS, "Я шагнул, когда весь мир замер — и остался в игре.", Formatting.LIGHT_PURPLE);
             queue(world, 40, THANOS, "Значит, у Вселенной ко мне респект, смекаете?", Formatting.LIGHT_PURPLE);
         }
     }
 
     public static void onGreenLight(ServerWorld world) {
-        // Hook for future scene logic.
+        // Hook for future scripting.
     }
 
     public static void onFirstImmuneMove(ServerWorld world) {
         if (firstImmuneMoveDone) return;
         firstImmuneMoveDone = true;
-        sendThanos(world, "Пока мир замер на паузе — вы в движении.");
+        send(world, THANOS, "Пока мир замер на паузе — вы в движении.", Formatting.LIGHT_PURPLE);
         queue(world, 40, THANOS, "Но не чаще, чем раз в полминуты. Не жадничайте.", Formatting.LIGHT_PURPLE);
     }
 
     public static void finish(ServerWorld world) {
-        sendThanos(world, "Финиш? Это не конец. Это начало хайпа.");
+        send(world, THANOS, "Финиш? Это не конец. Это начало хайпа.", Formatting.LIGHT_PURPLE);
         queue(world, 40, THANOS, "Вы — легенды. Не забывайте, кто это сказал.", Formatting.LIGHT_PURPLE);
     }
 
-    private static void sendDoll(ServerWorld world, String msg, Formatting color) {
-        send(world, DOLL, msg, color);
+    public static String getStatus() {
+        return stage.name() + " step=" + step;
     }
 
-    private static void sendThanos(ServerWorld world, String msg) {
-        send(world, THANOS, msg, Formatting.LIGHT_PURPLE);
+    private static void sendNextFrom(ServerWorld world, List<Line> lines, String doneMessage) {
+        if (step < lines.size()) {
+            Line line = lines.get(step++);
+            send(world, line.speaker(), line.message(), line.color());
+            return;
+        }
+        sendSystem(world, doneMessage);
     }
 
     private static void sendSystem(ServerWorld world, String msg) {
@@ -115,7 +132,7 @@ public final class SgDollStoryController {
     }
 
     private static void queue(ServerWorld world, int delayTicks, String speaker, String msg, Formatting color) {
-        long executeTick = world.getServer().getOverworld().getTime() + delayTicks;
+        long executeTick = world.getTime() + delayTicks;
         QUEUE.add(new QueuedLine(executeTick, speaker, msg, color));
     }
 
@@ -126,11 +143,9 @@ public final class SgDollStoryController {
         for (int i = QUEUE.size() - 1; i >= 0; i--) {
             QueuedLine line = QUEUE.get(i);
             if (line.executeTick <= now) {
-                send(server.getOverworld(), line.speaker, line.message, line.color);
+                send(server.getOverworld(), line.speaker(), line.message(), line.color());
                 QUEUE.remove(i);
             }
         }
     }
-
-    private record QueuedLine(long executeTick, String speaker, String message, Formatting color) {}
 }

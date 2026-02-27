@@ -24,14 +24,23 @@ public class SgStoryCommand {
                     SgDollStoryController.next(world);
                     return 1;
                 }))
-                .then(CommandManager.literal("phase2").executes(ctx -> {
+                .then(CommandManager.literal("button").executes(ctx -> {
                     ServerWorld world = ctx.getSource().getWorld();
-                    SgDollStoryController.startPhase2(world);
+                    SgDollStoryController.next(world);
+                    return 1;
+                }))
+                .then(CommandManager.literal("stage2").executes(ctx -> {
+                    ServerWorld world = ctx.getSource().getWorld();
+                    SgDollStoryController.startStage2(world);
                     return 1;
                 }))
                 .then(CommandManager.literal("finish").executes(ctx -> {
                     ServerWorld world = ctx.getSource().getWorld();
                     SgDollStoryController.finish(world);
+                    return 1;
+                }))
+                .then(CommandManager.literal("status").executes(ctx -> {
+                    ctx.getSource().sendMessage(net.minecraft.text.Text.literal("[SG] " + SgDollStoryController.getStatus()));
                     return 1;
                 })));
     }
