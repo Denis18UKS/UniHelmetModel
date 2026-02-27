@@ -96,7 +96,7 @@ loom {
 // task copyToMods(type: Copy) {
 //     dependsOn build
     
-//     def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
+//     def targetDir = "C:\Users\honor\AppData\Roaming\ModrinthApp\profiles\1.20.1Fabric прически 1.0.0\mods"
     
 //     // Копируем все JAR файлы из build/libs
 //     from layout.buildDirectory.dir("libs")
@@ -128,7 +128,7 @@ loom {
 
 // // Очистка старых версий модов в папке сборки
 // task cleanMods(type: Delete) {
-//     def targetDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/Прически управляют 1.21.1 Fabric 1.0.0 (1)/mods"
+//     def targetDir = "C:\Users\honor\AppData\Roaming\ModrinthApp\profiles\1.20.1Fabric прически 1.0.0\mods"
     
 //     // Удаляем все файлы этого мода, кроме текущих версий
 //     delete fileTree(targetDir).matching {
