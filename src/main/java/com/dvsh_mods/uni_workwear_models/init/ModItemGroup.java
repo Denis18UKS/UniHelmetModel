@@ -21,6 +21,7 @@
                             .icon(() -> new ItemStack(Items.DIAMOND))
                             .entries((enabledFeatures, entries) -> {
                                 addHairs(entries);
+                                entries.add(ModItems.SG_DOLL_SPAWN_EGG);
                             }).build()
             );
         }

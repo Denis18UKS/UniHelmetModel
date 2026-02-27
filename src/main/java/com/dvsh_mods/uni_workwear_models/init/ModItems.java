@@ -1,6 +1,9 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -9,9 +12,8 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 
 public class ModItems {
 
-    // Обычные предметы
     public static Item YOYO_LADYBAG_ITEM;
-    // Добавьте другие предметы по мере необходимости
+    public static Item SG_DOLL_SPAWN_EGG;
 
     private static Item.Settings defaultSettings() {
         return new Item.Settings();
@@ -27,9 +29,13 @@ public class ModItems {
 
     public static void init() {
         initItems();
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS)
+                .register(entries -> entries.add(SG_DOLL_SPAWN_EGG));
     }
 
     private static void initItems() {
-        YOYO_LADYBAG_ITEM = registerItem("Yoyo_ladybag_item", new Item(defaultSettings()));
+        YOYO_LADYBAG_ITEM = registerItem("yoyo_ladybag_item", new Item(defaultSettings()));
+        SG_DOLL_SPAWN_EGG = registerItem("sg_doll_spawn_egg",
+                new SpawnEggItem(ModEntities.SG_DOLL, 0xE5D8A8, 0xC91F25, defaultSettings()));
     }
 }

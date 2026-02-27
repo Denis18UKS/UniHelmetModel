@@ -4,6 +4,7 @@ import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
 import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
+import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
@@ -28,6 +29,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         System.out.println("UniWorkwearModelsClient инициализирован");
 
         EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SG_DOLL, SgDollRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {

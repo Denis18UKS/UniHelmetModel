@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
 import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
+import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
@@ -15,6 +16,7 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 public class ModEntities {
 
     public static EntityType<ScarabeyEntity> SCARABEY;
+    public static EntityType<SgDollEntity> SG_DOLL;
 
     public static void init() {
         initEntities();
@@ -37,9 +39,16 @@ public class ModEntities {
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)
                         .build());
+        SG_DOLL = registerEntity("sg_doll",
+                FabricEntityTypeBuilder.<SgDollEntity>create(SpawnGroup.CREATURE, SgDollEntity::new)
+                        .dimensions(EntityDimensions.changing(0.6f, 1.95f))
+                        .trackRangeBlocks(64)
+                        .trackedUpdateRate(1)
+                        .build());
     }
 
     private static void registerAttributes() {
         FabricDefaultAttributeRegistry.register(SCARABEY, ScarabeyEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(SG_DOLL, SgDollEntity.createMobAttributes());
     }
 }

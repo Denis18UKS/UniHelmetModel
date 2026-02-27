@@ -1,0 +1,128 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.unknown",
+				"texture_width": 64,
+				"texture_height": 128,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "Doll",
+					"pivot": [0, 12, 0]
+				},
+				{
+					"name": "Waist",
+					"parent": "Doll",
+					"pivot": [0, 12, 0]
+				},
+				{
+					"name": "Body",
+					"parent": "Waist",
+					"pivot": [0, 24, 0],
+					"cubes": [
+						{"origin": [-4, 12, -2], "size": [8, 12, 4], "uv": [16, 16]},
+						{"origin": [-4, 9, -2], "size": [8, 8, 4], "inflate": 0.1, "pivot": [0, 17, 0], "rotation": [-10, 0, 0], "uv": [0, 64]},
+						{"origin": [-4, 9, -2], "size": [8, 8, 4], "inflate": 0.1, "pivot": [0, 17, 0], "rotation": [12.5, 0, 0], "uv": [24, 64]},
+						{"origin": [-4, 12, -2], "size": [8, 12, 4], "inflate": 0.25, "uv": [16, 32]},
+						{"origin": [-2, 23, -1], "size": [4, 2, 2], "uv": [26, 0]}
+					]
+				},
+				{
+					"name": "Right Arm",
+					"parent": "Body",
+					"pivot": [-5, 22, 0],
+					"rotation": [0, 2.5, 2.5],
+					"cubes": [
+						{"origin": [-7, 12, -2], "size": [3, 12, 4], "uv": [40, 16]},
+						{"origin": [-7, 12, -2], "size": [3, 12, 4], "inflate": 0.25, "uv": [40, 32]}
+					]
+				},
+				{
+					"name": "Left Arm",
+					"parent": "Body",
+					"pivot": [5, 22, 0],
+					"rotation": [0, -2.5, -2.5],
+					"cubes": [
+						{"origin": [4, 12, -2], "size": [3, 12, 4], "uv": [32, 48]},
+						{"origin": [4, 12, -2], "size": [3, 12, 4], "inflate": 0.25, "uv": [48, 48]}
+					]
+				},
+				{
+					"name": "Head",
+					"parent": "Body",
+					"pivot": [0, 25, 0],
+					"cubes": [
+						{"origin": [-4, 25, -4], "size": [8, 8, 8], "uv": [0, 0]},
+						{"origin": [-4, 25, -4], "size": [8, 8, 8], "inflate": 0.5, "uv": [32, 0]}
+					]
+				},
+				{
+					"name": "ponytail",
+					"parent": "Head",
+					"pivot": [4.75, 25.5, 1],
+					"rotation": [0, 0, -50],
+					"cubes": [
+						{"origin": [4, 26, 2], "size": [1, 1, 2], "uv": [56, 0]},
+						{"origin": [4, 23, 2], "size": [2, 3, 2], "uv": [55, 38]}
+					]
+				},
+				{
+					"name": "ponytail2",
+					"parent": "Head",
+					"pivot": [-4.75, 25.5, 1],
+					"rotation": [0, 0, 50],
+					"cubes": [
+						{"origin": [-5, 26, 2], "size": [1, 1, 2], "uv": [56, 0], "mirror": true},
+						{"origin": [-6, 23, 2], "size": [2, 3, 2], "uv": [55, 38], "mirror": true}
+					]
+				},
+				{
+					"name": "eyes",
+					"parent": "Head",
+					"pivot": [0, 25, 0]
+				},
+				{
+					"name": "eyeR",
+					"parent": "eyes",
+					"pivot": [-1.6, 28.5, -4.1],
+					"cubes": [
+						{"origin": [-2.1, 28, -4.1], "size": [1, 1, 0], "uv": [0, 0]}
+					]
+				},
+				{
+					"name": "eyeR2",
+					"parent": "eyes",
+					"pivot": [1.6, 28.5, -4.1],
+					"cubes": [
+						{"origin": [1.1, 28, -4.1], "size": [1, 1, 0], "uv": [0, 0], "mirror": true}
+					]
+				},
+				{
+					"name": "Right Leg",
+					"parent": "Doll",
+					"pivot": [-1.9, 12, 0],
+					"rotation": [0, 5, 0],
+					"cubes": [
+						{"origin": [-3.9, 0, -2], "size": [4, 12, 4], "uv": [0, 16]},
+						{"origin": [-3.9, 0, -2], "size": [4, 12, 4], "inflate": 0.25, "uv": [0, 32]}
+					]
+				},
+				{
+					"name": "Left Leg",
+					"parent": "Doll",
+					"pivot": [1.9, 12, 0],
+					"rotation": [0, -5, 0],
+					"cubes": [
+						{"origin": [-0.1, 0, -2], "size": [4, 12, 4], "uv": [16, 48]},
+						{"origin": [-0.1, 0, -2], "size": [4, 12, 4], "inflate": 0.25, "uv": [0, 48]}
+					]
+				}
+			]
+		}
+	]
+}

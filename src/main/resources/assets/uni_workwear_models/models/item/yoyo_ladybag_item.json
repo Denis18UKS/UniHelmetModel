@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "uni_workwear_models:item/yoyo_ladybag_item"
+  }
+}

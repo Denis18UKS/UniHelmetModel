@@ -3,8 +3,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [64, 64],
 	"textures": {
-		"1": "Yoyo_ladybag",
-		"particle": "Yoyo_ladybag"
+		"1": "item/yoyo_ladybag",
+		"particle": "item/yoyo_ladybag"
 	},
 	"elements": [
 		{
