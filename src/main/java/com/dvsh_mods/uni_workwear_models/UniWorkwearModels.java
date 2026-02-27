@@ -6,6 +6,7 @@ import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
+import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
@@ -19,6 +20,7 @@ import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
+import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -44,6 +46,7 @@ public class UniWorkwearModels implements ModInitializer {
         ModBlockGroup.init();
         ModItemGroup.init();
         ModSounds.init();
+        SgDollStoryController.init();
         
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -92,6 +95,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
+        CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
         
         // Регистрация обработчиков событий
         GertyAttackHandler.register();

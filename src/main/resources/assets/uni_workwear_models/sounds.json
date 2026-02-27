@@ -34,5 +34,11 @@
         "sounds": [
             "uni_workwear_models:screamer"
         ]
+    },
+    "sg_doll_song": {
+        "subtitle": "subtitle.uni_workwear_models.sg_doll_song",
+        "sounds": [
+            "uni_workwear_models:sg_doll_song"
+        ]
     }
 }

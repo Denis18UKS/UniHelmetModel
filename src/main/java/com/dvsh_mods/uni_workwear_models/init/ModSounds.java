@@ -14,6 +14,7 @@ public class ModSounds {
     public static SoundEvent FLIGHT_UP;
     public static SoundEvent FALL;
     public static SoundEvent SCREAMER;
+    public static SoundEvent SG_DOLL_SONG;
 
     public static void init() {
         // Регистрируем звук шипения горгоны
@@ -25,6 +26,7 @@ public class ModSounds {
         FLIGHT_UP = registerSound("flight_up");
         FALL = registerSound("fall");
         SCREAMER = registerSound("screamer");
+        SG_DOLL_SONG = registerSound("sg_doll_song");
         
     }
 

@@ -136,7 +136,7 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
             if (world instanceof ServerWorld serverWorld) {
                 serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
                         player.getX(), player.getY() + 1.0, player.getZ(),
-                        5, 0.4, 0.6, 0.4, 0.0);
+                        18, 0.55, 0.9, 0.55, 0.02);
             }
 
             if (activeTicks >= DURATION_TICKS) {
