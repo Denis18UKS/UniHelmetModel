@@ -1,12 +1,14 @@
 plugins {
-	id 'fabric-loom' version '1.15.3'
-	id 'maven-publish'
+    id 'fabric-loom' version '1.15.3'
+    id 'maven-publish'
 }
 
 version = project.mod_version
 group = project.maven_group
 
-base {archivesName = project.archives_base_name}
+base {
+    archivesName = project.archives_base_name
+}
 
 repositories {
     maven {
@@ -24,14 +26,16 @@ repositories {
     }
 }
 
-fabricApi {configureDataGeneration()}
+fabricApi {
+    configureDataGeneration()
+}
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.3"
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.3"
     modImplementation include(name: "satin-2.0.0")
 }
 
@@ -48,25 +52,35 @@ processResources {
     ]
     props.each { k, v -> inputs.property(k, v) }
     filteringCharset = "UTF-8"
-    filesMatching("fabric.mod.json") {expand props}
+    filesMatching("fabric.mod.json") { expand props }
 }
 
-tasks.withType(JavaCompile).configureEach {it.options.release = 21}
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
 
 java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.named("sourcesJar") {
+    enabled = false
+}
+
+tasks.matching { it.name == "remapSourcesJar" }.configureEach {
+    enabled = false
 }
 
 publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
-		}
-	}
-	repositories {}
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {}
 }
 
 loom {
@@ -77,7 +91,6 @@ loom {
             runDir = "run"
 
             vmArgs "-Xmx6G", "-Xms2G"
-
             property "sodium.checks.skipLwjglVersionCheck", "true"
 
             if (project.hasProperty('local_player')) {
@@ -90,99 +103,14 @@ loom {
     }
 }
 
-// // ========== КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ ==========
+def modrinthModsDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/1.20.1Fabric прически 1.0.0/mods"
 
-// // Копирование собранных модов в папку mods сборки
-// task copyToMods(type: Copy) {
-//     dependsOn build
-    
-//     def targetDir = "C:\Users\honor\AppData\Roaming\ModrinthApp\profiles\1.20.1Fabric прически 1.0.0\mods"
-    
-//     // Копируем все JAR файлы из build/libs
-//     from layout.buildDirectory.dir("libs")
-//     include "*.jar"
-//     into targetDir
-    
-//     // Сохраняем имена файлов для вывода
-//     doFirst {
-//         println "=" * 50
-//         println "КОПИРОВАНИЕ МОДА В ПАПКУ СБОРКИ"
-//         println "=" * 50
-//         println "Из: ${layout.buildDirectory.dir("libs").get()}"
-//         println "В:  ${targetDir}"
-//         println ""
-//         println "Копируемые файлы:"
-        
-//         def files = fileTree(layout.buildDirectory.dir("libs")).matching { include "*.jar" }
-//         files.each { file ->
-//             println "  ✅ ${file.name}"
-//         }
-//     }
-    
-//     doLast {
-//         println ""
-//         println "✅ Все файлы успешно скопированы!"
-//         println "=" * 50
-//     }
-// }
+tasks.register("copyBuiltModJar", Copy) {
+    dependsOn tasks.named("remapJar")
+    from(tasks.named("remapJar").flatMap { it.archiveFile })
+    into(modrinthModsDir)
+}
 
-// // Очистка старых версий модов в папке сборки
-// task cleanMods(type: Delete) {
-//     def targetDir = "C:\Users\honor\AppData\Roaming\ModrinthApp\profiles\1.20.1Fabric прически 1.0.0\mods"
-    
-//     // Удаляем все файлы этого мода, кроме текущих версий
-//     delete fileTree(targetDir).matching {
-//         include "${project.archives_base_name}-*.jar"
-//         // Не удаляем текущие файлы (они будут перезаписаны)
-//         exclude "${project.archives_base_name}-${project.mod_version}.jar"
-//         exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
-//     }
-    
-//     doFirst {
-//         println ""
-//         println "Очистка старых версий мода в: ${targetDir}"
-        
-//         def filesToDelete = fileTree(targetDir).matching {
-//             include "${project.archives_base_name}-*.jar"
-//             exclude "${project.archives_base_name}-${project.mod_version}.jar"
-//             exclude "${project.archives_base_name}-${project.mod_version}-sources.jar"
-//         }
-        
-//         if (filesToDelete.isEmpty()) {
-//             println "  Нет старых версий для удаления"
-//         } else {
-//             println "  Удаляемые файлы:"
-//             filesToDelete.each { file ->
-//                 println "    🗑️ ${file.name}"
-//             }
-//         }
-//     }
-// }
-
-// // Связать задачи: после сборки копируем, потом очищаем
-// build.finalizedBy copyToMods
-// copyToMods.finalizedBy cleanMods
-
-// // Для удобства можно добавить отдельную команду
-// task deploy {
-//     dependsOn build
-//     dependsOn copyToMods
-//     dependsOn cleanMods
-//     tasks.findByName('copyToMods').mustRunAfter build
-//     tasks.findByName('cleanMods').mustRunAfter copyToMods
-    
-//     doFirst {
-//         println ""
-//         println "=" * 50
-//         println "ЗАПУСК ПОЛНОГО РАЗВЕРТЫВАНИЯ МОДА"
-//         println "=" * 50
-//     }
-// }
-
-// // Дополнительная информация при сборке
-// tasks.build.doFirst {
-//     println ""
-//     println "=" * 50
-//     println "СБОРКА МОДА ${project.archives_base_name} версии ${project.mod_version}"
-//     println "=" * 50
-// }
+tasks.named("build") {
+    finalizedBy(tasks.named("copyBuiltModJar"))
+}

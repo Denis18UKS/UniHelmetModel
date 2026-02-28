@@ -6,6 +6,7 @@ import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
 import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
+import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
@@ -72,6 +73,12 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     }
                 } else {
                     player.sendMessage(Text.literal("§cНаденьте причёску Марио или Таноса для использования способности!"), true);
+                }
+            }
+
+            while (KeyBindings.storyNextKey.wasPressed()) {
+                if (ClientPlayNetworking.canSend(StoryNextPayload.ID)) {
+                    ClientPlayNetworking.send(new StoryNextPayload());
                 }
             }
         });

@@ -5,6 +5,7 @@ import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
 import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
+import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
@@ -16,6 +17,7 @@ import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.init.ModItems;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
+import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
@@ -52,6 +54,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(StoryNextPayload.ID, StoryNextPayload.CODEC);
         
         // Регистрация пакетов для синхронизации
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -71,6 +74,13 @@ public class UniWorkwearModels implements ModInitializer {
                 } else {
                     player.sendMessage(Text.literal("§cПричёска не надета!"), true);
                 }
+            });
+        });
+
+        ServerPlayNetworking.registerGlobalReceiver(StoryNextPayload.ID, (payload, context) -> {
+            context.server().execute(() -> {
+                var player = context.player();
+                SgDollStoryController.next(player.getServerWorld());
             });
         });
         
@@ -96,6 +106,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
         CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
+        CommandRegistrationCallback.EVENT.register(SgScanAreaCommand::register);
         
         // Регистрация обработчиков событий
         GertyAttackHandler.register();

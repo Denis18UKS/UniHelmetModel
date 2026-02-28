@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -43,6 +44,11 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
     public static double FOV_DOT_THRESHOLD = 0.35D;
     public static float GREEN_LIGHT_YAW = 0.0F;
     public static float RED_LIGHT_YAW = 180.0F;
+    public static boolean SCAN_AREA_ENABLED = true;
+    public static int SCAN_AREA_X1 = 279;
+    public static int SCAN_AREA_Z1 = -189;
+    public static int SCAN_AREA_X2 = 211;
+    public static int SCAN_AREA_Z2 = -119;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final Map<UUID, Vec3d> lastPositions = new HashMap<>();
@@ -76,6 +82,14 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
 
     public boolean isScanning() {
         return scanning;
+    }
+
+    public static void setScanAreaEnabled(boolean enabled) {
+        SCAN_AREA_ENABLED = enabled;
+    }
+
+    public static boolean isScanAreaEnabled() {
+        return SCAN_AREA_ENABLED;
     }
 
     @Override
@@ -125,9 +139,7 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
                 : Text.literal("<Кукла> Зелёный свет").styled(s -> s.withColor(0x34C759));
 
         for (PlayerEntity player : world.getPlayers()) {
-            if (player.squaredDistanceTo(this) <= VIEW_RANGE * VIEW_RANGE * 4.0D) {
-                player.sendMessage(msg, false);
-            }
+            player.sendMessage(msg, false);
         }
     }
 
@@ -135,6 +147,9 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
         frozenPlayers.clear();
         for (PlayerEntity player : world.getPlayers()) {
             if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
+                continue;
+            }
+            if (!isInsideScanArea(player)) {
                 continue;
             }
             if (squaredDistanceTo(player) <= VIEW_RANGE * VIEW_RANGE && world.getRandom().nextBoolean()) {
@@ -150,6 +165,10 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
                 entity -> entity.isAlive() && entity != this)) {
 
             if (target instanceof PlayerEntity player && (player.isSpectator() || player.isCreative())) {
+                continue;
+            }
+            if (!isInsideScanArea(target)) {
+                lastPositions.remove(target.getUuid());
                 continue;
             }
 
@@ -225,6 +244,32 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
         setBodyYaw(newYaw);
         prevYaw = newYaw;
         prevBodyYaw = newYaw;
+    }
+
+    private boolean isInsideScanArea(LivingEntity entity) {
+        if (!SCAN_AREA_ENABLED) {
+            return true;
+        }
+        int minX = Math.min(SCAN_AREA_X1, SCAN_AREA_X2);
+        int maxX = Math.max(SCAN_AREA_X1, SCAN_AREA_X2);
+        int minZ = Math.min(SCAN_AREA_Z1, SCAN_AREA_Z2);
+        int maxZ = Math.max(SCAN_AREA_Z1, SCAN_AREA_Z2);
+        Box scanBox = new Box(minX, getWorld().getBottomY(), minZ, maxX + 1, getWorld().getTopY(), maxZ + 1);
+        return scanBox.contains(entity.getPos());
+    }
+
+    @Override
+    public boolean cannotDespawn() {
+        return true;
+    }
+
+    @Override
+    public boolean canImmediatelyDespawn(double distSq) {
+        return false;
+    }
+
+    @Override
+    public void checkDespawn() {
     }
 
     @Override

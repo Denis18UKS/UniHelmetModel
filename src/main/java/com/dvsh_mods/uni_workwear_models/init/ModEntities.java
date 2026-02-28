@@ -42,7 +42,8 @@ public class ModEntities {
         SG_DOLL = registerEntity("sg_doll",
                 FabricEntityTypeBuilder.<SgDollEntity>create(SpawnGroup.CREATURE, SgDollEntity::new)
                         .dimensions(EntityDimensions.changing(0.6f, 1.95f))
-                        .trackRangeBlocks(64)
+                        .trackRangeBlocks(128)
+                        .trackRangeChunks(32)
                         .trackedUpdateRate(1)
                         .build());
     }
