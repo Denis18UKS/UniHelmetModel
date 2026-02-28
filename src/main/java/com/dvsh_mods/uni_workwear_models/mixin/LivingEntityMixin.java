@@ -76,6 +76,21 @@ public class LivingEntityMixin {
                 );
             }
 
+            // Bounce upward from the landing block after Mario super jump.
+            player.setVelocity(player.getVelocity().x * 0.35D, 0.9D, player.getVelocity().z * 0.35D);
+            player.velocityModified = true;
+            player.fallDistance = 0;
+            player.getWorld().playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.ENTITY_SLIME_JUMP,
+                    SoundCategory.PLAYERS,
+                    0.8F,
+                    1.2F
+            );
+
             nbt.remove(SuperMarioHairItem.SUPER_JUMP_ACTIVE_KEY);
             hairItem.setNbt(helmet, nbt);
             player.sendMessage(Text.literal("В§aвњ“ РЎСѓРїРµСЂРїСЂС‹Р¶РѕРє Р·Р°РІРµСЂС€С‘РЅ"), true);

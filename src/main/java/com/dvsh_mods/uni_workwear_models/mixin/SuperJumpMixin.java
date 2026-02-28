@@ -10,12 +10,14 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,6 +30,7 @@ import java.util.List;
 public class SuperJumpMixin {
     
     private static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
+    private static final double BLOCK_BOUNCE_Y = -0.45D;
     
     @Inject(method = "tick", at = @At("HEAD"))
     private void onTick(CallbackInfo ci) {
@@ -54,6 +57,24 @@ public class SuperJumpMixin {
         
         // Защита от урона при падении
         player.fallDistance = 0;
+
+        // Mario-like bump: if the player hits a block while going up, bounce down.
+        Vec3d velocity = player.getVelocity();
+        if (velocity.y > 0.0D && player.verticalCollision) {
+            player.setVelocity(velocity.x * 0.35D, BLOCK_BOUNCE_Y, velocity.z * 0.35D);
+            player.velocityModified = true;
+
+            world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BLOCK_NOTE_BLOCK_PLING, SoundCategory.PLAYERS, 0.9F, 1.5F);
+
+            if (world instanceof ServerWorld serverWorld) {
+                serverWorld.spawnParticles(
+                        new BlockStateParticleEffect(ParticleTypes.BLOCK, player.getSteppingBlockState()),
+                        player.getX(), player.getY() + 1.8, player.getZ(),
+                        18, 0.25, 0.1, 0.25, 0.02
+                );
+            }
+        }
         
         // Проверяем приземление
         if (player.isOnGround()) {

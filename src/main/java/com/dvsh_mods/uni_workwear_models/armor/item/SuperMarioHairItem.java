@@ -13,7 +13,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
@@ -218,7 +218,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         int coinCount = 3 + world.random.nextInt(5);
         
         for (int i = 0; i < coinCount; i++) {
-            ItemStack coinStack = new ItemStack(Items.GOLD_NUGGET);
+            ItemStack coinStack = new ItemStack(ModBlocks.MARIO_COIN);
             
             net.minecraft.entity.ItemEntity coinEntity = new net.minecraft.entity.ItemEntity(
                 world,
