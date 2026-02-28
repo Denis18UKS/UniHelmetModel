@@ -233,7 +233,10 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
     }
 
     private <E extends SgDollEntity> PlayState predicate(AnimationState<E> state) {
-        return state.setAndContinue(RawAnimation.begin().thenLoop("animation.sg_doll.idle"));
+        if (isScanning()) {
+            return state.setAndContinue(RawAnimation.begin().thenLoop("eyes_scan"));
+        }
+        return state.setAndContinue(RawAnimation.begin().thenLoop("back_doll"));
     }
 
     @Override
