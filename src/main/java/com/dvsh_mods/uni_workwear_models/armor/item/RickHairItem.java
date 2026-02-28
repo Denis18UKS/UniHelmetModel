@@ -1,13 +1,20 @@
 package com.dvsh_mods.uni_workwear_models.armor.item;
 
 import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager;
+import com.dvsh_mods.uni_workwear_models.init.ModItems;
+import com.dvsh_mods.uni_workwear_models.init.ModSounds;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.math.Box;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
@@ -23,8 +30,67 @@ import java.util.function.Consumer;
 public final class RickHairItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
+    // Hot-cold detector tuning
+    public static double DETECTION_RANGE = 24.0;
+    public static int PING_INTERVAL_TICKS = 10;
+    public static float MIN_VOLUME = 0.25F;
+    public static float MAX_VOLUME = 1.00F;
+    public static float MIN_PITCH = 0.80F;
+    public static float MAX_PITCH = 1.80F;
+
     public RickHairItem(RegistryEntry<ArmorMaterial> armorMaterial, Type type, Settings settings) {
         super(armorMaterial, type, settings);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, net.minecraft.world.World world, Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, world, entity, slot, selected);
+
+        if (!(entity instanceof net.minecraft.entity.player.PlayerEntity player)) {
+            return;
+        }
+        if (world.isClient) {
+            return;
+        }
+        if (!(player.getEquippedStack(EquipmentSlot.HEAD).getItem() instanceof RickHairItem)) {
+            return;
+        }
+        if (player.getEquippedStack(EquipmentSlot.HEAD) != stack) {
+            return;
+        }
+        if (player.age % PING_INTERVAL_TICKS != 0) {
+            return;
+        }
+
+        ServerWorld serverWorld = (ServerWorld) world;
+        Box scanBox = player.getBoundingBox().expand(DETECTION_RANGE);
+
+        ItemEntity nearest = serverWorld.getEntitiesByClass(
+                ItemEntity.class,
+                scanBox,
+                item -> item.isAlive() && item.getStack().isOf(ModItems.REACTIVE)
+        ).stream().min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player))).orElse(null);
+
+        if (nearest == null) {
+            return;
+        }
+
+        double distance = Math.sqrt(nearest.squaredDistanceTo(player));
+        double normalized = Math.max(0.0, Math.min(1.0, 1.0 - (distance / DETECTION_RANGE)));
+
+        float volume = (float) (MIN_VOLUME + (MAX_VOLUME - MIN_VOLUME) * normalized);
+        float pitch = (float) (MIN_PITCH + (MAX_PITCH - MIN_PITCH) * normalized);
+
+        serverWorld.playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                ModSounds.SONAR_REACTIVE,
+                SoundCategory.PLAYERS,
+                volume,
+                pitch
+        );
     }
 
     @Override

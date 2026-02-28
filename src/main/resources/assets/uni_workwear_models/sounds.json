@@ -40,5 +40,11 @@
         "sounds": [
             "uni_workwear_models:sg_doll_song"
         ]
+    },
+    "sonar_reactive": {
+        "subtitle": "subtitle.uni_workwear_models.sonar_reactive",
+        "sounds": [
+            "uni_workwear_models:sonar_reactive"
+        ]
     }
 }

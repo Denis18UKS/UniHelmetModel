@@ -10,11 +10,13 @@
   "item.uni_workwear_models.catnoir_hair": "Cat Noir's Hairstyle",
   "item.uni_workwear_models.tanos_hair": "Thanos's Hairstyle",
   "item.uni_workwear_models.rick_hair": "Rick's Hairstyle",
+  "item.uni_workwear_models.reactive": "Reactive",
   "item.uni_workwear_models.sg_doll_spawn_egg": "SG Doll Spawn Egg",
   
   "entity.uni_workwear_models.scarabey": "Scarab",
   "entity.uni_workwear_models.sg_doll": "SG Doll",
   
   "subtitles.uni_workwear_models.gorgona_hiss": "Gorgon snakes hiss",
-  "subtitle.uni_workwear_models.sg_doll_song": "SG Doll sings"
+  "subtitle.uni_workwear_models.sg_doll_song": "SG Doll sings",
+  "subtitle.uni_workwear_models.sonar_reactive": "Reactive sonar ping"
 }

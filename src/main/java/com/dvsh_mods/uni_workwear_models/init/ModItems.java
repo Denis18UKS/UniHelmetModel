@@ -13,6 +13,7 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 public class ModItems {
 
     public static Item YOYO_LADYBAG_ITEM;
+    public static Item REACTIVE;
     public static Item SG_DOLL_SPAWN_EGG;
 
     private static Item.Settings defaultSettings() {
@@ -35,6 +36,7 @@ public class ModItems {
 
     private static void initItems() {
         YOYO_LADYBAG_ITEM = registerItem("yoyo_ladybag_item", new Item(defaultSettings()));
+        REACTIVE = registerItem("reactive", new Item(defaultSettings()));
         SG_DOLL_SPAWN_EGG = registerItem("sg_doll_spawn_egg",
                 new SpawnEggItem(ModEntities.SG_DOLL, 0xE5D8A8, 0xC91F25, defaultSettings()));
     }

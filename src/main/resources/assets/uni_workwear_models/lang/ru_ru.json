@@ -9,9 +9,11 @@
   "item.uni_workwear_models.catnoir_hair": "Причёска Кота Нуара",
   "item.uni_workwear_models.tanos_hair": "Причёска Таноса",
   "item.uni_workwear_models.rick_hair": "Причёска Рика",
+  "item.uni_workwear_models.reactive": "Реактив",
   "item.uni_workwear_models.sg_doll_spawn_egg": "Яйцо призыва SG Doll",
   "entity.uni_workwear_models.scarabey": "Скарабей",
   "entity.uni_workwear_models.sg_doll": "SG Doll",
   "subtitles.uni_workwear_models.gorgona_hiss": "Шипение змей Горгоны",
-  "subtitle.uni_workwear_models.sg_doll_song": "Песня куклы SG"
+  "subtitle.uni_workwear_models.sg_doll_song": "Песня куклы SG",
+  "subtitle.uni_workwear_models.sonar_reactive": "Сигнал реактива"
 }
