@@ -15,18 +15,18 @@ public class SgScanAreaCommand {
 
         dispatcher.register(CommandManager.literal("sgscanarea")
                 .then(CommandManager.literal("on").executes(ctx -> {
-                    SgDollEntity.setScanAreaEnabled(true);
-                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area enabled"));
+                    SgDollEntity.setScanAreaVisualEnabled(true);
+                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area visualization enabled"));
                     return 1;
                 }))
                 .then(CommandManager.literal("off").executes(ctx -> {
-                    SgDollEntity.setScanAreaEnabled(false);
-                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area disabled"));
+                    SgDollEntity.setScanAreaVisualEnabled(false);
+                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area visualization disabled"));
                     return 1;
                 }))
                 .then(CommandManager.literal("status").executes(ctx -> {
-                    boolean enabled = SgDollEntity.isScanAreaEnabled();
-                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area: " + (enabled ? "ON" : "OFF")));
+                    boolean enabled = SgDollEntity.isScanAreaVisualEnabled();
+                    ctx.getSource().sendMessage(Text.literal("[SG] Scan area visualization: " + (enabled ? "ON" : "OFF")));
                     return 1;
                 })));
     }

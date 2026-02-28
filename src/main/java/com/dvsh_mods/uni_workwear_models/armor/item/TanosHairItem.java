@@ -39,7 +39,6 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
     public static final String ACTIVE_KEY = "ThanosImmunityActive";
     public static final String ACTIVATION_TIME_KEY = "ThanosActivationTime";
     public static final String COOLDOWN_START_KEY = "ThanosCooldownStart";
-    public static final String FIRST_TIME_USED_KEY = "ThanosFirstTimeUsed";
 
     private static final long DURATION_TICKS = 60;
     private static final long COOLDOWN_TICKS = 600;
@@ -100,13 +99,9 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
         nbt.putBoolean(ACTIVE_KEY, true);
         nbt.putLong(ACTIVATION_TIME_KEY, currentTime);
 
-        if (!nbt.getBoolean(FIRST_TIME_USED_KEY)) {
-            nbt.putBoolean(FIRST_TIME_USED_KEY, true);
-
-            for (ServerPlayerEntity p : player.server.getPlayerManager().getPlayerList()) {
-                p.sendMessage(getThanosText("Пока мир замер на паузе — вы в движении."), false);
-                p.sendMessage(getThanosText("Но не чаще, чем раз в полминуты. Не жадничайте."), false);
-            }
+        for (ServerPlayerEntity p : player.server.getPlayerManager().getPlayerList()) {
+            p.sendMessage(getThanosText("Пока мир замер на паузе — вы в движении."), false);
+            p.sendMessage(getThanosText("Но не чаще, чем раз в полминуты. Не жадничайте."), false);
         }
 
         item.setNbt(helmet, nbt);

@@ -41,11 +41,11 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
     public static int RED_LIGHT_TICKS = 60;
     public static double VIEW_RANGE = 24.0D;
     public static double MOVE_EPSILON_SQ = 0.0004D;
-    public static double FOV_DOT_THRESHOLD = 0.35D;
     public static float GREEN_LIGHT_YAW = 0.0F;
     public static float RED_LIGHT_YAW = 180.0F;
-    public static boolean SCAN_AREA_ENABLED = true;
+    public static boolean SCAN_AREA_VISUAL_ENABLED = false;
     public static int SCAN_AREA_X1 = 279;
+    public static int SCAN_AREA_Y = -40;
     public static int SCAN_AREA_Z1 = -189;
     public static int SCAN_AREA_X2 = 211;
     public static int SCAN_AREA_Z2 = -119;
@@ -84,12 +84,12 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
         return scanning;
     }
 
-    public static void setScanAreaEnabled(boolean enabled) {
-        SCAN_AREA_ENABLED = enabled;
+    public static void setScanAreaVisualEnabled(boolean enabled) {
+        SCAN_AREA_VISUAL_ENABLED = enabled;
     }
 
-    public static boolean isScanAreaEnabled() {
-        return SCAN_AREA_ENABLED;
+    public static boolean isScanAreaVisualEnabled() {
+        return SCAN_AREA_VISUAL_ENABLED;
     }
 
     @Override
@@ -102,6 +102,7 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
 
         ServerWorld world = (ServerWorld) getWorld();
         freezeInPlace();
+        tickScanAreaVisualization(world);
 
         phaseTicks--;
         if (phaseTicks <= 0) {
@@ -152,27 +153,23 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
             if (!isInsideScanArea(player)) {
                 continue;
             }
-            if (squaredDistanceTo(player) <= VIEW_RANGE * VIEW_RANGE && world.getRandom().nextBoolean()) {
+            if (world.getRandom().nextBoolean()) {
                 frozenPlayers.add(player.getUuid());
             }
         }
     }
 
     private void scanEntities(ServerWorld world) {
+        Box scanBox = getAreaScanBox();
         for (LivingEntity target : world.getEntitiesByClass(
                 LivingEntity.class,
-                getBoundingBox().expand(VIEW_RANGE),
+                scanBox,
                 entity -> entity.isAlive() && entity != this)) {
 
             if (target instanceof PlayerEntity player && (player.isSpectator() || player.isCreative())) {
                 continue;
             }
             if (!isInsideScanArea(target)) {
-                lastPositions.remove(target.getUuid());
-                continue;
-            }
-
-            if (squaredDistanceTo(target) > VIEW_RANGE * VIEW_RANGE) {
                 lastPositions.remove(target.getUuid());
                 continue;
             }
@@ -191,10 +188,6 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
                 continue;
             }
 
-            if (!isInFieldOfView(target)) {
-                continue;
-            }
-
             if (target.getCommandTags().contains("thanos_immune")) {
                 if (currentPos.squaredDistanceTo(previousPos) > MOVE_EPSILON_SQ && target instanceof PlayerEntity) {
                     SgDollStoryController.onFirstImmuneMove(world);
@@ -206,12 +199,6 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
                 shootTarget(world, target);
             }
         }
-    }
-
-    private boolean isInFieldOfView(LivingEntity target) {
-        Vec3d toTarget = target.getEyePos().subtract(getEyePos()).normalize();
-        Vec3d look = getRotationVec(1.0F).normalize();
-        return look.dotProduct(toTarget) > FOV_DOT_THRESHOLD && canSee(target);
     }
 
     private void shootTarget(ServerWorld world, LivingEntity target) {
@@ -247,15 +234,43 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
     }
 
     private boolean isInsideScanArea(LivingEntity entity) {
-        if (!SCAN_AREA_ENABLED) {
-            return true;
-        }
+        return getAreaScanBox().contains(entity.getPos());
+    }
+
+    private Box getAreaScanBox() {
         int minX = Math.min(SCAN_AREA_X1, SCAN_AREA_X2);
         int maxX = Math.max(SCAN_AREA_X1, SCAN_AREA_X2);
         int minZ = Math.min(SCAN_AREA_Z1, SCAN_AREA_Z2);
         int maxZ = Math.max(SCAN_AREA_Z1, SCAN_AREA_Z2);
-        Box scanBox = new Box(minX, getWorld().getBottomY(), minZ, maxX + 1, getWorld().getTopY(), maxZ + 1);
-        return scanBox.contains(entity.getPos());
+        return new Box(minX, getWorld().getBottomY(), minZ, maxX + 1, getWorld().getTopY(), maxZ + 1);
+    }
+
+    private void tickScanAreaVisualization(ServerWorld world) {
+        if (!SCAN_AREA_VISUAL_ENABLED || age % 6 != 0) {
+            return;
+        }
+
+        int minX = Math.min(SCAN_AREA_X1, SCAN_AREA_X2);
+        int maxX = Math.max(SCAN_AREA_X1, SCAN_AREA_X2);
+        int minZ = Math.min(SCAN_AREA_Z1, SCAN_AREA_Z2);
+        int maxZ = Math.max(SCAN_AREA_Z1, SCAN_AREA_Z2);
+        double y = SCAN_AREA_Y + 0.1D;
+        int borderStep = 2;
+        int gridStep = 6;
+
+        for (int x = minX; x <= maxX; x += borderStep) {
+            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5D, y, minZ + 0.5D, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5D, y, maxZ + 0.5D, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+        }
+        for (int z = minZ; z <= maxZ; z += borderStep) {
+            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, minX + 0.5D, y, z + 0.5D, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, maxX + 0.5D, y, z + 0.5D, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+        }
+        for (int x = minX + gridStep; x < maxX; x += gridStep) {
+            for (int z = minZ + gridStep; z < maxZ; z += gridStep) {
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, x + 0.5D, y, z + 0.5D, 1, 0.02D, 0.02D, 0.02D, 0.0D);
+            }
+        }
     }
 
     @Override
