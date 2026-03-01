@@ -1,13 +1,18 @@
 package com.dvsh_mods.uni_workwear_models.mixin;
 
+import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
@@ -26,6 +31,28 @@ public class PlayerEntityRendererMixin {
             if (customTexture != null) {
                 cir.setReturnValue(customTexture);
             }
+        }
+    }
+
+    @Inject(
+            method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V",
+            at = @At("TAIL")
+    )
+    private void uni_workwear_models$applySonicBodyRoll(AbstractClientPlayerEntity player,
+                                                        MatrixStack matrices,
+                                                        float animationProgress,
+                                                        float bodyYaw,
+                                                        float tickDelta,
+                                                        float scale,
+                                                        CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || player != client.player) {
+            return;
+        }
+
+        float roll = SonicSurfaceClientState.getCurrentRollDeg();
+        if (Math.abs(roll) > 0.01F) {
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
         }
     }
 }

@@ -7,6 +7,7 @@ import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
+import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
@@ -64,6 +65,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            SonicSurfaceClientState.tick(client);
             if (client.player == null) return;
 
             while (KeyBindings.superJumpKey.wasPressed()) {

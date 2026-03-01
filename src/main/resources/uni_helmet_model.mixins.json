@@ -10,6 +10,7 @@
   ],
   "client": [
     "AbstractClientPlayerEntityMixin",
+    "CameraSonicRollMixin",
     "PlayerEntityRendererMixin",
     "SamantaGeoRedMixin",
     "SamantaRedMobMixin",
