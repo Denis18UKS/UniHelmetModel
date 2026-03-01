@@ -46,5 +46,35 @@
         "sounds": [
             "uni_workwear_models:sonar_reactive"
         ]
+    },
+    "sonic_run_loop": {
+        "subtitle": "subtitle.uni_workwear_models.sonic_run_loop",
+        "sounds": [
+            "uni_workwear_models:sonic_run_loop"
+        ]
+    },
+    "sonic_jump": {
+        "subtitle": "subtitle.uni_workwear_models.sonic_jump",
+        "sounds": [
+            "uni_workwear_models:sonic_jump"
+        ]
+    },
+    "sonic_wo": {
+        "subtitle": "subtitle.uni_workwear_models.sonic_wo",
+        "sounds": [
+            "uni_workwear_models:sonic_wo"
+        ]
+    },
+    "sonic_wohoo": {
+        "subtitle": "subtitle.uni_workwear_models.sonic_wohoo",
+        "sounds": [
+            "uni_workwear_models:sonic_wohoo"
+        ]
+    },
+    "sonic_too_slow": {
+        "subtitle": "subtitle.uni_workwear_models.sonic_too_slow",
+        "sounds": [
+            "uni_workwear_models:sonic_too_slow"
+        ]
     }
 }

@@ -5,11 +5,14 @@ import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
 import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
+import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
+import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
@@ -52,6 +55,11 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
             });
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(SyncSonicRingsPayload.ID, (payload, context) -> {
+            context.client().execute(() ->
+                    SonicHudState.update(payload.personalRings(), payload.totalRings(), payload.personalGoal(), payload.totalGoal()));
+        });
+
         KeyBindings.register();
 
         // Обработчик нажатия универсальной клавиши способности (G)
@@ -85,5 +93,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         SamantaLookTracker.register();
         ModScreens.registerScreens();
+        SonicHudRenderer.register();
     }
 }

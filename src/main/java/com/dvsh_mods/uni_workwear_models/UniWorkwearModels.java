@@ -7,6 +7,7 @@ import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
+import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
@@ -21,7 +22,9 @@ import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
+import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
@@ -59,6 +62,7 @@ public class UniWorkwearModels implements ModInitializer {
         // Регистрация пакетов для синхронизации
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncSonicRingsPayload.ID, SyncSonicRingsPayload.CODEC);
         
         // Обработчик пакета суперпрыжка на сервере
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
@@ -99,6 +103,8 @@ public class UniWorkwearModels implements ModInitializer {
             if (skin != null) {
                 ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
             }
+
+            SonicRingProgressManager.syncPlayer(player);
         });
         
         // Регистрация команд
@@ -107,6 +113,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
         CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
         CommandRegistrationCallback.EVENT.register(SgScanAreaCommand::register);
+        CommandRegistrationCallback.EVENT.register(SonicRingsCommand::register);
         
         // Регистрация обработчиков событий
         GertyAttackHandler.register();

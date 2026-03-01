@@ -16,6 +16,11 @@ public class ModSounds {
     public static SoundEvent SCREAMER;
     public static SoundEvent SG_DOLL_SONG;
     public static SoundEvent SONAR_REACTIVE;
+    public static SoundEvent SONIC_RUN_LOOP;
+    public static SoundEvent SONIC_JUMP;
+    public static SoundEvent SONIC_WO;
+    public static SoundEvent SONIC_WOHOO;
+    public static SoundEvent SONIC_TOO_SLOW;
 
     public static void init() {
         // Регистрируем звук шипения горгоны
@@ -29,6 +34,11 @@ public class ModSounds {
         SCREAMER = registerSound("screamer");
         SG_DOLL_SONG = registerSound("sg_doll_song");
         SONAR_REACTIVE = registerSound("sonar_reactive");
+        SONIC_RUN_LOOP = registerSound("sonic_run_loop");
+        SONIC_JUMP = registerSound("sonic_jump");
+        SONIC_WO = registerSound("sonic_wo");
+        SONIC_WOHOO = registerSound("sonic_wohoo");
+        SONIC_TOO_SLOW = registerSound("sonic_too_slow");
         
     }
 
