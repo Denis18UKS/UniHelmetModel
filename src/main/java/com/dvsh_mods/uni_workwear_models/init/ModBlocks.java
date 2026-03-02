@@ -1,6 +1,8 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
 import com.dvsh_mods.uni_workwear_models.block.MarioCoinBlock;
+import com.dvsh_mods.uni_workwear_models.block.SonicGravityPlateBlock;
+import com.dvsh_mods.uni_workwear_models.block.SonicLoopTriggerBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicRingBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -17,6 +19,8 @@ public class ModBlocks {
     // Блоки
     public static Block MARIO_COIN;
     public static Block SONIC_RING;
+    public static Block SONIC_GRAVITY_PLATE;
+    public static Block SONIC_LOOP_TRIGGER;
 
     private static Item.Settings defaultItemSettings() {
         return new Item.Settings();
@@ -33,19 +37,16 @@ public class ModBlocks {
         return Registry.register(
                 Registries.BLOCK,
                 Identifier.of(MOD_ID, name),
-                block
-        );
+                block);
     }
 
     public static <I extends Item> I registerBlockItem(String name, I item) {
         return Registry.register(
                 Registries.ITEM,
                 Identifier.of(MOD_ID, name),
-                item
-        );
+                item);
     }
 
-    // УБИРАЕМ void версию, оставляем только одну версию метода
     public static Block registerBlockWithItem(String name, Block block) {
         registerBlock(name, block);
         registerBlockItem(name, new BlockItem(block, defaultItemSettings()));
@@ -57,10 +58,16 @@ public class ModBlocks {
     }
 
     private static void initBlocks() {
-        MARIO_COIN = registerBlockWithItem("mario_coin", 
-            new MarioCoinBlock(defaultBlockSettings()));
-        
-        SONIC_RING = registerBlockWithItem("sonic_ring", 
-            new SonicRingBlock(defaultBlockSettings()));
+        MARIO_COIN = registerBlockWithItem("mario_coin",
+                new MarioCoinBlock(defaultBlockSettings()));
+
+        SONIC_RING = registerBlockWithItem("sonic_ring",
+                new SonicRingBlock(defaultBlockSettings()));
+
+        SONIC_GRAVITY_PLATE = registerBlock("sonic_gravity_plate",
+                new SonicGravityPlateBlock(AbstractBlock.Settings.create().noCollision().breakInstantly()));
+
+        SONIC_GRAVITY_PLATE = registerBlockWithItem("sonic_gravity_plate",
+                new SonicGravityPlateBlock(AbstractBlock.Settings.create().noCollision().breakInstantly()));
     }
 }

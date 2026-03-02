@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
+import com.dvsh_mods.uni_workwear_models.item.SonicGravityPaintItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -15,6 +16,7 @@ public class ModItems {
     public static Item YOYO_LADYBAG_ITEM;
     public static Item REACTIVE;
     public static Item SG_DOLL_SPAWN_EGG;
+    public static Item SONIC_GRAVITY_PAINT;
 
     private static Item.Settings defaultSettings() {
         return new Item.Settings();
@@ -39,5 +41,6 @@ public class ModItems {
         REACTIVE = registerItem("reactive", new Item(defaultSettings()));
         SG_DOLL_SPAWN_EGG = registerItem("sg_doll_spawn_egg",
                 new SpawnEggItem(ModEntities.SG_DOLL, 0xE5D8A8, 0xC91F25, defaultSettings()));
+        SONIC_GRAVITY_PAINT = registerItem("sonic_gravity_paint", new SonicGravityPaintItem(defaultSettings().maxCount(1)));
     }
 }

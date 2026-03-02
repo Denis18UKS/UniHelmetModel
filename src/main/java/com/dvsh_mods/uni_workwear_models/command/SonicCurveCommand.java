@@ -1,0 +1,259 @@
+package com.dvsh_mods.uni_workwear_models.command;
+
+import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRiderManager;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.command.argument.Vec3ArgumentType;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class SonicCurveCommand {
+    private static final Map<UUID, LoopCurve> EDITING_CURVES = new HashMap<>();
+
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher,
+            net.minecraft.command.CommandRegistryAccess access,
+            CommandManager.RegistrationEnvironment environment) {
+        dispatcher.register(CommandManager.literal("soniccurve")
+                .requires(source -> source.hasPermissionLevel(2))
+                .then(CommandManager.literal("create")
+                        .then(CommandManager.argument("name", StringArgumentType.string())
+                                .executes(ctx -> createCurve(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "name")))))
+                .then(CommandManager.literal("addpoint")
+                        .executes(ctx -> addPoint(ctx.getSource(), ctx.getSource().getPosition(), null, 0, 0, false))
+                        .then(CommandManager.argument("pos", Vec3ArgumentType.vec3())
+                                .executes(ctx -> addPoint(ctx.getSource(), Vec3ArgumentType.getVec3(ctx, "pos"), null,
+                                        0, 0, false))
+                                .then(CommandManager.argument("up", Vec3ArgumentType.vec3())
+                                        .executes(ctx -> addPoint(ctx.getSource(), Vec3ArgumentType.getVec3(ctx, "pos"),
+                                                Vec3ArgumentType.getVec3(ctx, "up"), 0, 0, false))
+                                        .then(CommandManager.argument("yaw", DoubleArgumentType.doubleArg())
+                                                .then(CommandManager.argument("pitch", DoubleArgumentType.doubleArg())
+                                                        .executes(ctx -> addPoint(ctx.getSource(),
+                                                                Vec3ArgumentType.getVec3(ctx, "pos"),
+                                                                Vec3ArgumentType.getVec3(ctx, "up"),
+                                                                (float) DoubleArgumentType.getDouble(ctx, "yaw"),
+                                                                (float) DoubleArgumentType.getDouble(ctx, "pitch"),
+                                                                true)))))))
+                .then(CommandManager.literal("autoloop")
+                        .then(CommandManager.argument("radius", DoubleArgumentType.doubleArg(2.0, 50.0))
+                                .executes(ctx -> createAutoLoop(ctx.getSource(),
+                                        DoubleArgumentType.getDouble(ctx, "radius")))))
+                .then(CommandManager.literal("save")
+                        .executes(ctx -> saveCurve(ctx.getSource())))
+                .then(CommandManager.literal("setspeed")
+                        .then(CommandManager.argument("speed", DoubleArgumentType.doubleArg(0.01))
+                                .executes(
+                                        ctx -> setSpeed(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "speed")))))
+                .then(CommandManager.literal("settrigger")
+                        .executes(ctx -> setTrigger(ctx.getSource())))
+                .then(CommandManager.literal("setradius")
+                        .then(CommandManager.argument("radius", DoubleArgumentType.doubleArg(0.5))
+                                .executes(ctx -> setRadius(ctx.getSource(),
+                                        DoubleArgumentType.getDouble(ctx, "radius")))))
+                .then(CommandManager.literal("list")
+                        .executes(ctx -> listCurves(ctx.getSource())))
+                .then(CommandManager.literal("delete")
+                        .then(CommandManager.argument("name", StringArgumentType.string())
+                                .executes(ctx -> deleteCurve(ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "name")))))
+                .then(CommandManager.literal("test")
+                        .then(CommandManager.argument("name", StringArgumentType.string())
+                                .executes(
+                                        ctx -> testCurve(ctx.getSource(), StringArgumentType.getString(ctx, "name")))))
+                .then(CommandManager.literal("debug")
+                        .executes(ctx -> syncDebug(ctx.getSource()))));
+    }
+
+    private static int createCurve(ServerCommandSource source, String name) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        EDITING_CURVES.put(player.getUuid(), new LoopCurve(name));
+        source.sendFeedback(() -> Text.literal("§aНачато создание кривой: " + name), false);
+        return 1;
+    }
+
+    private static int addPoint(ServerCommandSource source, Vec3d pos, Vec3d up, float yaw, float pitch,
+            boolean hasRotation) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve == null) {
+            source.sendError(Text.literal("§cСначала создайте кривую через /soniccurve create"));
+            return 0;
+        }
+
+        if (up == null) {
+            up = detectSurfaceNormal(player);
+        }
+        Vec3d finalUp = up;
+        if (hasRotation) {
+            curve.addPoint(pos, finalUp, yaw, pitch);
+            source.sendFeedback(
+                    () -> Text.literal(
+                            "§aТочка добавлена с поворотом: " + pos + " §7(yaw: " + yaw + ", pitch: " + pitch + ")"),
+                    false);
+        } else {
+            curve.addPoint(pos, finalUp);
+            source.sendFeedback(() -> Text.literal("§aТочка добавлена: " + pos + " §7(up: " + formatVec(finalUp) + ")"),
+                    false);
+        }
+        return 1;
+    }
+
+    private static Vec3d detectSurfaceNormal(ServerPlayerEntity player) {
+        if (player.getWorld().getBlockState(player.getBlockPos().down()).isFullCube(player.getWorld(),
+                player.getBlockPos().down())) {
+            return new Vec3d(0, 1, 0);
+        }
+
+        Vec3d look = player.getRotationVector().multiply(1, 0, 1).normalize();
+        net.minecraft.util.math.BlockPos wallPos = player.getBlockPos()
+                .offset(net.minecraft.util.math.Direction.getFacing(look.x, 0, look.z));
+        if (player.getWorld().getBlockState(wallPos).isFullCube(player.getWorld(), wallPos)) {
+            return look.multiply(-1);
+        }
+        return new Vec3d(0, 1, 0);
+    }
+
+    private static String formatVec(Vec3d v) {
+        return String.format("%.2f, %.2f, %.2f", v.x, v.y, v.z);
+    }
+
+    private static int createAutoLoop(ServerCommandSource source, double radius) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+
+        String name = "loop_" + (int) (Math.random() * 1000);
+        LoopCurve curve = new LoopCurve(name);
+
+        Vec3d startPos = player.getPos();
+        Vec3d forward = player.getRotationVector().multiply(1, 0, 1).normalize();
+        Vec3d up = new Vec3d(0, 1, 0);
+
+        Vec3d center = startPos.add(up.multiply(radius));
+
+        int pointsCount = 12;
+        for (int i = 0; i <= pointsCount; i++) {
+            double angle = (i / (double) pointsCount) * Math.PI * 2 - Math.PI / 2;
+            Vec3d offset = forward.multiply(Math.cos(angle) * radius).add(up.multiply(Math.sin(angle) * radius));
+            Vec3d pointPos = center.add(offset);
+            Vec3d pointUp = center.subtract(pointPos).normalize();
+            curve.addPoint(pointPos, pointUp);
+        }
+
+        LoopCurveManager.get(source.getWorld()).addCurve(curve);
+        source.sendFeedback(() -> Text.literal("§dПетля §e" + name + " §dсоздана радиусом " + radius), true);
+        syncDebug(source);
+        return 1;
+    }
+
+    private static int saveCurve(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = EDITING_CURVES.remove(player.getUuid());
+        if (curve == null || curve.getPoints().size() < 4) {
+            source.sendError(Text.literal("§cНедостаточно точек (минимум 4)"));
+            return 0;
+        }
+        LoopCurveManager.get(source.getWorld()).addCurve(curve);
+        source.sendFeedback(() -> Text.literal("§aКривая §e" + curve.getName() + " §aсохранена!"), true);
+        syncDebug(source);
+        return 1;
+    }
+
+    private static int setSpeed(ServerCommandSource source, double speed) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve != null)
+            curve.setSpeed(speed);
+        source.sendFeedback(() -> Text.literal("§aСкорость установлена: " + speed), false);
+        return 1;
+    }
+
+    private static int setTrigger(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve != null)
+            curve.setTriggerPos(player.getBlockPos());
+        source.sendFeedback(() -> Text.literal("§aТриггер установлен на ваши координаты"), false);
+        return 1;
+    }
+
+    private static int setRadius(ServerCommandSource source, double radius) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve != null)
+            curve.setTriggerRadius(radius);
+        source.sendFeedback(() -> Text.literal("§aРадиус триггера: " + radius), false);
+        return 1;
+    }
+
+    private static int listCurves(ServerCommandSource source) {
+        Map<String, LoopCurve> curves = LoopCurveManager.get(source.getWorld()).getAllCurves();
+        source.sendFeedback(() -> Text.literal("§eСписок кривых: §f" + String.join(", ", curves.keySet())), false);
+        return 1;
+    }
+
+    private static int deleteCurve(ServerCommandSource source, String name) {
+        LoopCurveManager.get(source.getWorld()).removeCurve(name);
+        source.sendFeedback(() -> Text.literal("§cКривая " + name + " удалена"), true);
+        syncDebug(source);
+        return 1;
+    }
+
+    private static int testCurve(ServerCommandSource source, String name) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+        LoopCurve curve = LoopCurveManager.get(source.getWorld()).getCurve(name);
+        if (curve != null) {
+            LoopCurveRiderManager.startRiding(player, curve);
+            source.sendFeedback(() -> Text.literal("§bЗапуск теста: " + name), false);
+        } else {
+            source.sendError(Text.literal("§cКривая не найдена"));
+        }
+        return 1;
+    }
+
+    private static int syncDebug(ServerCommandSource source) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null)
+            return 0;
+
+        NbtCompound nbt = new NbtCompound();
+        NbtList list = new NbtList();
+        for (LoopCurve curve : LoopCurveManager.get(source.getWorld()).getAllCurves().values()) {
+            list.add(curve.toNbt());
+        }
+        nbt.put("curves", list);
+
+        ServerPlayNetworking.send(player, new SyncCurveDebugPayload(nbt));
+        source.sendFeedback(() -> Text.literal("§dДанные дебага отправлены на клиент"), false);
+        return 1;
+    }
+}

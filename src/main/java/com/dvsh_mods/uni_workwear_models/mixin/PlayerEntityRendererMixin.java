@@ -17,42 +17,42 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
-    
-    @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", 
-            at = @At("HEAD"), 
-            cancellable = true)
+
+    @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
     private void onGetTexture(AbstractClientPlayerEntity player, CallbackInfoReturnable<Identifier> cir) {
-        // Используем RoleStorage вместо RoleCommand
         String playerRole = RoleStorage.getPlayerRole(player.getUuid());
-        
+
         if (playerRole != null) {
             Identifier customTexture = SkinManager.getSkinTexture(player.getUuid(), playerRole);
-            
+
             if (customTexture != null) {
                 cir.setReturnValue(customTexture);
             }
         }
     }
 
-    @Inject(
-            method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V",
-            at = @At("TAIL")
-    )
+    @Inject(method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V", at = @At("TAIL"))
     private void uni_workwear_models$applySonicBodyRoll(AbstractClientPlayerEntity player,
-                                                        MatrixStack matrices,
-                                                        float animationProgress,
-                                                        float bodyYaw,
-                                                        float tickDelta,
-                                                        float scale,
-                                                        CallbackInfo ci) {
+            MatrixStack matrices,
+            float animationProgress,
+            float bodyYaw,
+            float tickDelta,
+            float scale,
+            CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || player != client.player) {
             return;
         }
 
-        float roll = SonicSurfaceClientState.getCurrentRollDeg();
+        // TODO: Поправить крен тела, поправить сброс головы и тп
+        float roll = SonicSurfaceClientState.getLerpedRoll(tickDelta);
         if (Math.abs(roll) > 0.01F) {
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
+        }
+
+        float pitch = SonicSurfaceClientState.getLerpedPitch(tickDelta);
+        if (Math.abs(pitch) > 0.01F) {
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
         }
     }
 }

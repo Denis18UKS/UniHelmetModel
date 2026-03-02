@@ -2,20 +2,30 @@ package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
 import com.dvsh_mods.uni_workwear_models.init.ModSounds;
+import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRider;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRiderManager;
+import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.mojang.logging.LogUtils;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,90 +38,155 @@ import java.util.UUID;
 
 @Mixin(PlayerEntity.class)
 public class PlayerSonicMovementMixin {
+
     @Unique
-    private static final EntityAttributeModifier SONIC_SPEED_MODIFIER =
-            new EntityAttributeModifier(
-                    Identifier.of("uni_workwear_models", "sonic_speed_boost"),
-                    1.6D,
-                    EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
-            );
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    @Unique
+    private static final EntityAttributeModifier SONIC_SPEED_MODIFIER = new EntityAttributeModifier(
+            Identifier.of("uni_workwear_models", "sonic_speed_boost"),
+            1.6D,
+            EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+    @Unique
+    private static final EntityAttributeModifier SONIC_STEP_MODIFIER = new EntityAttributeModifier(
+            Identifier.of("uni_workwear_models", "sonic_step_boost"),
+            1.2D,
+            EntityAttributeModifier.Operation.ADD_VALUE);
+
     @Unique
     private static final Map<UUID, Integer> NEXT_RUN_SOUND_TICK = new HashMap<>();
     @Unique
     private static final Map<UUID, Integer> NEXT_VOICE_SOUND_TICK = new HashMap<>();
     @Unique
-    private static final Map<UUID, Boolean> PREV_ON_GROUND = new HashMap<>();
-    @Unique
-    private static final Map<UUID, Integer> SONIC_RUN_MODE = new HashMap<>();
-    @Unique
-    private static final int MODE_NONE = 0;
-    @Unique
-    private static final int MODE_WALL = 1;
-    @Unique
-    private static final int MODE_CEILING = 2;
+    private static final Map<UUID, Direction> CURRENT_GRAVITY = new HashMap<>();
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void uni_workwear_models$sonicMovement(CallbackInfo ci) {
         PlayerEntity player = (PlayerEntity) (Object) this;
-        World world = player.getWorld();
-        if (!isWearingSonicHair(player)) {
-            setSonicSpeedBoost(player, false);
-            clearState(player);
-            return;
-        }
-
-        boolean sprinting = player.isSprinting();
+        World world = player.getEntityWorld();
         UUID id = player.getUuid();
 
-        boolean wasOnGround = PREV_ON_GROUND.getOrDefault(id, player.isOnGround());
-        boolean isOnGround = player.isOnGround();
-        PREV_ON_GROUND.put(id, isOnGround);
-
-        if (!sprinting) {
-            setSonicSpeedBoost(player, false);
-            SONIC_RUN_MODE.remove(id);
-            player.setNoGravity(false);
+        if (!SonicGravityLogic.hasSonicHair(player)) {
+            if (CURRENT_GRAVITY.containsKey(id) || LoopCurveRiderManager.isRiding(player)) {
+                resetPhysics(player);
+                LoopCurveRiderManager.stopRiding(player);
+                syncCurveState(player, null, 0);
+            }
             return;
         }
 
-        // Strong speed boost while keeping full player control.
-        setSonicSpeedBoost(player, true);
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 10, 2, false, false, false));
-
-        Vec3d velocity = player.getVelocity();
-        double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
-
-        if (horizontalSpeed > 0.30D && hasSolidCeiling(world, player)) {
-            SONIC_RUN_MODE.put(id, MODE_CEILING);
-        } else if (horizontalSpeed > 0.30D && player.horizontalCollision) {
-            SONIC_RUN_MODE.put(id, MODE_WALL);
-        } else {
-            SONIC_RUN_MODE.put(id, MODE_NONE);
+        // 1. ПРИОРИТЕТ: Движение по кривой
+        if (LoopCurveRiderManager.isRiding(player)) {
+            LoopCurveRiderManager.tick(player);
+            LoopCurveRider rider = LoopCurveRiderManager.getRider(player);
+            if (rider != null && rider.isActive()) {
+                syncCurveState(player, rider.getCurve().getName(), rider.getProgress());
+                return;
+            } else {
+                syncCurveState(player, null, 0);
+                resetPhysics(player);
+            }
+        } else if (player.isSprinting() && !world.isClient) {
+            LoopCurve curve = LoopCurveManager.get((ServerWorld) world).findCurveAt(player.getPos());
+            if (curve != null) {
+                LoopCurveRiderManager.startRiding(player, curve);
+                return;
+            }
         }
 
-        int mode = SONIC_RUN_MODE.getOrDefault(id, MODE_NONE);
-        if (mode == MODE_WALL) {
-            applyWallRun(player, horizontalSpeed);
-        } else if (mode == MODE_CEILING) {
-            applyCeilingRun(player, horizontalSpeed);
+        if (player.isSprinting()) {
+            applySonicAttributes(player);
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 10, 2, false, false, false));
+        }
+
+        Direction newGravity = SonicGravityLogic.resolveGravityDirection(player);
+        Direction oldGravity = CURRENT_GRAVITY.getOrDefault(id, Direction.DOWN);
+
+        if (newGravity != oldGravity) {
+            CURRENT_GRAVITY.put(id, newGravity);
+            if (newGravity != Direction.DOWN) {
+                player.fallDistance = 0;
+            }
+        }
+
+        if (newGravity != Direction.DOWN) {
+            player.setNoGravity(true);
+            Vec3d gravityVector = Vec3d.of(newGravity.getVector()).multiply(0.25);
+            Vec3d look = player.getRotationVector();
+            Vec3d moveDir = new Vec3d(look.x, 0, look.z).normalize().multiply(0.65);
+
+            player.setVelocity(moveDir.add(gravityVector));
+            player.velocityModified = true;
+            player.fallDistance = 0;
         } else {
             player.setNoGravity(false);
         }
 
-        if (world.isClient) {
-            return;
-        }
+        handleSounds(player, world, id, newGravity != Direction.DOWN);
+    }
 
+    @Unique
+    private void syncCurveState(PlayerEntity player, String name, double progress) {
+        if (player.getWorld().isClient)
+            return;
+        for (net.minecraft.server.network.ServerPlayerEntity observer : PlayerLookup.tracking(player)) {
+            ServerPlayNetworking.send(observer,
+                    new SyncLoopCurvePayload(player.getUuid(), name != null ? name : "", (float) progress));
+        }
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity spe) {
+            ServerPlayNetworking.send(spe,
+                    new SyncLoopCurvePayload(player.getUuid(), name != null ? name : "", (float) progress));
+        }
+    }
+
+
+    @Unique
+    private Vec3d getUpVectorForGravity(Direction gravity) {
+        return switch (gravity) {
+            case DOWN -> new Vec3d(0, 1, 0);
+            case UP -> new Vec3d(0, -1, 0);
+            default -> new Vec3d(0, 1, 0);
+        };
+    }
+
+    @Unique
+    private void applySonicAttributes(PlayerEntity player) {
+        EntityAttributeInstance speed = player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        EntityAttributeInstance step = player.getAttributeInstance(EntityAttributes.GENERIC_STEP_HEIGHT);
+
+        if (speed != null && !speed.hasModifier(SONIC_SPEED_MODIFIER.id())) {
+            speed.addPersistentModifier(SONIC_SPEED_MODIFIER);
+        }
+        if (step != null && !step.hasModifier(SONIC_STEP_MODIFIER.id())) {
+            step.addPersistentModifier(SONIC_STEP_MODIFIER);
+        }
+    }
+
+    @Unique
+    private void resetPhysics(PlayerEntity player) {
+        UUID id = player.getUuid();
+        CURRENT_GRAVITY.remove(id);
+        player.setNoGravity(false);
+
+        EntityAttributeInstance speed = player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        EntityAttributeInstance step = player.getAttributeInstance(EntityAttributes.GENERIC_STEP_HEIGHT);
+
+        if (speed != null)
+            speed.removeModifier(SONIC_SPEED_MODIFIER.id());
+        if (step != null)
+            step.removeModifier(SONIC_STEP_MODIFIER.id());
+    }
+
+    @Unique
+    private void handleSounds(PlayerEntity player, World world, UUID id, boolean isOnWall) {
+        if (world.isClient)
+            return;
         ServerWorld serverWorld = (ServerWorld) world;
         int now = player.age;
 
-        if (wasOnGround && !isOnGround && player.getVelocity().y > 0.22D) {
-            serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    ModSounds.SONIC_JUMP, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        }
-
         int nextRunTick = NEXT_RUN_SOUND_TICK.getOrDefault(id, 0);
-        if (now >= nextRunTick) {
+        if (now >= nextRunTick && (player.isOnGround() || isOnWall)) {
             serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.SONIC_RUN_LOOP, SoundCategory.PLAYERS, 0.55F, 1.0F);
             NEXT_RUN_SOUND_TICK.put(id, now + 8);
@@ -119,96 +194,11 @@ public class PlayerSonicMovementMixin {
 
         int nextVoiceTick = NEXT_VOICE_SOUND_TICK.getOrDefault(id, 0);
         if (now >= nextVoiceTick) {
-            switch (serverWorld.random.nextInt(3)) {
-                case 0 -> serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
+            if (world.random.nextFloat() < 0.3f) {
+                serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
                         ModSounds.SONIC_WO, SoundCategory.PLAYERS, 0.9F, 1.0F);
-                case 1 -> serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        ModSounds.SONIC_WOHOO, SoundCategory.PLAYERS, 0.9F, 1.0F);
-                default -> serverWorld.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        ModSounds.SONIC_TOO_SLOW, SoundCategory.PLAYERS, 0.95F, 1.0F);
             }
-            NEXT_VOICE_SOUND_TICK.put(id, now + 80 + serverWorld.random.nextInt(80));
+            NEXT_VOICE_SOUND_TICK.put(id, now + 80 + world.random.nextInt(80));
         }
-    }
-
-    @Unique
-    private static boolean isWearingSonicHair(PlayerEntity player) {
-        ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
-        return helmet.getItem() instanceof SonicHairItem;
-    }
-
-    @Unique
-    private static void clearState(PlayerEntity player) {
-        UUID id = player.getUuid();
-        NEXT_RUN_SOUND_TICK.remove(id);
-        NEXT_VOICE_SOUND_TICK.remove(id);
-        PREV_ON_GROUND.remove(id);
-        SONIC_RUN_MODE.remove(id);
-        player.setNoGravity(false);
-    }
-
-    @Unique
-    private static void setSonicSpeedBoost(PlayerEntity player, boolean enabled) {
-        EntityAttributeInstance speed = player.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        if (speed == null) {
-            return;
-        }
-        if (enabled) {
-            if (!speed.hasModifier(SONIC_SPEED_MODIFIER.id())) {
-                speed.addPersistentModifier(SONIC_SPEED_MODIFIER);
-            }
-        } else {
-            speed.removeModifier(SONIC_SPEED_MODIFIER.id());
-        }
-    }
-
-    @Unique
-    private static void applyWallRun(PlayerEntity player, double horizontalSpeed) {
-        player.setNoGravity(true);
-        player.fallDistance = 0.0F;
-
-        // Vertical-only movement on wall: look up to run up, look down to run down.
-        double direction = player.getPitch() < 0.0F ? 1.0D : -1.0D;
-        double verticalSpeed = Math.max(0.55D, Math.min(1.20D, horizontalSpeed + 0.15D)) * direction;
-        player.setVelocity(0.0D, verticalSpeed, 0.0D);
-        player.velocityModified = true;
-    }
-
-    @Unique
-    private static void applyCeilingRun(PlayerEntity player, double horizontalSpeed) {
-        player.setNoGravity(true);
-        player.fallDistance = 0.0F;
-
-        Vec3d look = player.getRotationVec(1.0F);
-        Vec3d flat = new Vec3d(look.x, 0.0D, look.z);
-        if (flat.lengthSquared() < 0.0001D) {
-            flat = new Vec3d(0.0D, 0.0D, 1.0D);
-        } else {
-            flat = flat.normalize();
-        }
-
-        double speed = Math.max(0.75D, Math.min(1.40D, horizontalSpeed + 0.10D));
-        // Keep slight upward push so player remains "attached" to the ceiling.
-        player.setVelocity(flat.x * speed, 0.06D, flat.z * speed);
-        player.velocityModified = true;
-    }
-
-    @Unique
-    private static boolean hasSolidCeiling(World world, PlayerEntity player) {
-        BlockPos base = BlockPos.ofFloored(player.getX(), player.getBoundingBox().maxY + 0.15D, player.getZ());
-        int[][] offsets = new int[][]{
-                {0, 0},
-                {1, 0},
-                {-1, 0},
-                {0, 1},
-                {0, -1}
-        };
-        for (int[] offset : offsets) {
-            BlockPos pos = base.add(offset[0], 0, offset[1]);
-            if (world.getBlockState(pos).isSolidBlock(world, pos)) {
-                return true;
-            }
-        }
-        return false;
     }
 }

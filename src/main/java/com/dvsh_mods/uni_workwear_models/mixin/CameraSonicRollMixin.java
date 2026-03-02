@@ -1,3 +1,4 @@
+// ==================== FILE: mixin/CameraSonicRollMixin.java ====================
 package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
@@ -16,18 +17,18 @@ public class CameraSonicRollMixin {
     private Quaternionf rotation;
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void uni_workwear_models$applySonicRoll(CallbackInfo ci) {
+    private void uni_workwear_models$applySonicRoll(net.minecraft.world.BlockView area,
+            net.minecraft.entity.Entity focusedEntity, boolean thirdPerson, boolean frontView, float tickDelta,
+            CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null) {
+        if (client.player == null)
             return;
-        }
 
         Camera self = (Camera) (Object) this;
-        if (self.getFocusedEntity() != client.player) {
+        if (self.getFocusedEntity() != client.player)
             return;
-        }
 
-        float roll = SonicSurfaceClientState.getCurrentRollDeg();
+        float roll = SonicSurfaceClientState.getLerpedRoll(tickDelta);
         if (Math.abs(roll) > 0.01F) {
             this.rotation.rotateZ((float) Math.toRadians(roll));
         }

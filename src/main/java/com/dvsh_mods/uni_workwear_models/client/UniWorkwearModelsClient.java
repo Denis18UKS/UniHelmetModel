@@ -14,6 +14,8 @@ import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
@@ -57,8 +59,18 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         });
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSonicRingsPayload.ID, (payload, context) -> {
-            context.client().execute(() ->
-                    SonicHudState.update(payload.personalRings(), payload.totalRings(), payload.personalGoal(), payload.totalGoal()));
+            context.client().execute(() -> SonicHudState.update(payload.personalRings(), payload.totalRings(),
+                    payload.personalGoal(), payload.totalGoal()));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncLoopCurvePayload.ID, (payload, context) -> {
+            context.client().execute(() -> SonicSurfaceClientState.updateCurve(payload.playerId(), payload.curveName(),
+                    payload.progress()));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncCurveDebugPayload.ID, (payload, context) -> {
+            context.client().execute(() -> com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer
+                    .updateData(payload.data()));
         });
 
         KeyBindings.register();
@@ -66,7 +78,8 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
-            if (client.player == null) return;
+            if (client.player == null)
+                return;
 
             while (KeyBindings.superJumpKey.wasPressed()) {
                 PlayerEntity player = client.player;
@@ -77,12 +90,14 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 boolean isThanos = helmet.getItem() instanceof TanosHairItem;
 
                 if (isMario || isThanos) {
-                    // Отправляем пакет на сервер (SuperJumpPayload теперь работает как общий пакет способностей)
+                    // Отправляем пакет на сервер (SuperJumpPayload теперь работает как общий пакет
+                    // способностей)
                     if (ClientPlayNetworking.canSend(SuperJumpPayload.ID)) {
                         ClientPlayNetworking.send(new SuperJumpPayload());
                     }
                 } else {
-                    player.sendMessage(Text.literal("§cНаденьте причёску Марио или Таноса для использования способности!"), true);
+                    player.sendMessage(
+                            Text.literal("§cНаденьте причёску Марио или Таноса для использования способности!"), true);
                 }
             }
 
@@ -96,5 +111,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         SamantaLookTracker.register();
         ModScreens.registerScreens();
         SonicHudRenderer.register();
+        com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer.register();
     }
 }

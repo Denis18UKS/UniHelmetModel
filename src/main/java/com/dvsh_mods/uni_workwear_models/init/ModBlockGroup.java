@@ -12,10 +12,10 @@ import net.minecraft.util.Identifier;
 import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 
 public class ModBlockGroup {
-    public static ItemGroup BLOCK_GROUP; // Исправлено: ItemGroup, а не ModBlockGroup
+    public static ItemGroup BLOCK_GROUP;
 
     public static void init() {
-        BLOCK_GROUP = Registry.register(Registries.ITEM_GROUP, // Исправлено: ITEM_GROUP
+        BLOCK_GROUP = Registry.register(Registries.ITEM_GROUP,
                 Identifier.of(MOD_ID, "uni_workwear_models_blocks"),
                 FabricItemGroup.builder()
                         .displayName(Text.translatable("itemGroup.uni_workwear_models.blocks"))
@@ -26,8 +26,9 @@ public class ModBlockGroup {
         );
     }
 
-    private static void addBlocks(ItemGroup.Entries entries) { // Исправлено: ItemGroup.Entries
+    private static void addBlocks(ItemGroup.Entries entries) {
         entries.add(ModBlocks.MARIO_COIN);
         entries.add(ModBlocks.SONIC_RING);
+        entries.add(ModBlocks.SONIC_GRAVITY_PLATE);
     }
 }
