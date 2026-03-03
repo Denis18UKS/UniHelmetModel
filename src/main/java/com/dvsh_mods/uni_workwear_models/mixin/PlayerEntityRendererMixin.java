@@ -2,13 +2,15 @@ package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
+import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.RotationAxis;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,34 +19,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
-
     @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
     private void onGetTexture(AbstractClientPlayerEntity player, CallbackInfoReturnable<Identifier> cir) {
         String playerRole = RoleStorage.getPlayerRole(player.getUuid());
+        if (playerRole == null) return;
 
-        if (playerRole != null) {
-            Identifier customTexture = SkinManager.getSkinTexture(player.getUuid(), playerRole);
-
-            if (customTexture != null) {
-                cir.setReturnValue(customTexture);
-            }
+        Identifier customTexture = SkinManager.getSkinTexture(player.getUuid(), playerRole);
+        if (customTexture != null) {
+            cir.setReturnValue(customTexture);
         }
     }
 
     @Inject(method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V", at = @At("TAIL"))
     private void uni_workwear_models$applySonicBodyRoll(AbstractClientPlayerEntity player,
-            MatrixStack matrices,
-            float animationProgress,
-            float bodyYaw,
-            float tickDelta,
-            float scale,
-            CallbackInfo ci) {
+                                                         MatrixStack matrices,
+                                                         float animationProgress,
+                                                         float bodyYaw,
+                                                         float tickDelta,
+                                                         float scale,
+                                                         CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || player != client.player) {
+        if (client.player == null || player != client.player) return;
+
+        if (!SonicSurfaceClientState.isOnCurve()) {
+            Direction gravityDirection = SonicSurfaceClientState.getCurrentGravityDirection();
+            if (gravityDirection != Direction.DOWN) {
+                matrices.multiply(SonicGravityLogic.getCameraRotationQuaternion(gravityDirection));
+            }
             return;
         }
 
-        // TODO: Поправить крен тела, поправить сброс головы и тп
         float roll = SonicSurfaceClientState.getLerpedRoll(tickDelta);
         if (Math.abs(roll) > 0.01F) {
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));

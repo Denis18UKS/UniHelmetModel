@@ -1,15 +1,12 @@
 package com.dvsh_mods.uni_workwear_models.client.sonic;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
+import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
-import com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public final class SonicSurfaceClientState {
     private static float targetRollDeg = 0.0F;
@@ -24,6 +21,8 @@ public final class SonicSurfaceClientState {
     private static float currentYawDeg = 0.0F;
     private static float prevYawDeg = 0.0F;
 
+    private static Direction currentGravityDirection = Direction.DOWN;
+
     private static String activeCurveName = "";
     private static float curveProgress = 0.0F;
     private static float prevCurveProgress = 0.0F;
@@ -35,11 +34,6 @@ public final class SonicSurfaceClientState {
     public static void tick(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         if (player == null) {
-            reset();
-            return;
-        }
-
-        if (!(player.getEquippedStack(EquipmentSlot.HEAD).getItem() instanceof SonicHairItem)) {
             reset();
             return;
         }
@@ -61,8 +55,10 @@ public final class SonicSurfaceClientState {
                 }
             }
         } else {
-            targetRollDeg = 0;
-            targetPitchDeg = 0;
+            currentGravityDirection = SonicGravityLogic.resolveGravityDirection(player);
+            targetRollDeg = SonicGravityLogic.directionToRoll(currentGravityDirection);
+            targetPitchDeg = directionToPitch(currentGravityDirection);
+            targetYawDeg = player.getYaw();
         }
 
         update();
@@ -70,30 +66,25 @@ public final class SonicSurfaceClientState {
 
     public static void update() {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null)
-            return;
+        if (client.player == null) return;
 
-        if (!onCurve) {
-            currentRollDeg = lerpDegrees(currentRollDeg, 0, 0.2F);
-            currentPitchDeg = lerpDegrees(currentPitchDeg, 0, 0.2F);
-            return;
+        float smoothing = onCurve ? 0.30F : 0.22F;
+        currentRollDeg = lerpDegrees(currentRollDeg, targetRollDeg, smoothing);
+        currentPitchDeg = lerpDegrees(currentPitchDeg, targetPitchDeg, smoothing);
+        currentYawDeg = lerpDegrees(currentYawDeg, targetYawDeg, smoothing);
+
+        if (onCurve) {
+            client.player.setYaw(currentYawDeg);
+            client.player.setPitch(currentPitchDeg);
+            client.player.setHeadYaw(currentYawDeg);
+            client.player.setBodyYaw(currentYawDeg);
+            client.player.prevBodyYaw = client.player.prevYaw;
         }
-
-        currentRollDeg = lerpDegrees(currentRollDeg, targetRollDeg, 0.3F);
-        currentPitchDeg = lerpDegrees(currentPitchDeg, targetPitchDeg, 0.3F);
-        currentYawDeg = lerpDegrees(currentYawDeg, targetYawDeg, 0.3F);
-
-        client.player.setYaw(currentYawDeg);
-        client.player.setPitch(currentPitchDeg);
-        client.player.setHeadYaw(currentYawDeg);
-        client.player.setBodyYaw(currentYawDeg);
-        client.player.prevBodyYaw = client.player.prevYaw;
     }
 
     public static void updateCurve(java.util.UUID playerId, String curveName, float progress) {
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        if (player == null || !playerId.equals(player.getUuid()))
-            return;
+        if (player == null || !playerId.equals(player.getUuid())) return;
 
         if (curveName == null || curveName.isEmpty()) {
             onCurve = false;
@@ -138,6 +129,18 @@ public final class SonicSurfaceClientState {
         return MathHelper.lerpAngleDegrees(tickDelta, prevYawDeg, currentYawDeg);
     }
 
+    public static Direction getCurrentGravityDirection() {
+        return currentGravityDirection;
+    }
+
+    private static float directionToPitch(Direction direction) {
+        return switch (direction) {
+            case NORTH -> 90.0F;
+            case SOUTH -> -90.0F;
+            default -> 0.0F;
+        };
+    }
+
     private static float lerpDegrees(float start, float end, float pct) {
         return start + MathHelper.wrapDegrees(end - start) * pct;
     }
@@ -153,6 +156,7 @@ public final class SonicSurfaceClientState {
     private static void reset() {
         onCurve = false;
         activeCurveName = "";
+        currentGravityDirection = Direction.DOWN;
         targetRollDeg = 0.0F;
         targetPitchDeg = 0.0F;
         targetYawDeg = 0.0F;

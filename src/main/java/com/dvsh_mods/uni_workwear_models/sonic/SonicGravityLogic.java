@@ -24,9 +24,7 @@ public final class SonicGravityLogic {
     }
 
     public static Direction resolveGravityDirection(PlayerEntity player) {
-        if (!hasSonicHair(player)) {
-            return Direction.DOWN;
-        }
+        if (!hasSonicHair(player)) return Direction.DOWN;
 
         World world = player.getWorld();
 
