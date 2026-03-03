@@ -3,6 +3,7 @@ package com.dvsh_mods.uni_workwear_models.command;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
+import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurvePoint;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRiderManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -15,6 +16,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.HashMap;
@@ -134,6 +136,60 @@ public class SonicCurveCommand {
 
     private static String formatVec(Vec3d v) {
         return String.format("%.2f, %.2f, %.2f", v.x, v.y, v.z);
+    }
+
+    public static boolean addPointFromTool(ServerPlayerEntity player, Vec3d pos, Direction surfaceNormal) {
+        if (player == null || !player.hasPermissionLevel(2)) {
+            return false;
+        }
+
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve == null) {
+            player.sendMessage(Text.literal("\u00A7cNo active curve. Use /soniccurve create <name>"), true);
+            return false;
+        }
+
+        Vec3d up = new Vec3d(surfaceNormal.getOffsetX(), surfaceNormal.getOffsetY(), surfaceNormal.getOffsetZ());
+        if (up.lengthSquared() < 1.0E-6D) {
+            up = new Vec3d(0, 1, 0);
+        } else {
+            up = up.normalize();
+        }
+
+        if (!curve.getPoints().isEmpty()) {
+            LoopCurvePoint last = curve.getPoints().get(curve.getPoints().size() - 1);
+            double dist = last.position().distanceTo(pos);
+            if (dist < 0.50D) {
+                player.sendMessage(Text.literal("\u00A7ePoint ignored: too close to previous (< 0.5 blocks)"), true);
+                return false;
+            }
+            if (dist > 16.0D) {
+                player.sendMessage(Text.literal("\u00A7cPoint ignored: too far from previous (> 16 blocks)"), true);
+                return false;
+            }
+        }
+
+        curve.addPoint(pos, up);
+        player.sendMessage(Text.literal("\u00A7aPoint added: " + formatVec(pos) + " \u00A77(up: " + formatVec(up) + ")"),
+                true);
+        return true;
+    }
+
+    public static boolean setTriggerFromTool(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos) {
+        if (player == null || !player.hasPermissionLevel(2)) {
+            return false;
+        }
+
+        LoopCurve curve = EDITING_CURVES.get(player.getUuid());
+        if (curve == null) {
+            player.sendMessage(Text.literal("\u00A7cNo active curve. Use /soniccurve create <name>"), true);
+            return false;
+        }
+
+        curve.setTriggerPos(pos);
+        player.sendMessage(Text.literal("\u00A7aTrigger set: " + pos + " \u00A77(radius " + curve.getTriggerRadius() + ")"),
+                true);
+        return true;
     }
 
     private static int createAutoLoop(ServerCommandSource source, double radius) {
