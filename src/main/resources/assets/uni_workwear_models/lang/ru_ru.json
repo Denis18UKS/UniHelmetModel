@@ -1,5 +1,6 @@
 {
   "itemGroup.uni_workwear_models.uni_workwear_models": "Прически",
+  "itemGroup.uni_workwear_models.blocks": "Блоки Uni",
   "item.uni_workwear_models.sonic_hair": "Прическа Соника",
   "item.uni_workwear_models.gorgona_hair": "Прическа Горгоны",
   "item.uni_workwear_models.samanta_hair": "Прическа Саманты",
@@ -13,6 +14,7 @@
   "item.uni_workwear_models.sg_doll_spawn_egg": "Яйцо призыва SG Doll",
   "item.uni_workwear_models.sonic_gravity_paint": "Гравитационная краска Соника",
   "item.uni_workwear_models.sonic_curve_stick": "Изогнутая палка Соника",
+  "block.uni_workwear_models.sonic_loop_trigger": "Триггер петли Соника",
   "key.uni_workwear_models.super_jump": "Способность",
   "key.uni_workwear_models.story_next": "Далее по сюжету (F8)",
   "category.uni_workwear_models.armor": "Uni Workwear",

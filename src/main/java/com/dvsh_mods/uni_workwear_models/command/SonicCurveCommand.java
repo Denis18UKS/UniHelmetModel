@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.command;
 
+import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
 import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
@@ -16,6 +17,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
@@ -57,6 +59,13 @@ public class SonicCurveCommand {
                                         DoubleArgumentType.getDouble(ctx, "radius")))))
                 .then(CommandManager.literal("save")
                         .executes(ctx -> saveCurve(ctx.getSource())))
+                .then(CommandManager.literal("load")
+                        .then(CommandManager.argument("source", StringArgumentType.string())
+                                .then(CommandManager.argument("name", StringArgumentType.string())
+                                        .executes(ctx -> loadCurveAtTrigger(
+                                                ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "source"),
+                                                StringArgumentType.getString(ctx, "name"))))))
                 .then(CommandManager.literal("setspeed")
                         .then(CommandManager.argument("speed", DoubleArgumentType.doubleArg(0.01))
                                 .executes(
@@ -236,6 +245,41 @@ public class SonicCurveCommand {
         return 1;
     }
 
+    private static int loadCurveAtTrigger(ServerCommandSource source, String sourceCurveName, String newName) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            return 0;
+        }
+
+        LoopCurveManager manager = LoopCurveManager.get(source.getWorld());
+        LoopCurve sourceCurve = manager.getCurve(sourceCurveName);
+        if (sourceCurve == null) {
+            source.sendError(Text.literal("§cКривая не найдена: " + sourceCurveName));
+            return 0;
+        }
+        if (sourceCurve.getPoints().size() < 4) {
+            source.sendError(Text.literal("§cИсходная кривая слишком короткая (нужно минимум 4 точки)"));
+            return 0;
+        }
+
+        BlockPos triggerPos = findNearestTriggerBlock(player, 8);
+        if (triggerPos == null) {
+            source.sendError(Text.literal("§cПоставьте рядом блок sonic_loop_trigger и повторите команду"));
+            return 0;
+        }
+
+        Vec3d sourceTrigger = Vec3d.ofCenter(sourceCurve.getTriggerPos());
+        Vec3d targetTrigger = Vec3d.ofCenter(triggerPos);
+        Vec3d offset = targetTrigger.subtract(sourceTrigger);
+
+        LoopCurve clone = cloneCurveWithOffset(sourceCurve, newName, offset, triggerPos);
+        manager.addCurve(clone);
+
+        source.sendFeedback(() -> Text.literal("§aКривая §e" + newName + " §aзагружена на триггер §f" + triggerPos), true);
+        syncDebug(source);
+        return 1;
+    }
+
     private static int setSpeed(ServerCommandSource source, double speed) {
         ServerPlayerEntity player = source.getPlayer();
         if (player == null)
@@ -294,6 +338,41 @@ public class SonicCurveCommand {
             source.sendError(Text.literal("§cКривая не найдена"));
         }
         return 1;
+    }
+
+    private static BlockPos findNearestTriggerBlock(ServerPlayerEntity player, int radius) {
+        BlockPos origin = player.getBlockPos();
+        BlockPos best = null;
+        double bestDistSq = Double.MAX_VALUE;
+
+        for (BlockPos pos : BlockPos.iterate(origin.add(-radius, -radius, -radius), origin.add(radius, radius, radius))) {
+            if (!player.getWorld().getBlockState(pos).isOf(ModBlocks.SONIC_LOOP_TRIGGER)) {
+                continue;
+            }
+            double distSq = pos.getSquaredDistance(origin);
+            if (distSq < bestDistSq) {
+                bestDistSq = distSq;
+                best = pos.toImmutable();
+            }
+        }
+        return best;
+    }
+
+    private static LoopCurve cloneCurveWithOffset(LoopCurve source, String newName, Vec3d offset, BlockPos triggerPos) {
+        LoopCurve clone = new LoopCurve(newName);
+        clone.setSpeed(source.getSpeed());
+        clone.setTriggerRadius(source.getTriggerRadius());
+        clone.setTriggerPos(triggerPos);
+
+        for (LoopCurvePoint point : source.getPoints()) {
+            Vec3d movedPos = point.position().add(offset);
+            if (point.hasRotation()) {
+                clone.addPoint(movedPos, point.up(), point.yaw(), point.pitch());
+            } else {
+                clone.addPoint(movedPos, point.up());
+            }
+        }
+        return clone;
     }
 
     private static int syncDebug(ServerCommandSource source) {

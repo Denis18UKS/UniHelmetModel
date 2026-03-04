@@ -66,5 +66,8 @@ public class ModBlocks {
 
         SONIC_GRAVITY_PLATE = registerBlockWithItem("sonic_gravity_plate",
                 new SonicGravityPlateBlock(AbstractBlock.Settings.create().noCollision().breakInstantly()));
+
+        SONIC_LOOP_TRIGGER = registerBlockWithItem("sonic_loop_trigger",
+                new SonicLoopTriggerBlock(AbstractBlock.Settings.create().strength(1.0f).nonOpaque()));
     }
 }

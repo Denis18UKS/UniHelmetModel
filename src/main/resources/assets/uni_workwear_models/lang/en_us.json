@@ -1,5 +1,6 @@
 {
   "itemGroup.uni_workwear_models.uni_workwear_models": "Hairstyles",
+  "itemGroup.uni_workwear_models.blocks": "Uni Blocks",
 
   "item.uni_workwear_models.sonic_hair": "Sonic's Hairstyle",
   "item.uni_workwear_models.gorgona_hair": "Gorgon's Hairstyle",
@@ -14,6 +15,7 @@
   "item.uni_workwear_models.sg_doll_spawn_egg": "SG Doll Spawn Egg",
   "item.uni_workwear_models.sonic_gravity_paint": "Sonic Gravity Paint",
   "item.uni_workwear_models.sonic_curve_stick": "Sonic Curve Stick",
+  "block.uni_workwear_models.sonic_loop_trigger": "Sonic Loop Trigger",
   "key.uni_workwear_models.super_jump": "Ability",
   "key.uni_workwear_models.story_next": "Story Next (F8)",
   "category.uni_workwear_models.armor": "Uni Workwear",
