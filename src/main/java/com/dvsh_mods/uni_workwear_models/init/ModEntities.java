@@ -1,5 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.init;
 
+import com.dvsh_mods.uni_workwear_models.entities.AkumaEntity;
+import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
 import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
 import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -17,10 +19,10 @@ public class ModEntities {
 
     public static EntityType<ScarabeyEntity> SCARABEY;
     public static EntityType<SgDollEntity> SG_DOLL;
-    public static EntityType<ScarabeyEntity> AKYMA;
-    public static EntityType<ScarabeyEntity> EGYPTH_ANUBIS;
-    public static EntityType<ScarabeyEntity> EGYPTH_BASTET;
-    public static EntityType<ScarabeyEntity> EGYPTH_HORUS;
+    public static EntityType<AkumaEntity> AKYMA;
+    public static EntityType<EgyptNpcEntity> EGYPTH_ANUBIS;
+    public static EntityType<EgyptNpcEntity> EGYPTH_BASTET;
+    public static EntityType<EgyptNpcEntity> EGYPTH_HORUS;
 
     public static void init() {
         initEntities();
@@ -45,25 +47,39 @@ public class ModEntities {
                         .trackRangeChunks(32)
                         .trackedUpdateRate(1)
                         .build());
-        AKYMA = registerScarabeyLike("akyma");
-        EGYPTH_ANUBIS = registerScarabeyLike("egypth_anubis");
-        EGYPTH_BASTET = registerScarabeyLike("egypth_bastet");
-        EGYPTH_HORUS = registerScarabeyLike("egypth_horus");
+        AKYMA = registerEntity("akyma",
+                FabricEntityTypeBuilder.<AkumaEntity>create(SpawnGroup.CREATURE, AkumaEntity::new)
+                        .dimensions(EntityDimensions.changing(0.9f, 0.9f))
+                        .trackRangeBlocks(64)
+                        .trackedUpdateRate(1)
+                        .build());
+        EGYPTH_ANUBIS = registerEgyptNpc("egypth_anubis");
+        EGYPTH_BASTET = registerEgyptNpc("egypth_bastet");
+        EGYPTH_HORUS = registerEgyptNpc("egypth_horus");
     }
 
     private static void registerAttributes() {
         FabricDefaultAttributeRegistry.register(SCARABEY, ScarabeyEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(SG_DOLL, SgDollEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(AKYMA, ScarabeyEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(EGYPTH_ANUBIS, ScarabeyEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(EGYPTH_BASTET, ScarabeyEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(EGYPTH_HORUS, ScarabeyEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(AKYMA, AkumaEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(EGYPTH_ANUBIS, EgyptNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(EGYPTH_BASTET, EgyptNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(EGYPTH_HORUS, EgyptNpcEntity.createMobAttributes());
     }
 
     private static EntityType<ScarabeyEntity> registerScarabeyLike(String id) {
         return registerEntity(id,
                 FabricEntityTypeBuilder.<ScarabeyEntity>create(SpawnGroup.CREATURE, ScarabeyEntity::new)
                         .dimensions(EntityDimensions.changing(0.9f, 0.5f))
+                        .trackRangeBlocks(64)
+                        .trackedUpdateRate(1)
+                        .build());
+    }
+
+    private static EntityType<EgyptNpcEntity> registerEgyptNpc(String id) {
+        return registerEntity(id,
+                FabricEntityTypeBuilder.<EgyptNpcEntity>create(SpawnGroup.CREATURE, EgyptNpcEntity::new)
+                        .dimensions(EntityDimensions.changing(0.6f, 1.95f))
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)
                         .build());

@@ -1,9 +1,9 @@
 {
   "type": "entity",
-  "entity_class": "com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity",
-  "width": 0.9,
-  "height": 0.5,
-  "eye_height": 0.3,
+  "entity_class": "com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity",
+  "width": 0.6,
+  "height": 1.95,
+  "eye_height": 1.62,
   "health": 10,
   "spawn_group": "creature",
   "attributes": {
