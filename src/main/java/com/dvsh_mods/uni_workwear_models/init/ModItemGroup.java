@@ -25,6 +25,7 @@
                                 entries.add(ModItems.SG_DOLL_SPAWN_EGG);
                                 entries.add(ModItems.SONIC_GRAVITY_PAINT);
                                 entries.add(ModItems.SONIC_CURVE_STICK);
+                                entries.add(ModItems.STORY_MARKER_TOOL);
                             }).build()
             );
         }

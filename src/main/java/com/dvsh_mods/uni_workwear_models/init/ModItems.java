@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.init;
 
 import com.dvsh_mods.uni_workwear_models.item.SonicGravityPaintItem;
 import com.dvsh_mods.uni_workwear_models.item.SonicCurveStickItem;
+import com.dvsh_mods.uni_workwear_models.item.StoryMarkerToolItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -19,6 +20,7 @@ public class ModItems {
     public static Item SG_DOLL_SPAWN_EGG;
     public static Item SONIC_GRAVITY_PAINT;
     public static Item SONIC_CURVE_STICK;
+    public static Item STORY_MARKER_TOOL;
 
     private static Item.Settings defaultSettings() {
         return new Item.Settings();
@@ -45,5 +47,6 @@ public class ModItems {
                 new SpawnEggItem(ModEntities.SG_DOLL, 0xE5D8A8, 0xC91F25, defaultSettings()));
         SONIC_GRAVITY_PAINT = registerItem("sonic_gravity_paint", new SonicGravityPaintItem(defaultSettings().maxCount(1)));
         SONIC_CURVE_STICK = registerItem("sonic_curve_stick", new SonicCurveStickItem(defaultSettings().maxCount(1)));
+        STORY_MARKER_TOOL = registerItem("story_marker_tool", new StoryMarkerToolItem(defaultSettings().maxCount(1)));
     }
 }

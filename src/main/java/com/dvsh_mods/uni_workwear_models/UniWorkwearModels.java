@@ -6,6 +6,7 @@ import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
+import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
@@ -27,6 +28,7 @@ import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
+import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
@@ -55,6 +57,7 @@ public class UniWorkwearModels implements ModInitializer {
         ModItemGroup.init();
         ModSounds.init();
         SgDollStoryController.init();
+        CutsceneDirector.init();
 
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -89,6 +92,7 @@ public class UniWorkwearModels implements ModInitializer {
             context.server().execute(() -> {
                 var player = context.player();
                 SgDollStoryController.next(player.getServerWorld());
+                CutsceneDirector.next(player.getServerWorld());
             });
         });
 
@@ -118,6 +122,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
         CommandRegistrationCallback.EVENT.register(SgScanAreaCommand::register);
         CommandRegistrationCallback.EVENT.register(SonicRingsCommand::register);
+        CommandRegistrationCallback.EVENT.register(FableDirectorCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
 
