@@ -65,7 +65,14 @@ public class SonicCurveCommand {
                                         .executes(ctx -> loadCurveAtTrigger(
                                                 ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "source"),
-                                                StringArgumentType.getString(ctx, "name"))))))
+                                                StringArgumentType.getString(ctx, "name"),
+                                                0.0D))
+                                        .then(CommandManager.argument("rotation_deg", DoubleArgumentType.doubleArg(-360.0D, 360.0D))
+                                                .executes(ctx -> loadCurveAtTrigger(
+                                                        ctx.getSource(),
+                                                        StringArgumentType.getString(ctx, "source"),
+                                                        StringArgumentType.getString(ctx, "name"),
+                                                        DoubleArgumentType.getDouble(ctx, "rotation_deg")))))))
                 .then(CommandManager.literal("setspeed")
                         .then(CommandManager.argument("speed", DoubleArgumentType.doubleArg(0.01))
                                 .executes(
@@ -245,7 +252,7 @@ public class SonicCurveCommand {
         return 1;
     }
 
-    private static int loadCurveAtTrigger(ServerCommandSource source, String sourceCurveName, String newName) {
+    private static int loadCurveAtTrigger(ServerCommandSource source, String sourceCurveName, String newName, double rotationDeg) {
         ServerPlayerEntity player = source.getPlayer();
         if (player == null) {
             return 0;
@@ -270,9 +277,8 @@ public class SonicCurveCommand {
 
         Vec3d sourceTrigger = Vec3d.ofCenter(sourceCurve.getTriggerPos());
         Vec3d targetTrigger = Vec3d.ofCenter(triggerPos);
-        Vec3d offset = targetTrigger.subtract(sourceTrigger);
-
-        LoopCurve clone = cloneCurveWithOffset(sourceCurve, newName, offset, triggerPos);
+        LoopCurve clone = cloneCurveWithTransform(sourceCurve, newName, sourceTrigger, targetTrigger, triggerPos,
+                rotationDeg);
         manager.addCurve(clone);
 
         source.sendFeedback(() -> Text.literal("§aКривая §e" + newName + " §aзагружена на триггер §f" + triggerPos), true);
@@ -358,21 +364,37 @@ public class SonicCurveCommand {
         return best;
     }
 
-    private static LoopCurve cloneCurveWithOffset(LoopCurve source, String newName, Vec3d offset, BlockPos triggerPos) {
+    private static LoopCurve cloneCurveWithTransform(LoopCurve source,
+                                                     String newName,
+                                                     Vec3d sourceTriggerCenter,
+                                                     Vec3d targetTriggerCenter,
+                                                     BlockPos triggerPos,
+                                                     double rotationDeg) {
         LoopCurve clone = new LoopCurve(newName);
         clone.setSpeed(source.getSpeed());
         clone.setTriggerRadius(source.getTriggerRadius());
         clone.setTriggerPos(triggerPos);
 
+        double radians = Math.toRadians(rotationDeg);
         for (LoopCurvePoint point : source.getPoints()) {
-            Vec3d movedPos = point.position().add(offset);
+            Vec3d localPos = point.position().subtract(sourceTriggerCenter);
+            Vec3d movedPos = rotateAroundY(localPos, radians).add(targetTriggerCenter);
+            Vec3d rotatedUp = rotateAroundY(point.up(), radians).normalize();
             if (point.hasRotation()) {
-                clone.addPoint(movedPos, point.up(), point.yaw(), point.pitch());
+                clone.addPoint(movedPos, rotatedUp, (float) (point.yaw() + rotationDeg), point.pitch());
             } else {
-                clone.addPoint(movedPos, point.up());
+                clone.addPoint(movedPos, rotatedUp);
             }
         }
         return clone;
+    }
+
+    private static Vec3d rotateAroundY(Vec3d vec, double radians) {
+        double cos = Math.cos(radians);
+        double sin = Math.sin(radians);
+        double x = vec.x * cos - vec.z * sin;
+        double z = vec.x * sin + vec.z * cos;
+        return new Vec3d(x, vec.y, z);
     }
 
     private static int syncDebug(ServerCommandSource source) {
