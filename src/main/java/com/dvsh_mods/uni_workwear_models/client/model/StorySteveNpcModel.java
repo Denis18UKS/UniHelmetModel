@@ -1,0 +1,32 @@
+package com.dvsh_mods.uni_workwear_models.client.model;
+
+import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import software.bernie.geckolib.model.GeoModel;
+
+import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+
+public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
+    @Override
+    public Identifier getModelResource(StorySteveNpcEntity animatable) {
+        return Identifier.of(MOD_ID, "geo/entity/story_steve.geo.json");
+    }
+
+    @Override
+    public Identifier getTextureResource(StorySteveNpcEntity animatable) {
+        String typePath = Registries.ENTITY_TYPE.getId(animatable.getType()).getPath();
+        return switch (typePath) {
+            case "reklamshik_steve" -> Identifier.of(MOD_ID, "textures/entity/reklamzhik_steve.png");
+            case "sqgame_circle" -> Identifier.of(MOD_ID, "textures/entity/sqgame_circle.png");
+            case "sqgame_square" -> Identifier.of(MOD_ID, "textures/entity/sqgame_square.png");
+            case "sqgame_triangle" -> Identifier.of(MOD_ID, "textures/entity/sqgame_triangle.png");
+            default -> Identifier.of(MOD_ID, "textures/entity/reklamzhik_steve.png");
+        };
+    }
+
+    @Override
+    public Identifier getAnimationResource(StorySteveNpcEntity animatable) {
+        return Identifier.of(MOD_ID, "models/animations/reklamzhik_waves.animation.json");
+    }
+}

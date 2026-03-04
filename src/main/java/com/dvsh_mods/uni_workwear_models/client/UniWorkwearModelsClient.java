@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.client.render.AkumaRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.EgyptNpcRenderer;
+import com.dvsh_mods.uni_workwear_models.client.render.StorySteveNpcRenderer;
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
@@ -46,6 +47,10 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, EgyptNpcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.REKLAMSHIK_STEVE, StorySteveNpcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SQGAME_CIRCLE, StorySteveNpcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SQGAME_SQUARE, StorySteveNpcRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SQGAME_TRIANGLE, StorySteveNpcRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {

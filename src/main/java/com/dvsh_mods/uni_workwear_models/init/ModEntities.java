@@ -4,6 +4,7 @@ import com.dvsh_mods.uni_workwear_models.entities.AkumaEntity;
 import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
 import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
 import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
+import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
@@ -23,6 +24,10 @@ public class ModEntities {
     public static EntityType<EgyptNpcEntity> EGYPTH_ANUBIS;
     public static EntityType<EgyptNpcEntity> EGYPTH_BASTET;
     public static EntityType<EgyptNpcEntity> EGYPTH_HORUS;
+    public static EntityType<StorySteveNpcEntity> REKLAMSHIK_STEVE;
+    public static EntityType<StorySteveNpcEntity> SQGAME_CIRCLE;
+    public static EntityType<StorySteveNpcEntity> SQGAME_SQUARE;
+    public static EntityType<StorySteveNpcEntity> SQGAME_TRIANGLE;
 
     public static void init() {
         initEntities();
@@ -56,6 +61,10 @@ public class ModEntities {
         EGYPTH_ANUBIS = registerEgyptNpc("egypth_anubis");
         EGYPTH_BASTET = registerEgyptNpc("egypth_bastet");
         EGYPTH_HORUS = registerEgyptNpc("egypth_horus");
+        REKLAMSHIK_STEVE = registerStorySteveNpc("reklamshik_steve");
+        SQGAME_CIRCLE = registerStorySteveNpc("sqgame_circle");
+        SQGAME_SQUARE = registerStorySteveNpc("sqgame_square");
+        SQGAME_TRIANGLE = registerStorySteveNpc("sqgame_triangle");
     }
 
     private static void registerAttributes() {
@@ -65,6 +74,10 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(EGYPTH_ANUBIS, EgyptNpcEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(EGYPTH_BASTET, EgyptNpcEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(EGYPTH_HORUS, EgyptNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(REKLAMSHIK_STEVE, StorySteveNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(SQGAME_CIRCLE, StorySteveNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(SQGAME_SQUARE, StorySteveNpcEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(SQGAME_TRIANGLE, StorySteveNpcEntity.createMobAttributes());
     }
 
     private static EntityType<ScarabeyEntity> registerScarabeyLike(String id) {
@@ -79,6 +92,15 @@ public class ModEntities {
     private static EntityType<EgyptNpcEntity> registerEgyptNpc(String id) {
         return registerEntity(id,
                 FabricEntityTypeBuilder.<EgyptNpcEntity>create(SpawnGroup.CREATURE, EgyptNpcEntity::new)
+                        .dimensions(EntityDimensions.changing(0.6f, 1.95f))
+                        .trackRangeBlocks(64)
+                        .trackedUpdateRate(1)
+                        .build());
+    }
+
+    private static EntityType<StorySteveNpcEntity> registerStorySteveNpc(String id) {
+        return registerEntity(id,
+                FabricEntityTypeBuilder.<StorySteveNpcEntity>create(SpawnGroup.CREATURE, StorySteveNpcEntity::new)
                         .dimensions(EntityDimensions.changing(0.6f, 1.95f))
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)
