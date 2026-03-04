@@ -21,7 +21,22 @@
   "category.uni_workwear_models.armor": "Uni Workwear",
   "entity.uni_workwear_models.scarabey": "Скарабей",
   "entity.uni_workwear_models.sg_doll": "Кукла SG",
+  "entity.uni_workwear_models.akyma": "Акима",
+  "entity.uni_workwear_models.egypth_anubis": "Египетский Анубис",
+  "entity.uni_workwear_models.egypth_bastet": "Египетская Бастет",
+  "entity.uni_workwear_models.egypth_horus": "Египетский Хорус",
   "subtitles.uni_workwear_models.gorgona_hiss": "Шипение змей Горгоны",
   "subtitle.uni_workwear_models.sg_doll_song": "Песня куклы SG",
-  "subtitle.uni_workwear_models.sonar_reactive": "Сигнал реактива"
+  "subtitle.uni_workwear_models.sonar_reactive": "Сигнал реактива",
+  "subtitle.uni_workwear_models.gorgona_hiss": "Шипение змей Горгоны",
+  "subtitle.uni_workwear_models.super_mario_jump": "Прыжок Супер Марио",
+  "subtitle.uni_workwear_models.super_mario_bros_mushroom": "Звук гриба Марио",
+  "subtitle.uni_workwear_models.flight_up": "Взлёт",
+  "subtitle.uni_workwear_models.fall": "Падение",
+  "subtitle.uni_workwear_models.screamer": "Скример",
+  "subtitle.uni_workwear_models.sonic_run_loop": "Бег Соника",
+  "subtitle.uni_workwear_models.sonic_jump": "Прыжок Соника",
+  "subtitle.uni_workwear_models.sonic_wo": "Голос Соника",
+  "subtitle.uni_workwear_models.sonic_wohoo": "Соник кричит уху",
+  "subtitle.uni_workwear_models.sonic_too_slow": "Соник: слишком медленно"
 }

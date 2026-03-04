@@ -37,6 +37,10 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
         EntityRendererRegistry.register(ModEntities.SG_DOLL, SgDollRenderer::new);
+        EntityRendererRegistry.register(ModEntities.AKYMA, ScarabeyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, ScarabeyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, ScarabeyRenderer::new);
+        EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, ScarabeyRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {

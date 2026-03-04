@@ -23,8 +23,23 @@
   
   "entity.uni_workwear_models.scarabey": "Scarab",
   "entity.uni_workwear_models.sg_doll": "SG Doll",
+  "entity.uni_workwear_models.akyma": "Akyma",
+  "entity.uni_workwear_models.egypth_anubis": "Egypt Anubis",
+  "entity.uni_workwear_models.egypth_bastet": "Egypt Bastet",
+  "entity.uni_workwear_models.egypth_horus": "Egypt Horus",
   
   "subtitles.uni_workwear_models.gorgona_hiss": "Gorgon snakes hiss",
   "subtitle.uni_workwear_models.sg_doll_song": "SG Doll sings",
-  "subtitle.uni_workwear_models.sonar_reactive": "Reactive sonar ping"
+  "subtitle.uni_workwear_models.sonar_reactive": "Reactive sonar ping",
+  "subtitle.uni_workwear_models.gorgona_hiss": "Gorgon snakes hiss",
+  "subtitle.uni_workwear_models.super_mario_jump": "Super Mario jump",
+  "subtitle.uni_workwear_models.super_mario_bros_mushroom": "Super Mario mushroom",
+  "subtitle.uni_workwear_models.flight_up": "Flight up",
+  "subtitle.uni_workwear_models.fall": "Fall impact",
+  "subtitle.uni_workwear_models.screamer": "Screamer",
+  "subtitle.uni_workwear_models.sonic_run_loop": "Sonic run loop",
+  "subtitle.uni_workwear_models.sonic_jump": "Sonic jump",
+  "subtitle.uni_workwear_models.sonic_wo": "Sonic voice",
+  "subtitle.uni_workwear_models.sonic_wohoo": "Sonic cheer",
+  "subtitle.uni_workwear_models.sonic_too_slow": "Sonic: too slow"
 }

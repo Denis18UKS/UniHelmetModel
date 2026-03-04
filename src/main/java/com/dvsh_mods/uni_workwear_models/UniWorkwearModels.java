@@ -91,7 +91,9 @@ public class UniWorkwearModels implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(StoryNextPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
                 var player = context.player();
-                SgDollStoryController.next(player.getServerWorld());
+                if (SgDollStoryController.isActive()) {
+                    SgDollStoryController.next(player.getServerWorld());
+                }
                 CutsceneDirector.next(player.getServerWorld());
             });
         });

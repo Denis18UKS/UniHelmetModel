@@ -20,8 +20,8 @@ public class SgDollModel extends GeoModel<SgDollEntity> {
     @Override
     public Identifier getAnimationResource(SgDollEntity object) {
         if (object.isScanning()) {
-            return Identifier.of(MOD_ID, "models/animations/eyesscan.json");
+            return Identifier.of(MOD_ID, "models/animations/eyesscan.animation.json");
         }
-        return Identifier.of(MOD_ID, "models/animations/back_doll.json");
+        return Identifier.of(MOD_ID, "models/animations/back_doll.animation.json");
     }
 }

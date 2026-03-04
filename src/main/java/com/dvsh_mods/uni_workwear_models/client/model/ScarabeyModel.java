@@ -14,7 +14,14 @@ public class ScarabeyModel extends GeoModel<ScarabeyEntity> {
 
     @Override
     public Identifier getTextureResource(ScarabeyEntity object) {
-        return Identifier.of(MOD_ID, "textures/entity/scarabey.png");
+        String typePath = net.minecraft.registry.Registries.ENTITY_TYPE.getId(object.getType()).getPath();
+        return switch (typePath) {
+            case "akyma" -> Identifier.of(MOD_ID, "textures/entity/akyma.png");
+            case "egypth_anubis" -> Identifier.of(MOD_ID, "textures/entity/egypth_anubis.png");
+            case "egypth_bastet" -> Identifier.of(MOD_ID, "textures/entity/egypth_bastet.png");
+            case "egypth_horus" -> Identifier.of(MOD_ID, "textures/entity/egypth_horus.png");
+            default -> Identifier.of(MOD_ID, "textures/entity/scarabey.png");
+        };
     }
 
     @Override

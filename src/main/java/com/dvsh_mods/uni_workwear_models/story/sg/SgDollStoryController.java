@@ -63,7 +63,7 @@ public final class SgDollStoryController {
 
         // Авто-фраза после появления на локации
         send(world, DOLL, "Добро пожаловать в \"Красный свет — Зелёный свет\".", Formatting.RED);
-        sendSystem(world, "Далее по кнопке: /sgstory next (или /sgstory button)");
+        sendSystem(world, "Продолжение по кнопке сюжета (F8).");
     }
 
     public static void startStage2(ServerWorld world) {
@@ -72,14 +72,16 @@ public final class SgDollStoryController {
 
         // Авто-фраза второй стадии
         send(world, THANOS, "Время — фейк, бро.", Formatting.LIGHT_PURPLE);
-        sendSystem(world, "Продолжение по кнопке: /sgstory next");
+        sendSystem(world, "Продолжение по кнопке сюжета (F8).");
     }
 
     public static void next(ServerWorld world) {
         switch (stage) {
             case INTRO -> sendNextFrom(world, INTRO_LINES, "Стадия INTRO завершена. Запускайте вторую: /sgstory stage2");
             case THANOS_MOTIVATION -> sendNextFrom(world, MOTIVATION_LINES, "Стадия THANOS_MOTIVATION завершена. Финал: /sgstory finish");
-            case NONE -> sendSystem(world, "Сначала начните сценарий: /sgstory start");
+            case NONE -> {
+                // Silent: F8 is a global story key and should not spam chat.
+            }
         }
     }
 
@@ -109,6 +111,10 @@ public final class SgDollStoryController {
 
     public static String getStatus() {
         return stage.name() + " step=" + step;
+    }
+
+    public static boolean isActive() {
+        return stage != Stage.NONE;
     }
 
     private static void sendNextFrom(ServerWorld world, List<Line> lines, String doneMessage) {
