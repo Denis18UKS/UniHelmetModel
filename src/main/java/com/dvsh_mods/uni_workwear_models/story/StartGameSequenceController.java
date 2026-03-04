@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
 import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
+import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -15,6 +16,7 @@ public final class StartGameSequenceController {
     private static boolean countdownActive = false;
     private static int countdownValue = 3;
     private static int ticksUntilNext = 0;
+    private static final int START_TRANSITION_TOTAL_TICKS = 100;
 
     private static final String START_MARKER = "start_lobby";
     private static final String VILLAGE_MARKER = "village_spawn";
@@ -51,10 +53,16 @@ public final class StartGameSequenceController {
 
     public static void onStartButtonPressed(MinecraftServer server) {
         if (countdownActive) return;
-        if (server.getOverworld() == null) return;
+        ServerWorld world = server.getOverworld();
+        if (world == null) return;
         countdownActive = true;
         countdownValue = 3;
         ticksUntilNext = 0;
+
+        // Start smooth fade immediately with countdown.
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            ServerPlayNetworking.send(player, new StartTransitionPayload(START_TRANSITION_TOTAL_TICKS, false, true));
+        }
     }
 
     private static void onTick(MinecraftServer server) {
@@ -74,8 +82,9 @@ public final class StartGameSequenceController {
             return;
         }
 
+        // Clear chat exactly at teleport moment.
         for (ServerPlayerEntity player : world.getPlayers()) {
-            ServerPlayNetworking.send(player, new StartTransitionPayload(30, true));
+            ServerPlayNetworking.send(player, new StartTransitionPayload(0, true, true));
         }
         teleportAllToVillage(world);
         countdownActive = false;
@@ -103,6 +112,7 @@ public final class StartGameSequenceController {
         Text text = Text.literal(message);
         for (ServerPlayerEntity player : world.getPlayers()) {
             player.sendMessage(text, false);
+            ServerPlayNetworking.send(player, new StartOverlayChatPayload(message, 0xFFFFFF, 40));
         }
     }
 }

@@ -17,6 +17,7 @@ import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
+import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
@@ -93,8 +94,15 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 if (payload.clearChat() && context.client().inGameHud != null) {
                     context.client().inGameHud.getChatHud().clear(false);
                 }
-                context.client().setScreen(new BlackoutScreen(payload.blackTicks()));
+                if (payload.blackTicks() > 0) {
+                    StartTransitionClientState.start(payload.blackTicks(), payload.forceHudHidden());
+                }
             });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(StartOverlayChatPayload.ID, (payload, context) -> {
+            context.client().execute(() ->
+                    StartTransitionClientState.addOverlayMessage(payload.message(), payload.color(), payload.ttlTicks()));
         });
 
         KeyBindings.register();
@@ -102,6 +110,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
+            StartTransitionClientState.tick();
             if (client.player == null)
                 return;
 

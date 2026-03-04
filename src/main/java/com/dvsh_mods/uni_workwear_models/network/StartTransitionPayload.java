@@ -6,7 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-public record StartTransitionPayload(int blackTicks, boolean clearChat) implements CustomPayload {
+public record StartTransitionPayload(int blackTicks, boolean clearChat, boolean forceHudHidden) implements CustomPayload {
     public static final Id<StartTransitionPayload> ID =
             new Id<>(Identifier.of(UniWorkwearModels.MOD_ID, "start_transition"));
 
@@ -14,12 +14,13 @@ public record StartTransitionPayload(int blackTicks, boolean clearChat) implemen
             PacketCodec.of(StartTransitionPayload::write, StartTransitionPayload::new);
 
     public StartTransitionPayload(PacketByteBuf buf) {
-        this(buf.readInt(), buf.readBoolean());
+        this(buf.readInt(), buf.readBoolean(), buf.readBoolean());
     }
 
     public void write(PacketByteBuf buf) {
         buf.writeInt(blackTicks);
         buf.writeBoolean(clearChat);
+        buf.writeBoolean(forceHudHidden);
     }
 
     @Override

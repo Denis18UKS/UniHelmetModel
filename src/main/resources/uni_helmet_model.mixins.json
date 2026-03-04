@@ -15,7 +15,8 @@
     "SamantaGeoRedMixin",
     "SamantaRedMobMixin",
     "ScarabeyRendererMixin",
-    "SgDollRendererMixin"
+    "SgDollRendererMixin",
+    "StartTransitionHudMixin"
   ],
   "server": [],
   "injectors": {

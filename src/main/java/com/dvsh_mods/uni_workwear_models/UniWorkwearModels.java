@@ -22,6 +22,7 @@ import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
+import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
 import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
@@ -79,6 +80,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(SyncCurveDebugPayload.ID, SyncCurveDebugPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ShowStartGameScreenPayload.ID, ShowStartGameScreenPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StartTransitionPayload.ID, StartTransitionPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(StartOverlayChatPayload.ID, StartOverlayChatPayload.CODEC);
 
         // Обработчик пакета суперпрыжка на сервере
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
