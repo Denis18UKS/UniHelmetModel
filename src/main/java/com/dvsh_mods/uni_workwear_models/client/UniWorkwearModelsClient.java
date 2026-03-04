@@ -16,6 +16,8 @@ import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
+import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
+import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
@@ -75,6 +77,24 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(SyncCurveDebugPayload.ID, (payload, context) -> {
             context.client().execute(() -> com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer
                     .updateData(payload.data()));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(ShowStartGameScreenPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (context.client().currentScreen == null
+                        || !(context.client().currentScreen instanceof StartGameScreen)) {
+                    context.client().setScreen(new StartGameScreen(payload.buttonText(), payload.subtitle()));
+                }
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(StartTransitionPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (payload.clearChat() && context.client().inGameHud != null) {
+                    context.client().inGameHud.getChatHud().clear(false);
+                }
+                context.client().setScreen(new BlackoutScreen(payload.blackTicks()));
+            });
         });
 
         KeyBindings.register();

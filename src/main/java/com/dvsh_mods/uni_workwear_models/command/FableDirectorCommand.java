@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.command;
 
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
+import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryMarkerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -86,7 +87,10 @@ public class FableDirectorCommand {
                         .then(CommandManager.literal("chapter1_resident_button")
                                 .executes(ctx -> presetChapter1ResidentButton(ctx.getSource())))
                         .then(CommandManager.literal("chapter1_fred_button")
-                                .executes(ctx -> presetChapter1FredButton(ctx.getSource())))));
+                                .executes(ctx -> presetChapter1FredButton(ctx.getSource()))))
+                .then(CommandManager.literal("start")
+                        .then(CommandManager.literal("intro")
+                                .executes(ctx -> startIntro(ctx.getSource())))));
     }
 
     private static int setMarkerAtPlayer(ServerCommandSource source, String name) {
@@ -274,6 +278,12 @@ public class FableDirectorCommand {
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Фред ещё никого не отпускал… недовольным.");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Так что, вы согласны?");
         source.sendFeedback(() -> Text.literal("§a[Preset] chapter1_fred_button loaded. Use /fable dialog play"), false);
+        return 1;
+    }
+
+    private static int startIntro(ServerCommandSource source) {
+        StartGameSequenceController.openStartScreen(source.getWorld());
+        source.sendFeedback(() -> Text.literal("§a[Start] Intro screen opened for all players"), true);
         return 1;
     }
 }
