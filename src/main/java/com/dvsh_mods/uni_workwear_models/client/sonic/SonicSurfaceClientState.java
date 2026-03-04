@@ -9,6 +9,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public final class SonicSurfaceClientState {
+    private static final int CURVE_SYNC_TIMEOUT_TICKS = 8;
+
     private static float targetRollDeg = 0.0F;
     private static float currentRollDeg = 0.0F;
     private static float prevRollDeg = 0.0F;
@@ -27,6 +29,7 @@ public final class SonicSurfaceClientState {
     private static float curveProgress = 0.0F;
     private static float prevCurveProgress = 0.0F;
     private static boolean onCurve = false;
+    private static int ticksSinceCurveSync = 0;
 
     private SonicSurfaceClientState() {
     }
@@ -44,6 +47,13 @@ public final class SonicSurfaceClientState {
         prevCurveProgress = curveProgress;
 
         if (onCurve) {
+            ticksSinceCurveSync++;
+            if (ticksSinceCurveSync > CURVE_SYNC_TIMEOUT_TICKS) {
+                forceExitCurveMode();
+            }
+        }
+
+        if (onCurve) {
             LoopCurve curve = LoopCurveDebugRenderer.getCurve(activeCurveName);
             if (curve != null) {
                 calculateCameraForCurve(curve, curveProgress);
@@ -53,8 +63,12 @@ public final class SonicSurfaceClientState {
                 if (length > 0) {
                     curveProgress += speed / length;
                 }
+            } else {
+                forceExitCurveMode();
             }
-        } else {
+        }
+
+        if (!onCurve) {
             currentGravityDirection = SonicGravityLogic.resolveGravityDirection(player);
             targetRollDeg = SonicGravityLogic.directionToRoll(currentGravityDirection);
             targetPitchDeg = directionToPitch(currentGravityDirection);
@@ -87,8 +101,7 @@ public final class SonicSurfaceClientState {
         if (player == null || !playerId.equals(player.getUuid())) return;
 
         if (curveName == null || curveName.isEmpty()) {
-            onCurve = false;
-            activeCurveName = "";
+            forceExitCurveMode();
         } else {
             if (!onCurve || !activeCurveName.equals(curveName)) {
                 prevCurveProgress = progress;
@@ -96,6 +109,7 @@ public final class SonicSurfaceClientState {
             onCurve = true;
             activeCurveName = curveName;
             curveProgress = progress;
+            ticksSinceCurveSync = 0;
         }
     }
 
@@ -153,9 +167,16 @@ public final class SonicSurfaceClientState {
         return activeCurveName;
     }
 
-    private static void reset() {
+    public static void forceExitCurveMode() {
         onCurve = false;
         activeCurveName = "";
+        curveProgress = 0.0F;
+        prevCurveProgress = 0.0F;
+        ticksSinceCurveSync = 0;
+    }
+
+    private static void reset() {
+        forceExitCurveMode();
         currentGravityDirection = Direction.DOWN;
         targetRollDeg = 0.0F;
         targetPitchDeg = 0.0F;
@@ -166,7 +187,5 @@ public final class SonicSurfaceClientState {
         prevPitchDeg = 0.0F;
         currentYawDeg = 0.0F;
         prevYawDeg = 0.0F;
-        curveProgress = 0.0F;
-        prevCurveProgress = 0.0F;
     }
 }

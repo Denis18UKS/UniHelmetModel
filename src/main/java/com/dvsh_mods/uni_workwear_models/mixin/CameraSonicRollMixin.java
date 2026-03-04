@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
+import com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
@@ -29,6 +30,13 @@ public class CameraSonicRollMixin {
 
         Camera self = (Camera) (Object) this;
         if (self.getFocusedEntity() != client.player) return;
+
+        if (SonicSurfaceClientState.isOnCurve()) {
+            String curveName = SonicSurfaceClientState.getActiveCurveName();
+            if (curveName == null || curveName.isEmpty() || LoopCurveDebugRenderer.getCurve(curveName) == null) {
+                SonicSurfaceClientState.forceExitCurveMode();
+            }
+        }
 
         if (!SonicSurfaceClientState.isOnCurve()) {
             Direction gravityDirection = SonicSurfaceClientState.getCurrentGravityDirection();
