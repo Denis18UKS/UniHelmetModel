@@ -147,7 +147,7 @@ public class EgyptNpcEntity extends PathAwareEntity implements GeoEntity {
 
     private <E extends EgyptNpcEntity> PlayState predicate(AnimationState<E> state) {
         if (isInCombat() || getTarget() != null || this.handSwinging) {
-            state.getController().setAnimationSpeed(1.35D);
+            state.getController().setAnimationSpeed(0.95D);
             return state.setAndContinue(RawAnimation.begin().thenLoop("egypth_combat_2"));
         }
         double horizontalSpeedSq = this.getVelocity().horizontalLengthSquared();

@@ -10,7 +10,13 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 public class EgyptNpcModel extends GeoModel<EgyptNpcEntity> {
     @Override
     public Identifier getModelResource(EgyptNpcEntity animatable) {
-        return Identifier.of(MOD_ID, "geo/item/armor/rig_steve.geo.json");
+        String typePath = Registries.ENTITY_TYPE.getId(animatable.getType()).getPath();
+        return switch (typePath) {
+            case "egypth_anubis" -> Identifier.of(MOD_ID, "geo/entity/egypth_anubis.geo.json");
+            case "egypth_bastet" -> Identifier.of(MOD_ID, "geo/entity/egypth_bastet.geo.json");
+            case "egypth_horus" -> Identifier.of(MOD_ID, "geo/entity/egypth_horus.geo.json");
+            default -> Identifier.of(MOD_ID, "geo/entity/egypth_anubis.geo.json");
+        };
     }
 
     @Override
