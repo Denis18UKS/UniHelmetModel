@@ -10,6 +10,7 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -44,36 +45,43 @@ public class EgyptGuardConeRenderMixin {
                 camPos.x + 48.0D, camPos.y + 24.0D, camPos.z + 48.0D
         );
 
+        float tickDelta = tickCounter.getTickDelta(false);
         for (EgyptNpcEntity guard : world.getEntitiesByClass(EgyptNpcEntity.class, search, e -> e.isAlive() && e.shouldRenderVisionCone())) {
-            spawnConeParticles(world, guard);
+            spawnConeParticles(world, guard, tickDelta);
         }
     }
 
-    private static void spawnConeParticles(ClientWorld world, EgyptNpcEntity guard) {
-        double yawRad = Math.toRadians(guard.getYaw());
-        double y = guard.getY() + 0.08D;
+    private static void spawnConeParticles(ClientWorld world, EgyptNpcEntity guard, float tickDelta) {
+        Vec3d pos = guard.getLerpedPos(tickDelta);
+        float yaw = MathHelper.lerpAngleDegrees(tickDelta, guard.prevYaw, guard.getYaw());
+        double yawRad = Math.toRadians(yaw);
+        double y = pos.y + 0.08D;
         double range = EgyptNpcEntity.VIEW_RANGE;
         double half = EgyptNpcEntity.VIEW_HALF_ANGLE_DEG;
 
+        // Slightly shift the cone origin forward so the border sticks to the guard orientation.
+        double baseX = pos.x + (-Math.sin(yawRad)) * 0.35D;
+        double baseZ = pos.z + (Math.cos(yawRad)) * 0.35D;
+
         for (double dist = 0.5D; dist <= range; dist += 0.5D) {
-            spawnPoint(world, guard, yawRad - Math.toRadians(half), dist, y);
-            spawnPoint(world, guard, yawRad + Math.toRadians(half), dist, y);
+            spawnPoint(world, baseX, baseZ, yawRad - Math.toRadians(half), dist, y);
+            spawnPoint(world, baseX, baseZ, yawRad + Math.toRadians(half), dist, y);
         }
 
         for (double deg = -half; deg <= half; deg += 4.0D) {
-            spawnPoint(world, guard, yawRad + Math.toRadians(deg), range, y);
+            spawnPoint(world, baseX, baseZ, yawRad + Math.toRadians(deg), range, y);
         }
 
         for (double dist = 1.0D; dist < range; dist += 1.0D) {
             for (double deg = -half + 10.0D; deg <= half - 10.0D; deg += 16.0D) {
-                spawnPoint(world, guard, yawRad + Math.toRadians(deg), dist, y);
+                spawnPoint(world, baseX, baseZ, yawRad + Math.toRadians(deg), dist, y);
             }
         }
     }
 
-    private static void spawnPoint(ClientWorld world, EgyptNpcEntity guard, double angle, double dist, double y) {
-        double px = guard.getX() + (-Math.sin(angle)) * dist;
-        double pz = guard.getZ() + (Math.cos(angle)) * dist;
+    private static void spawnPoint(ClientWorld world, double baseX, double baseZ, double angle, double dist, double y) {
+        double px = baseX + (-Math.sin(angle)) * dist;
+        double pz = baseZ + (Math.cos(angle)) * dist;
         world.addImportantParticle(RED_CONE_PARTICLE, px, y, pz, 0.0D, 0.0D, 0.0D);
     }
 }

@@ -33,8 +33,8 @@ public class EgyptNpcEntity extends PathAwareEntity implements GeoEntity {
     private static final TrackedData<Boolean> IN_COMBAT =
             DataTracker.registerData(EgyptNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final double VIEW_RANGE = 6.0D;
-    public static final double VIEW_HALF_ANGLE_DEG = 62.0D;
-    private static final int COMBAT_TIMEOUT_TICKS = 80;
+    public static final double VIEW_HALF_ANGLE_DEG = 34.0D;
+    private static final int COMBAT_TIMEOUT_TICKS = 120;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int combatTimeout = 0;
@@ -142,17 +142,20 @@ public class EgyptNpcEntity extends PathAwareEntity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 5, this::predicate));
+        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
     }
 
     private <E extends EgyptNpcEntity> PlayState predicate(AnimationState<E> state) {
-        if (isInCombat()) {
+        if (isInCombat() || getTarget() != null || this.handSwinging) {
+            state.getController().setAnimationSpeed(1.35D);
             return state.setAndContinue(RawAnimation.begin().thenLoop("egypth_combat_2"));
         }
         double horizontalSpeedSq = this.getVelocity().horizontalLengthSquared();
         if (this.getNavigation().isFollowingPath() || horizontalSpeedSq > 0.0009D) {
+            state.getController().setAnimationSpeed(1.0D);
             return state.setAndContinue(RawAnimation.begin().thenLoop("egypth_walk"));
         }
+        state.getController().setAnimationSpeed(1.0D);
         return state.setAndContinue(RawAnimation.begin().thenLoop("egypth_idle"));
     }
 
