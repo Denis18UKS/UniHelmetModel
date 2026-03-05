@@ -9,6 +9,7 @@
     "PlayerSonicExhaustionMixin"
   ],
   "client": [
+    "EgyptGuardConeRenderMixin",
     "AbstractClientPlayerEntityMixin",
     "CameraSonicRollMixin",
     "PlayerEntityRendererMixin",

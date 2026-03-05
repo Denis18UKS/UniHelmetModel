@@ -26,6 +26,6 @@ public class EgyptNpcModel extends GeoModel<EgyptNpcEntity> {
 
     @Override
     public Identifier getAnimationResource(EgyptNpcEntity animatable) {
-        return Identifier.of(MOD_ID, "models/animations/egypth_combat.animation.json");
+        return Identifier.of(MOD_ID, "animations/entity/egypth_combat.animation.json");
     }
 }
