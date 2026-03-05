@@ -72,11 +72,6 @@ public class EgyptGuardConeRenderMixin {
             spawnPoint(world, baseX, baseZ, yawRad + Math.toRadians(deg), range, y);
         }
 
-        for (double dist = 1.0D; dist < range; dist += 1.0D) {
-            for (double deg = -half + 10.0D; deg <= half - 10.0D; deg += 16.0D) {
-                spawnPoint(world, baseX, baseZ, yawRad + Math.toRadians(deg), dist, y);
-            }
-        }
     }
 
     private static void spawnPoint(ClientWorld world, double baseX, double baseZ, double angle, double dist, double y) {
