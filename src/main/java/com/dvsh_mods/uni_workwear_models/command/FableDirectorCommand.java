@@ -2,8 +2,10 @@ package com.dvsh_mods.uni_workwear_models.command;
 
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
+import com.dvsh_mods.uni_workwear_models.story.StoryDebugState;
 import com.dvsh_mods.uni_workwear_models.story.StoryMarkerState;
 import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
+import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -65,6 +67,10 @@ public class FableDirectorCommand {
                                 .then(CommandManager.argument("name", StringArgumentType.word())
                                         .executes(ctx -> removeTrigger(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "name")))))
+                        .then(CommandManager.literal("edit")
+                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                        .executes(ctx -> editTrigger(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "name")))))
                         .then(CommandManager.literal("toggle")
                                 .then(CommandManager.argument("name", StringArgumentType.word())
                                         .executes(ctx -> toggleTriggerVisibility(ctx.getSource(),
@@ -72,6 +78,10 @@ public class FableDirectorCommand {
                         .then(CommandManager.literal("visuals")
                                 .then(CommandManager.literal("on").executes(ctx -> setTriggerVisuals(ctx.getSource(), true)))
                                 .then(CommandManager.literal("off").executes(ctx -> setTriggerVisuals(ctx.getSource(), false))))
+                        .then(CommandManager.literal("debug")
+                                .then(CommandManager.literal("on").executes(ctx -> setTriggerDebug(ctx.getSource(), true)))
+                                .then(CommandManager.literal("off").executes(ctx -> setTriggerDebug(ctx.getSource(), false)))
+                                .then(CommandManager.literal("status").executes(ctx -> triggerDebugStatus(ctx.getSource()))))
                         .then(CommandManager.literal("list")
                                 .executes(ctx -> listTriggers(ctx.getSource()))))
                 .then(CommandManager.literal("dialog")
@@ -195,6 +205,16 @@ public class FableDirectorCommand {
         return 1;
     }
 
+    private static int editTrigger(ServerCommandSource source, String name) {
+        ServerPlayerEntity player = source.getPlayer();
+        if (player == null) {
+            source.sendError(Text.literal("§c[Trigger] Команду должен выполнить игрок"));
+            return 0;
+        }
+        StoryTriggerPlacer.openEditorByName(player, name);
+        return 1;
+    }
+
     private static int toggleTriggerVisibility(ServerCommandSource source, String name) {
         StoryTrigger trigger = StoryTriggerState.get(source.getWorld()).get(name);
         if (trigger == null) {
@@ -213,6 +233,17 @@ public class FableDirectorCommand {
         return 1;
     }
 
+    private static int setTriggerDebug(ServerCommandSource source, boolean enabled) {
+        StoryDebugState.setTriggerDebugEnabled(enabled);
+        source.sendFeedback(() -> Text.literal("§a[TriggerDebug] " + (enabled ? "ON" : "OFF")), false);
+        return 1;
+    }
+
+    private static int triggerDebugStatus(ServerCommandSource source) {
+        source.sendMessage(Text.literal("§e[TriggerDebug] " + (StoryDebugState.triggerDebugEnabled() ? "ON" : "OFF")));
+        return 1;
+    }
+
     private static int listTriggers(ServerCommandSource source) {
         var triggers = StoryTriggerState.get(source.getWorld()).all();
         if (triggers.isEmpty()) {
@@ -221,7 +252,11 @@ public class FableDirectorCommand {
         }
         source.sendMessage(Text.literal("§e[Trigger] Список:"));
         for (StoryTrigger trigger : triggers) {
-            source.sendMessage(Text.literal("§f- " + trigger.name() + " §7[" + trigger.mode() + "] visible=" + trigger.visible()));
+            source.sendMessage(Text.literal("§f- " + trigger.name() + " §7[" + trigger.mode()
+                    + "] visible=" + trigger.visible()
+                    + " enabled=" + trigger.enabled()
+                    + " oneShot=" + trigger.oneShot()
+                    + " dialog=" + (trigger.dialogName().isBlank() ? "-" : trigger.dialogName())));
         }
         return 1;
     }

@@ -47,8 +47,7 @@ public class StoryMarkerToolItem extends Item {
             StoryTriggerPlacer.cycleMode(player);
             return TypedActionResult.success(stack);
         }
-
-        player.sendMessage(Text.literal("§e[StoryTrigger] Текущий режим: §f" + StoryTriggerPlacer.getMode(player).displayName()), true);
+        StoryTriggerPlacer.openNearestEditor(player);
         return TypedActionResult.success(stack);
     }
 

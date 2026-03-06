@@ -1,6 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerNamePayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -8,6 +8,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,7 @@ public final class StoryTriggerPlacer {
         switch (mode) {
             case POINT -> {
                 PENDING.put(player.getUuid(), PendingPlacement.point(pos));
-                openNameScreen(player, mode);
+                openEditorForPending(player, mode, pos.toShortString());
             }
             case AREA -> {
                 BlockPos first = AREA_FIRST.get(player.getUuid());
@@ -60,16 +61,15 @@ public final class StoryTriggerPlacer {
                     player.sendMessage(Text.literal("§a[StoryTrigger] Первая точка области: §f" + pos.toShortString()), true);
                     return;
                 }
-
                 AREA_FIRST.remove(player.getUuid());
                 PENDING.put(player.getUuid(), PendingPlacement.area(first, pos));
-                openNameScreen(player, mode);
+                openEditorForPending(player, mode, first.toShortString() + " -> " + pos.toShortString());
             }
             case ROUTE -> {
                 String routeName = ACTIVE_ROUTES.get(player.getUuid());
                 if (routeName == null) {
                     PENDING.put(player.getUuid(), PendingPlacement.routePoint(pos));
-                    openNameScreen(player, mode);
+                    openEditorForPending(player, mode, "points=1");
                     return;
                 }
                 appendRoutePoint(player.getServerWorld(), routeName, pos);
@@ -78,42 +78,72 @@ public final class StoryTriggerPlacer {
         }
     }
 
-    public static void finishPlacement(ServerPlayerEntity player, String rawName) {
-        String name = StoryTrigger.normalize(rawName);
-        if (name.isEmpty()) {
-            player.sendMessage(Text.literal("§c[StoryTrigger] Имя не может быть пустым"), true);
-            return;
-        }
-
-        PendingPlacement pending = PENDING.remove(player.getUuid());
-        if (pending == null) {
-            player.sendMessage(Text.literal("§c[StoryTrigger] Нет ожидающей установки"), true);
-            return;
-        }
-
+    public static void openNearestEditor(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
-        StoryTriggerState state = StoryTriggerState.get(world);
-        switch (pending.mode) {
-            case POINT -> {
-                BlockPos point = pending.points.get(0);
-                state.put(StoryTrigger.point(name, point));
-                player.sendMessage(Text.literal("§a[StoryTrigger] Точка §f" + name + " §a= §b" + point.toShortString()), true);
-            }
-            case AREA -> {
-                state.put(StoryTrigger.area(name, pending.points.get(0), pending.points.get(1)));
-                player.sendMessage(Text.literal("§a[StoryTrigger] Область §f" + name + " §aсохранена"), true);
-            }
-            case ROUTE -> {
-                StoryTrigger existing = state.get(name);
-                if (existing != null && existing.mode() != StoryTriggerMode.ROUTE) {
-                    player.sendMessage(Text.literal("§c[StoryTrigger] Имя уже занято не-маршрутом"), true);
-                    return;
-                }
-                appendRoutePoint(world, name, pending.points.get(0));
-                ACTIVE_ROUTES.put(player.getUuid(), name);
-                player.sendMessage(Text.literal("§a[StoryTrigger] Маршрут §f" + name + " §aначат. Следующие клики добавят новые точки."), true);
-            }
+        StoryTrigger trigger = StoryTriggerState.get(world).all().stream()
+                .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
+                .orElse(null);
+        if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
+            player.sendMessage(Text.literal("§c[StoryTrigger] Рядом нет trigger для редактирования"), true);
+            return;
         }
+        openExistingEditor(player, trigger);
+    }
+
+    public static void openEditorByName(ServerPlayerEntity player, String name) {
+        StoryTrigger trigger = StoryTriggerState.get(player.getServerWorld()).get(name);
+        if (trigger == null) {
+            player.sendMessage(Text.literal("§c[StoryTrigger] Не найден: " + name), true);
+            return;
+        }
+        openExistingEditor(player, trigger);
+    }
+
+    public static void saveEditor(ServerPlayerEntity player, String originalName, String newName, String dialogName, String dialogScript,
+                                  boolean visible, boolean enabled, boolean oneShot) {
+        ServerWorld world = player.getServerWorld();
+        StoryTriggerState triggerState = StoryTriggerState.get(world);
+        StoryTrigger base = null;
+        if (originalName != null && !originalName.isBlank()) {
+            base = triggerState.get(originalName);
+        }
+        if (base == null) {
+            PendingPlacement pending = PENDING.remove(player.getUuid());
+            if (pending == null) {
+                player.sendMessage(Text.literal("§c[StoryTrigger] Нет данных для сохранения"), true);
+                return;
+            }
+            base = createFromPending(newName, pending);
+        }
+
+        String normalizedName = StoryTrigger.normalize(newName);
+        if (normalizedName.isBlank()) {
+            player.sendMessage(Text.literal("§c[StoryTrigger] Имя trigger не может быть пустым"), true);
+            return;
+        }
+
+        StoryTrigger updated = base.withEditorFields(normalizedName, dialogName, visible, enabled, oneShot);
+        if (originalName != null && !originalName.isBlank() && !StoryTrigger.normalize(originalName).equals(normalizedName)) {
+            triggerState.remove(originalName);
+        }
+        triggerState.put(updated);
+
+        if (!dialogName.isBlank() || !dialogScript.isBlank()) {
+            String finalDialogName = StoryTrigger.normalize(dialogName.isBlank() ? normalizedName + "_dialog" : dialogName);
+            updated.setDialogName(finalDialogName);
+            triggerState.put(updated);
+            StoryDialogState.get(world).put(new StoryDialog(finalDialogName, dialogScript));
+        }
+
+        player.sendMessage(Text.literal("§a[StoryTrigger] Сохранён: §f" + updated.name()), true);
+    }
+
+    private static StoryTrigger createFromPending(String name, PendingPlacement pending) {
+        return switch (pending.mode) {
+            case POINT -> StoryTrigger.point(name, pending.points.get(0));
+            case AREA -> StoryTrigger.area(name, pending.points.get(0), pending.points.get(1));
+            case ROUTE -> StoryTrigger.route(name, pending.points);
+        };
     }
 
     private static void appendRoutePoint(ServerWorld world, String name, BlockPos pos) {
@@ -127,8 +157,33 @@ public final class StoryTriggerPlacer {
         state.put(StoryTrigger.route(name, points));
     }
 
-    private static void openNameScreen(ServerPlayerEntity player, StoryTriggerMode mode) {
-        ServerPlayNetworking.send(player, new OpenStoryTriggerNamePayload(mode.displayName(), ""));
+    private static void openEditorForPending(ServerPlayerEntity player, StoryTriggerMode mode, String positionSummary) {
+        ServerPlayNetworking.send(player, new OpenStoryTriggerEditorPayload(
+                "",
+                "",
+                mode.displayName(),
+                positionSummary,
+                "",
+                "",
+                true,
+                true,
+                false
+        ));
+    }
+
+    private static void openExistingEditor(ServerPlayerEntity player, StoryTrigger trigger) {
+        StoryDialog dialog = trigger.dialogName().isBlank() ? null : StoryDialogState.get(player.getServerWorld()).get(trigger.dialogName());
+        ServerPlayNetworking.send(player, new OpenStoryTriggerEditorPayload(
+                trigger.name(),
+                trigger.name(),
+                trigger.mode().displayName(),
+                trigger.positionSummary(),
+                trigger.dialogName(),
+                dialog == null ? "" : dialog.script(),
+                trigger.visible(),
+                trigger.enabled(),
+                trigger.oneShot()
+        ));
     }
 
     private record PendingPlacement(StoryTriggerMode mode, List<BlockPos> points) {

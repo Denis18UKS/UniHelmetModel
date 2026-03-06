@@ -13,7 +13,7 @@ import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerNamePayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
@@ -113,9 +113,18 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     StartTransitionClientState.addOverlayMessage(payload.message(), payload.color(), payload.ttlTicks()));
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(OpenStoryTriggerNamePayload.ID, (payload, context) -> {
+        ClientPlayNetworking.registerGlobalReceiver(OpenStoryTriggerEditorPayload.ID, (payload, context) -> {
             context.client().execute(() -> context.client().setScreen(
-                    new StoryTriggerNameScreen(payload.modeName(), payload.suggestedName())));
+                    new StoryTriggerEditorScreen(
+                            payload.originalName(),
+                            payload.name(),
+                            payload.modeName(),
+                            payload.positionSummary(),
+                            payload.dialogName(),
+                            payload.dialogScript(),
+                            payload.visible(),
+                            payload.enabled(),
+                            payload.oneShot())));
         });
 
         KeyBindings.register();
