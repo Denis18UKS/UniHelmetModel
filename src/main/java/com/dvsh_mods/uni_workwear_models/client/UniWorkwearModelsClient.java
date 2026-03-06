@@ -27,7 +27,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -80,7 +79,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         KeyBindings.register();
         ClientCommandRegistrationCallback.EVENT
                 .register((dispatcher, registryAccess) -> MusicWorldClientCommand.register(dispatcher));
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(MusicWorldController::render);
 
         // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

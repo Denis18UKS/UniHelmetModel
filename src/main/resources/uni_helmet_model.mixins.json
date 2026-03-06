@@ -17,7 +17,9 @@
     "ScarabeyRendererMixin",
     "SgDollRendererMixin"
   ],
-  "server": [],
+  "server": [
+    "ServerWorldMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

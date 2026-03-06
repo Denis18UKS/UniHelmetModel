@@ -2,17 +2,15 @@ package com.dvsh_mods.uni_workwear_models.client.musicworld;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.AL11;
 import org.lwjgl.stb.STBVorbis;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -33,21 +31,29 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class MusicWorldController {
-    private static final int SEARCH_RADIUS = 7;
-    private static final int MAX_DANCING_BLOCKS = 24;
+    private static final int BLOCK_RADIUS = 5;
+    private static final int MAX_BLOCKS_PER_BEAT = 12;
+    private static final long BEAT_WINDOW_NANOS = 180_000_000L;
+    private static final long BLOCK_COOLDOWN_TICKS = 14L;
 
-    private static final List<BlockPos> DANCING_BLOCKS = new ArrayList<>();
+    private static final Map<String, Integer> LAST_WORLD_BEAT = new ConcurrentHashMap<>();
+    private static final Map<Integer, Integer> LAST_ENTITY_BEAT = new ConcurrentHashMap<>();
+    private static final Map<Long, Long> BLOCK_COOLDOWNS = new ConcurrentHashMap<>();
 
-    private static boolean active;
-    private static Path importedTrack;
-    private static String status = "No track loaded";
-    private static int particleTick;
-    private static int refreshTick;
-    private static float animationTime;
+    private static volatile boolean active;
+    private static volatile Path importedTrack;
+    private static volatile String status = "No track loaded";
+    private static volatile long beatWindowDeadlineNanos;
+    private static volatile int beatSerial;
+
     private static int alSourceId = -1;
     private static int alBufferId = -1;
+    private static int[] beatSampleOffsets = new int[0];
+    private static int nextBeatIndex;
 
     private MusicWorldController() {
     }
@@ -57,13 +63,12 @@ public final class MusicWorldController {
             status = "Path is empty";
             return status;
         }
+
         try {
             Path imported = importTrack(Path.of(rawPath.trim()).toAbsolutePath().normalize());
             importedTrack = imported;
             status = "Loaded: " + imported.getFileName();
-            if (client.player != null) {
-                client.player.sendMessage(Text.literal("[MusicWorld] " + status), true);
-            }
+            sendStatus(client, status);
             return start(client);
         } catch (IOException | InterruptedException e) {
             status = "Import failed: " + e.getMessage();
@@ -78,10 +83,12 @@ public final class MusicWorldController {
         }
 
         stopPlaybackOnly();
-        particleTick = 0;
-        refreshTick = 0;
-        animationTime = 0.0f;
-        DANCING_BLOCKS.clear();
+        LAST_WORLD_BEAT.clear();
+        LAST_ENTITY_BEAT.clear();
+        BLOCK_COOLDOWNS.clear();
+        beatSerial = 0;
+        beatWindowDeadlineNanos = 0L;
+        nextBeatIndex = 0;
 
         try {
             playImportedTrack();
@@ -92,18 +99,18 @@ public final class MusicWorldController {
             status = "Playback failed: " + e.getMessage();
         }
 
-        if (client.player != null) {
-            client.player.sendMessage(Text.literal("[MusicWorld] " + status), true);
-        }
+        sendStatus(client, status);
         return status;
     }
 
     public static void stop() {
         active = false;
-        particleTick = 0;
-        refreshTick = 0;
-        animationTime = 0.0f;
-        DANCING_BLOCKS.clear();
+        beatWindowDeadlineNanos = 0L;
+        beatSerial = 0;
+        nextBeatIndex = 0;
+        LAST_WORLD_BEAT.clear();
+        LAST_ENTITY_BEAT.clear();
+        BLOCK_COOLDOWNS.clear();
         stopPlaybackOnly();
         status = importedTrack == null ? "Stopped" : "Stopped: " + importedTrack.getFileName();
     }
@@ -113,82 +120,52 @@ public final class MusicWorldController {
             return;
         }
 
-        if (alSourceId != -1 && AL10.alGetSourcei(alSourceId, AL10.AL_SOURCE_STATE) == AL10.AL_STOPPED) {
+        if (alSourceId == -1) {
             stop();
-            if (client.player != null) {
-                client.player.sendMessage(Text.literal("[MusicWorld] Playback finished."), true);
-            }
             return;
         }
 
-        if (client.world == null || client.player == null) {
+        int sourceState = AL10.alGetSourcei(alSourceId, AL10.AL_SOURCE_STATE);
+        if (sourceState == AL10.AL_STOPPED) {
+            stop();
+            sendStatus(client, "Playback finished.");
             return;
         }
 
-        animationTime += 0.17f;
-        refreshTick++;
-        if (refreshTick >= 12) {
-            refreshTick = 0;
-            rebuildDancingBlocks(client);
-        }
+        advanceBeatWindow();
+        spawnBeatParticles(client);
+    }
 
-        particleTick++;
-        if (particleTick % 4 != 0) {
+    public static void tickServerWorld(ServerWorld world) {
+        if (!active || !isBeatWindowActive()) {
             return;
         }
 
-        for (BlockPos pos : DANCING_BLOCKS) {
-            BlockState state = client.world.getBlockState(pos);
-            if (state.isAir()) {
-                continue;
-            }
+        String worldKey = world.getRegistryKey().getValue().toString();
+        int lastBeat = LAST_WORLD_BEAT.getOrDefault(worldKey, -1);
+        if (lastBeat == beatSerial) {
+            return;
+        }
+        LAST_WORLD_BEAT.put(worldKey, beatSerial);
 
-            double x = pos.getX() + 0.5;
-            double y = pos.getY() + 1.05;
-            double z = pos.getZ() + 0.5;
-            double vx = (client.world.random.nextDouble() - 0.5) * 0.05;
-            double vz = (client.world.random.nextDouble() - 0.5) * 0.05;
-            double vy = 0.10 + client.world.random.nextDouble() * 0.07;
-
-            client.world.addParticle(ParticleTypes.NOTE, x, y, z, 0.0, 0.06, 0.0);
-            client.world.addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, state), x, y, z, vx, vy, vz);
+        for (PlayerEntity player : world.getPlayers()) {
+            launchBlocksAround(world, player.getBlockPos(), world.getTime());
         }
     }
 
-    public static void render(WorldRenderContext context) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (!active || client.world == null || client.player == null || context.matrixStack() == null
-                || context.consumers() == null) {
-            return;
+    public static boolean consumeMobBeat(LivingEntity entity) {
+        if (!active || !isBeatWindowActive()) {
+            return false;
         }
 
-        MatrixStack matrices = context.matrixStack();
-        Vec3d cameraPos = context.camera().getPos();
-
-        matrices.push();
-        matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-
-        for (BlockPos pos : DANCING_BLOCKS) {
-            BlockState state = client.world.getBlockState(pos);
-            if (state.isAir() || state.getRenderType() == net.minecraft.block.BlockRenderType.INVISIBLE) {
-                continue;
-            }
-
-            float phase = animationTime + (pos.getX() * 0.31f) + (pos.getZ() * 0.23f);
-            float bounce = 0.18f + (float) Math.sin(phase) * 0.22f;
-            float spin = (float) Math.sin(phase * 0.55f) * 7.5f;
-            int light = WorldRenderer.getLightmapCoordinates(client.world, pos.up());
-
-            matrices.push();
-            matrices.translate(pos.getX() + 0.5, pos.getY() + bounce, pos.getZ() + 0.5);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(spin));
-            matrices.translate(-0.5, 0.0, -0.5);
-            client.getBlockRenderManager().renderBlockAsEntity(state, matrices, context.consumers(), light,
-                    OverlayTexture.DEFAULT_UV);
-            matrices.pop();
+        int entityId = entity.getId();
+        int lastBeat = LAST_ENTITY_BEAT.getOrDefault(entityId, -1);
+        if (lastBeat == beatSerial) {
+            return false;
         }
 
-        matrices.pop();
+        LAST_ENTITY_BEAT.put(entityId, beatSerial);
+        return true;
     }
 
     public static boolean isActive() {
@@ -199,29 +176,90 @@ public final class MusicWorldController {
         return status;
     }
 
-    public static String getTrackName() {
-        return importedTrack == null ? "No track loaded" : importedTrack.getFileName().toString();
+    private static void advanceBeatWindow() {
+        if (beatSampleOffsets.length == 0 || alSourceId == -1) {
+            return;
+        }
+
+        int sampleOffset = AL11.alGetSourcei(alSourceId, AL11.AL_SAMPLE_OFFSET);
+        while (nextBeatIndex < beatSampleOffsets.length && sampleOffset >= beatSampleOffsets[nextBeatIndex]) {
+            beatSerial++;
+            beatWindowDeadlineNanos = System.nanoTime() + BEAT_WINDOW_NANOS;
+            nextBeatIndex++;
+        }
     }
 
-    private static void rebuildDancingBlocks(MinecraftClient client) {
-        DANCING_BLOCKS.clear();
+    private static boolean isBeatWindowActive() {
+        return active && System.nanoTime() <= beatWindowDeadlineNanos;
+    }
 
-        BlockPos base = client.player.getBlockPos();
-        for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx++) {
-            for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz++) {
-                BlockPos pos = base.add(dx, -1, dz);
-                BlockState state = client.world.getBlockState(pos);
-                if (state.isAir() || state.hasBlockEntity() || state.getHardness(client.world, pos) < 0) {
+    private static void launchBlocksAround(ServerWorld world, BlockPos center, long worldTime) {
+        int launched = 0;
+        int phase = beatSerial;
+
+        for (int dx = -BLOCK_RADIUS; dx <= BLOCK_RADIUS && launched < MAX_BLOCKS_PER_BEAT; dx++) {
+            for (int dz = -BLOCK_RADIUS; dz <= BLOCK_RADIUS && launched < MAX_BLOCKS_PER_BEAT; dz++) {
+                if (((Math.abs(dx) + Math.abs(dz) + phase) & 1) != 0) {
                     continue;
                 }
-                if (!state.isOpaqueFullCube(client.world, pos)) {
+
+                BlockPos pos = center.add(dx, -1, dz);
+                BlockState state = world.getBlockState(pos);
+                if (!canLaunchBlock(world, pos, state, worldTime)) {
                     continue;
                 }
-                DANCING_BLOCKS.add(pos.toImmutable());
-                if (DANCING_BLOCKS.size() >= MAX_DANCING_BLOCKS) {
-                    return;
+
+                FallingBlockEntity block = FallingBlockEntity.spawnFromBlock(world, pos, state);
+                if (block == null) {
+                    continue;
                 }
+
+                block.dropItem = false;
+                block.setHurtEntities(0.0F, 0);
+                block.setVelocity(((dx % 3) - 1) * 0.03D, 0.42D + ((Math.abs(dx) + Math.abs(dz)) % 3) * 0.03D,
+                        ((dz % 3) - 1) * 0.03D);
+                block.velocityDirty = true;
+
+                BLOCK_COOLDOWNS.put(blockKey(world, pos), worldTime + BLOCK_COOLDOWN_TICKS);
+                world.spawnParticles(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 2,
+                        0.15, 0.0, 0.15, 0.01);
+                launched++;
             }
+        }
+    }
+
+    private static boolean canLaunchBlock(ServerWorld world, BlockPos pos, BlockState state, long worldTime) {
+        if (state.isAir() || state.hasBlockEntity() || state.getHardness(world, pos) < 0.0F) {
+            return false;
+        }
+        if (!state.isOpaqueFullCube(world, pos) || !world.getBlockState(pos.up()).isAir()) {
+            return false;
+        }
+
+        Long cooldownUntil = BLOCK_COOLDOWNS.get(blockKey(world, pos));
+        return cooldownUntil == null || worldTime >= cooldownUntil;
+    }
+
+    private static long blockKey(ServerWorld world, BlockPos pos) {
+        long worldHash = world.getRegistryKey().getValue().hashCode();
+        return (worldHash << 32) ^ pos.asLong();
+    }
+
+    private static void spawnBeatParticles(MinecraftClient client) {
+        if (client.world == null || client.player == null || !isBeatWindowActive()) {
+            return;
+        }
+
+        if ((client.player.age & 1) != 0) {
+            return;
+        }
+
+        BlockPos center = client.player.getBlockPos();
+        for (int i = 0; i < 6; i++) {
+            int dx = client.world.random.nextBetween(-3, 3);
+            int dz = client.world.random.nextBetween(-3, 3);
+            client.world.addParticle(ParticleTypes.NOTE, center.getX() + dx + 0.5, center.getY() + 1.3,
+                    center.getZ() + dz + 0.5, 0.0, 0.04, 0.0);
         }
     }
 
@@ -241,22 +279,20 @@ public final class MusicWorldController {
 
         String fileName = source.getFileName().toString();
         String lowerCase = fileName.toLowerCase(Locale.ROOT);
-        Path target;
 
         if (lowerCase.endsWith(".ogg")) {
-            target = importDir.resolve("musicworld_import.ogg");
+            Path target = importDir.resolve("musicworld_import.ogg");
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         }
 
         if (lowerCase.endsWith(".wav")) {
-            target = importDir.resolve("musicworld_import.wav");
+            Path target = importDir.resolve("musicworld_import.wav");
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
             return target;
         }
 
-        target = importDir.resolve("musicworld_import.ogg");
-
+        Path target = importDir.resolve("musicworld_import.ogg");
         try {
             Process convert = new ProcessBuilder(List.of(
                     "ffmpeg",
@@ -293,14 +329,15 @@ public final class MusicWorldController {
 
     private static void playImportedTrack() throws IOException {
         DecodedAudio decoded = decodeTrack(importedTrack);
+        beatSampleOffsets = analyzeBeatOffsets(decoded.samples(), decoded.sampleRate(), decoded.channels());
+
         try {
             alBufferId = AL10.alGenBuffers();
             AL10.alBufferData(alBufferId, decoded.format(), decoded.samples(), decoded.sampleRate());
 
             alSourceId = AL10.alGenSources();
             AL10.alSourcei(alSourceId, AL10.AL_BUFFER, alBufferId);
-            AL10.alSourcef(alSourceId, AL10.AL_GAIN, 1.0f);
-            AL10.alSourcef(alSourceId, AL10.AL_PITCH, 1.0f);
+            AL10.alSourcef(alSourceId, AL10.AL_GAIN, 1.0F);
             AL10.alSourcePlay(alSourceId);
 
             int error = AL10.alGetError();
@@ -311,6 +348,70 @@ public final class MusicWorldController {
         } finally {
             MemoryUtil.memFree(decoded.owner());
         }
+    }
+
+    private static int[] analyzeBeatOffsets(ShortBuffer pcm, int sampleRate, int channels) {
+        ShortBuffer buffer = pcm.duplicate();
+        int frameCount = buffer.remaining() / channels;
+        if (frameCount <= 0) {
+            return new int[0];
+        }
+
+        int windowFrames = Math.max(1024, sampleRate / 22);
+        int strideFrames = Math.max(512, sampleRate / 40);
+        List<Float> energies = new ArrayList<>();
+        List<Integer> positions = new ArrayList<>();
+
+        for (int startFrame = 0; startFrame + windowFrames < frameCount; startFrame += strideFrames) {
+            double sum = 0.0D;
+            for (int frame = startFrame; frame < startFrame + windowFrames; frame++) {
+                int base = frame * channels;
+                int mixed = 0;
+                for (int ch = 0; ch < channels; ch++) {
+                    mixed += Math.abs(buffer.get(base + ch));
+                }
+                sum += mixed / (double) channels;
+            }
+            energies.add((float) (sum / windowFrames));
+            positions.add(startFrame);
+        }
+
+        if (energies.isEmpty()) {
+            return new int[0];
+        }
+
+        float average = 0.0F;
+        for (float energy : energies) {
+            average += energy;
+        }
+        average /= energies.size();
+
+        List<Integer> beats = new ArrayList<>();
+        int lastBeatFrame = Integer.MIN_VALUE / 2;
+        int minGapFrames = sampleRate / 6;
+        for (int i = 1; i < energies.size() - 1; i++) {
+            float prev = energies.get(i - 1);
+            float current = energies.get(i);
+            float next = energies.get(i + 1);
+            int frame = positions.get(i);
+
+            if (current > average * 1.28F && current >= prev && current > next && frame - lastBeatFrame >= minGapFrames) {
+                beats.add(frame);
+                lastBeatFrame = frame;
+            }
+        }
+
+        if (beats.isEmpty()) {
+            for (int frame = 0; frame < frameCount; frame += sampleRate / 2) {
+                beats.add(frame);
+            }
+        }
+
+        int[] result = new int[beats.size()];
+        for (int i = 0; i < beats.size(); i++) {
+            result[i] = beats.get(i);
+        }
+        return result;
     }
 
     private static DecodedAudio decodeTrack(Path track) throws IOException {
@@ -328,6 +429,7 @@ public final class MusicWorldController {
         byte[] bytes = Files.readAllBytes(track);
         ByteBuffer encoded = MemoryUtil.memAlloc(bytes.length);
         encoded.put(bytes).flip();
+
         try (MemoryStack stack = MemoryStack.stackPush()) {
             IntBuffer channels = stack.mallocInt(1);
             IntBuffer sampleRate = stack.mallocInt(1);
@@ -343,10 +445,15 @@ public final class MusicWorldController {
                 default -> throw new IOException("Unsupported channel count: " + channelCount);
             };
 
-            return new DecodedAudio(encoded, samples, sampleRate.get(0), format);
-        } catch (Throwable t) {
+            ShortBuffer decodedCopy = samples.duplicate();
+            ByteBuffer nativeBuffer = MemoryUtil.memAlloc(decodedCopy.remaining() * Short.BYTES).order(ByteOrder.nativeOrder());
+            ShortBuffer ownedSamples = nativeBuffer.asShortBuffer();
+            ownedSamples.put(decodedCopy);
+            ownedSamples.flip();
+
+            return new DecodedAudio(nativeBuffer, ownedSamples, sampleRate.get(0), format, channelCount);
+        } finally {
             MemoryUtil.memFree(encoded);
-            throw t;
         }
     }
 
@@ -365,8 +472,8 @@ public final class MusicWorldController {
             try (AudioInputStream pcmStream = AudioSystem.getAudioInputStream(pcmFormat, sourceStream)) {
                 byte[] pcmBytes = pcmStream.readAllBytes();
                 ByteBuffer nativeBuffer = MemoryUtil.memAlloc(pcmBytes.length);
-                nativeBuffer.put(pcmBytes).flip();
-                ShortBuffer samples = nativeBuffer.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer();
+                nativeBuffer.order(ByteOrder.LITTLE_ENDIAN).put(pcmBytes).flip();
+                ShortBuffer samples = nativeBuffer.asShortBuffer();
 
                 int channels = pcmFormat.getChannels();
                 int format = switch (channels) {
@@ -375,13 +482,19 @@ public final class MusicWorldController {
                     default -> throw new IOException("Unsupported channel count: " + channels);
                 };
 
-                return new DecodedAudio(nativeBuffer, samples, (int) pcmFormat.getSampleRate(), format);
+                return new DecodedAudio(nativeBuffer, samples, (int) pcmFormat.getSampleRate(), format, channels);
             }
         } catch (UnsupportedAudioFileException e) {
             throw new IOException("Unsupported audio file: " + track.getFileName(), e);
         }
     }
 
-    private record DecodedAudio(Buffer owner, ShortBuffer samples, int sampleRate, int format) {
+    private static void sendStatus(MinecraftClient client, String message) {
+        if (client.player != null) {
+            client.player.sendMessage(Text.literal("[MusicWorld] " + message), true);
+        }
+    }
+
+    private record DecodedAudio(Buffer owner, ShortBuffer samples, int sampleRate, int format, int channels) {
     }
 }

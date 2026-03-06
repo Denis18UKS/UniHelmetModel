@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.dvsh_mods.uni_workwear_models.client.musicworld.MusicWorldController;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -18,6 +19,7 @@ import net.minecraft.util.math.Box;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -41,6 +43,28 @@ public class LivingEntityMixin {
                 cir.cancel();
             }
         }
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void musicWorld$danceMob(CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+
+        if (!(entity instanceof MobEntity) || entity instanceof PlayerEntity || entity.getWorld().isClient || !entity.isAlive()) {
+            return;
+        }
+        if (!MusicWorldController.consumeMobBeat(entity)) {
+            return;
+        }
+
+        double swayX = ((entity.getId() & 3) - 1.5D) * 0.08D;
+        double swayZ = (((entity.getId() >> 2) & 3) - 1.5D) * 0.08D;
+        double up = entity.isOnGround() ? 0.42D : 0.12D;
+
+        entity.addVelocity(swayX, up, swayZ);
+        entity.velocityModified = true;
+        entity.setYaw(entity.getYaw() + 20.0F);
+        entity.setBodyYaw(entity.getBodyYaw() + 25.0F);
+        entity.setHeadYaw(entity.getHeadYaw() + 25.0F);
     }
 
     private void handleSuperJumpLanding(PlayerEntity player, ItemStack helmet, SuperMarioHairItem hairItem) {
