@@ -1,214 +1,154 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryAnimationCatalog;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class StoryAnimationEditorScreen extends Screen {
-    private static final int MAX_ROWS = 4;
-    private static final int ROW_HEIGHT = 36;
+    private static final int ROWS_PER_PAGE = 8;
 
-    private final List<String> triggers = new ArrayList<>();
-    private final List<Row> rows = new ArrayList<>();
-    private final String initialGroupName;
+    private final String currentGroupName;
+    private final String currentSerializedRows;
+    private final String triggerOptions;
+    private final List<Entry> entries = new ArrayList<>();
+    private int page;
 
-    private TextFieldWidget groupNameField;
-    private int panelLeft;
-    private int panelTop;
-    private int panelWidth;
-
-    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions) {
-        super(Text.literal("Animation Editor"));
-        this.initialGroupName = groupName == null ? "" : groupName;
-        this.triggers.addAll(parseOptions(triggerOptions));
-        if (this.triggers.isEmpty()) {
-            this.triggers.add("-");
+    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions, String groupEntries) {
+        super(Text.literal("Animation Groups"));
+        this.currentGroupName = groupName == null ? "" : groupName;
+        this.currentSerializedRows = serializedRows == null ? "" : serializedRows;
+        this.triggerOptions = triggerOptions == null ? "" : triggerOptions;
+        parseEntries(groupEntries);
+        if (entries.isEmpty()) {
+            entries.add(new Entry(this.currentGroupName.isBlank() ? "anim_group" : this.currentGroupName, this.currentSerializedRows));
         }
-        deserializeRows(serializedRows);
-        if (rows.isEmpty()) {
-            rows.add(new Row(0, 0, 0, true, "0"));
-        }
+        ensureCurrentExists();
     }
 
     @Override
     protected void init() {
         clearChildren();
+        int panelWidth = Math.min(280, this.width - 20);
+        int left = this.width / 2 - panelWidth / 2;
+        int top = this.height / 2 - 96;
 
-        panelWidth = Math.min(280, this.width - 12);
-        panelLeft = this.width / 2 - panelWidth / 2;
-        panelTop = 12;
-        int halfWidth = (panelWidth - 4) / 2;
-        int bottomMainWidth = panelWidth - 88;
-
-        groupNameField = new TextFieldWidget(this.textRenderer, panelLeft, panelTop, panelWidth, 18, Text.literal("Group"));
-        groupNameField.setMaxLength(128);
-        groupNameField.setText(initialGroupName);
-        addSelectableChild(groupNameField);
-
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            int y = panelTop + 26 + (i * ROW_HEIGHT);
-
-            addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("T", triggerLabel(row.triggerIndex), 13)), button -> {
-                row.triggerIndex = (row.triggerIndex + 1) % triggers.size();
-                button.setMessage(Text.literal(shortLabel("T", triggerLabel(row.triggerIndex), 13)));
-            }).dimensions(panelLeft, y, halfWidth, 18).build());
-
-            addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("E", entityLabel(row.entityIndex), 13)), button -> {
-                row.entityIndex = (row.entityIndex + 1) % StoryAnimationCatalog.ENTITY_OPTIONS.size();
-                button.setMessage(Text.literal(shortLabel("E", entityLabel(row.entityIndex), 13)));
-            }).dimensions(panelLeft + halfWidth + 4, y, panelWidth - halfWidth - 4, 18).build());
-
-            addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 18)), button -> {
-                row.animationIndex = (row.animationIndex + 1) % StoryAnimationCatalog.ANIMATIONS.size();
-                button.setMessage(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 18)));
-            }).dimensions(panelLeft, y + 18, bottomMainWidth, 18).build());
-
-            addDrawableChild(ButtonWidget.builder(Text.literal(row.enabled ? "ON" : "OFF"), button -> {
-                row.enabled = !row.enabled;
-                button.setMessage(Text.literal(row.enabled ? "ON" : "OFF"));
-            }).dimensions(panelLeft + bottomMainWidth + 4, y + 18, 32, 18).build());
-
-            row.delaySecondsField = new TextFieldWidget(this.textRenderer, panelLeft + bottomMainWidth + 40, y + 18, 48, 18, Text.literal("sec"));
-            row.delaySecondsField.setMaxLength(4);
-            row.delaySecondsField.setText(row.delaySeconds);
-            addSelectableChild(row.delaySecondsField);
+        int from = page * ROWS_PER_PAGE;
+        int to = Math.min(entries.size(), from + ROWS_PER_PAGE);
+        int y = top;
+        for (int i = from; i < to; i++) {
+            final int idx = i;
+            Entry entry = entries.get(i);
+            String marker = entry.name.equalsIgnoreCase(currentGroupName) ? "* " : "";
+            addDrawableChild(ButtonWidget.builder(Text.literal(marker + (i + 1) + ". " + truncate(entry.name, 26)),
+                    b -> openGroup(idx)).dimensions(left, y, panelWidth, 18).build());
+            y += 20;
         }
 
-        int bottom = panelTop + 26 + (MAX_ROWS * ROW_HEIGHT) + 2;
-        addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> addRow())
-                .dimensions(panelLeft, bottom, 36, 18).build()).active = rows.size() < MAX_ROWS;
-        addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> removeRow())
-                .dimensions(panelLeft + 42, bottom, 36, 18).build()).active = rows.size() > 1;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> submit(false))
-                .dimensions(panelLeft + 82, bottom, 64, 18).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Apply"), button -> submit(true))
-                .dimensions(panelLeft + 150, bottom, 64, 18).build()).active = !groupNameField.getText().trim().isBlank();
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
-                .dimensions(panelLeft + 218, bottom, 62, 18).build());
-    }
+        addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> {
+            if (page > 0) {
+                page--;
+                init();
+            }
+        }).dimensions(left, top + 188, 22, 18).build()).active = page > 0;
 
-    private void addRow() {
-        if (rows.size() < MAX_ROWS) {
-            rows.add(new Row(0, 0, 0, true, "0"));
+        addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> {
+            if (page < maxPage()) {
+                page++;
+                init();
+            }
+        }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
+            String name = uniqueName("anim_group");
+            entries.add(new Entry(name, ""));
+            page = maxPage();
             init();
+        }).dimensions(left + 52, top + 188, 30, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("-"), b -> {
+            if (!entries.isEmpty()) {
+                entries.remove(entries.size() - 1);
+                if (entries.isEmpty()) entries.add(new Entry(uniqueName("anim_group"), ""));
+                page = Math.min(page, maxPage());
+                init();
+            }
+        }).dimensions(left + 84, top + 188, 30, 18).build()).active = entries.size() > 1;
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), b -> close())
+                .dimensions(left + panelWidth - 72, top + 188, 72, 18).build());
+    }
+
+    private int maxPage() {
+        return Math.max(0, (entries.size() - 1) / ROWS_PER_PAGE);
+    }
+
+    private void ensureCurrentExists() {
+        if (currentGroupName.isBlank()) return;
+        for (Entry entry : entries) {
+            if (entry.name.equalsIgnoreCase(currentGroupName)) {
+                if (entry.serialized.isBlank()) entry.serialized = currentSerializedRows;
+                return;
+            }
+        }
+        entries.add(new Entry(currentGroupName, currentSerializedRows));
+    }
+
+    private String uniqueName(String base) {
+        String candidate = base;
+        int i = 2;
+        while (containsName(candidate)) {
+            candidate = base + "_" + i++;
+        }
+        return candidate;
+    }
+
+    private boolean containsName(String name) {
+        for (Entry entry : entries) {
+            if (entry.name.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
+    private void openGroup(int index) {
+        Entry entry = entries.get(index);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryAnimationContentScreen(entry.name, entry.serialized, triggerOptions));
         }
     }
 
-    private void removeRow() {
-        if (rows.size() > 1) {
-            rows.removeLast();
-            init();
-        }
-    }
-
-    private void submit(boolean applyAfterSave) {
-        if (ClientPlayNetworking.canSend(SubmitStoryAnimationEditorPayload.ID)) {
-            ClientPlayNetworking.send(new SubmitStoryAnimationEditorPayload(
-                    groupNameField.getText().trim(),
-                    serializeRows(),
-                    applyAfterSave
-            ));
-        }
-        close();
-    }
-
-    private String serializeRows() {
-        List<String> parts = new ArrayList<>();
-        for (Row row : rows) {
-            String delay = row.delaySecondsField == null ? row.delaySeconds : row.delaySecondsField.getText().trim();
-            parts.add(row.triggerIndex + "|" + row.entityIndex + "|" + row.animationIndex + "|" + (row.enabled ? "1" : "0") + "|" + sanitizeDelay(delay));
-        }
-        return String.join(";;", parts);
-    }
-
-    private void deserializeRows(String raw) {
-        rows.clear();
-        if (raw == null || raw.isBlank()) {
-            return;
-        }
+    private void parseEntries(String raw) {
+        if (raw == null || raw.isBlank()) return;
         for (String token : raw.split(";;")) {
-            String[] parts = token.split("\\|");
-            if (parts.length != 4 && parts.length != 5) {
-                continue;
-            }
-            rows.add(new Row(
-                    parseIndex(parts[0], triggers.size()),
-                    parseIndex(parts[1], StoryAnimationCatalog.ENTITY_OPTIONS.size()),
-                    parseIndex(parts[2], StoryAnimationCatalog.ANIMATIONS.size()),
-                    "1".equals(parts[3]),
-                    parts.length == 5 ? sanitizeDelay(parts[4]) : "0"
-            ));
+            String[] parts = token.split("\\|", 2);
+            if (parts.length < 1) continue;
+            String name = unescape(parts[0]);
+            String serialized = parts.length > 1 ? unescape(parts[1]) : "";
+            if (!name.isBlank()) entries.add(new Entry(name, serialized));
         }
     }
 
-    private static int parseIndex(String raw, int size) {
-        try {
-            int index = Integer.parseInt(raw);
-            return index >= 0 && index < size ? index : 0;
-        } catch (NumberFormatException ex) {
-            return 0;
-        }
+    private static String unescape(String value) {
+        return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
     }
 
-    private String triggerLabel(int index) {
-        return triggers.get(index);
-    }
-
-    private String entityLabel(int index) {
-        return StoryAnimationCatalog.ENTITY_OPTIONS.get(index);
-    }
-
-    private static String shortLabel(String prefix, String value, int maxValueChars) {
-        String clean = value == null ? "-" : value;
-        if (clean.length() > maxValueChars) {
-            clean = clean.substring(0, Math.max(0, maxValueChars - 1)) + ".";
-        }
-        return prefix + ":" + clean;
-    }
-
-    private static String sanitizeDelay(String raw) {
-        try {
-            return Integer.toString(Math.max(0, Integer.parseInt(raw == null || raw.isBlank() ? "0" : raw.trim())));
-        } catch (NumberFormatException ex) {
-            return "0";
-        }
-    }
-
-    private static List<String> parseOptions(String raw) {
-        List<String> result = new ArrayList<>();
-        if (raw == null || raw.isBlank()) {
-            return result;
-        }
-        for (String token : raw.split("\\|")) {
-            if (!token.isBlank()) {
-                result.add(token);
-            }
-        }
-        return result;
+    private static String truncate(String value, int max) {
+        return value.length() <= max ? value : value.substring(0, max - 1) + ".";
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, "Animation Bindings", this.width / 2, 5, 0xFFFFFF);
-        int hintY = Math.min(this.height - 22, panelTop + 172);
-        context.drawCenteredTextWithShadow(textRenderer, "T=trigger E=entity A=anim", this.width / 2, hintY, 0xD6D6A0);
-        groupNameField.render(context, mouseX, mouseY, delta);
-        for (Row row : rows) {
-            if (row.delaySecondsField != null) {
-                row.delaySecondsField.render(context, mouseX, mouseY, delta);
-            }
-        }
+        int cx = this.width / 2;
+        int top = this.height / 2 - 112;
+        context.drawCenteredTextWithShadow(textRenderer, "Animation groups list", cx, top, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, "Click group name to edit links", cx, top + 11, 0xD6D6A0);
     }
 
     @Override
@@ -216,20 +156,13 @@ public class StoryAnimationEditorScreen extends Screen {
         return false;
     }
 
-    private static final class Row {
-        private int triggerIndex;
-        private int entityIndex;
-        private int animationIndex;
-        private boolean enabled;
-        private String delaySeconds;
-        private TextFieldWidget delaySecondsField;
+    private static final class Entry {
+        private final String name;
+        private String serialized;
 
-        private Row(int triggerIndex, int entityIndex, int animationIndex, boolean enabled, String delaySeconds) {
-            this.triggerIndex = triggerIndex;
-            this.entityIndex = entityIndex;
-            this.animationIndex = animationIndex;
-            this.enabled = enabled;
-            this.delaySeconds = delaySeconds;
+        private Entry(String name, String serialized) {
+            this.name = name == null ? "" : name;
+            this.serialized = serialized == null ? "" : serialized;
         }
     }
 }

@@ -30,11 +30,12 @@ public final class StoryAnimationEditorManager {
 
         String groupName = sameTrigger.stream().findFirst().map(StoryAnimationBinding::groupName).orElse("");
         String serializedRows = serializeBindings(groupName.isBlank() ? sameTrigger : StoryAnimationBindingState.get(world).byGroup(groupName), world);
+        String groupEntries = serializeGroupEntries(world, groupName);
         String options = StoryTriggerState.get(world).all().stream()
                 .map(StoryTrigger::name)
                 .collect(Collectors.joining("|"));
 
-        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options));
+        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options, groupEntries));
     }
 
     public static boolean save(ServerPlayerEntity player, String groupName, String serializedRows) {
@@ -143,6 +144,27 @@ public final class StoryAnimationEditorManager {
         } catch (NumberFormatException ex) {
             return 0;
         }
+    }
+
+    private static String serializeGroupEntries(ServerWorld world, String activeGroupName) {
+        List<String> groupNames = StoryAnimationBindingState.get(world).all().stream()
+                .map(StoryAnimationBinding::groupName)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+        if (!activeGroupName.isBlank() && !groupNames.contains(activeGroupName)) {
+            groupNames.add(activeGroupName);
+        }
+        List<String> tokens = new ArrayList<>();
+        for (String group : groupNames) {
+            String rows = serializeBindings(StoryAnimationBindingState.get(world).byGroup(group), world);
+            tokens.add(escape(group) + "|" + escape(rows));
+        }
+        return String.join(";;", tokens);
+    }
+
+    private static String escape(String value) {
+        return value.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
     }
 
     private record RowData(String triggerName, String targetEntity, String animationName, boolean enabled, int delaySeconds) {

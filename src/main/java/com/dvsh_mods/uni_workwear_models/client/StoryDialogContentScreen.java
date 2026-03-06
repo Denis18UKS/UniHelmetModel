@@ -1,0 +1,332 @@
+package com.dvsh_mods.uni_workwear_models.client;
+
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
+import com.dvsh_mods.uni_workwear_models.story.StoryUtils;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class StoryDialogContentScreen extends Screen {
+    static final StoryDialogEditorScreen.PaletteColor[] PALETTE = new StoryDialogEditorScreen.PaletteColor[]{
+            new StoryDialogEditorScreen.PaletteColor("White", 0xFFFFFF),
+            new StoryDialogEditorScreen.PaletteColor("Fred", StoryUtils.COLOR_FRED),
+            new StoryDialogEditorScreen.PaletteColor("Gold", StoryUtils.COLOR_ADMAN),
+            new StoryDialogEditorScreen.PaletteColor("Gray", StoryUtils.COLOR_RESIDENT),
+            new StoryDialogEditorScreen.PaletteColor("Pink", 0xFF8CC8),
+            new StoryDialogEditorScreen.PaletteColor("Green", 0x7CFF7C),
+            new StoryDialogEditorScreen.PaletteColor("Red", 0xFF6B6B),
+            new StoryDialogEditorScreen.PaletteColor("Purple", 0xC792FF)
+    };
+    private static final int LINES_PER_PAGE = 8;
+
+    private final String triggerName;
+    private final String dialogName;
+    private final List<String> animationOptions = new ArrayList<>();
+    private final List<String> teleportKeys = new ArrayList<>();
+    private final List<String> teleportLabels = new ArrayList<>();
+    private final List<Row> rows = new ArrayList<>();
+    private int page;
+
+    public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw) {
+        super(Text.literal("Dialog Content"));
+        this.triggerName = triggerName == null ? "" : triggerName;
+        this.dialogName = dialogName == null ? "" : dialogName;
+        this.animationOptions.addAll(parseOptions(animationOptionsRaw));
+        if (this.animationOptions.isEmpty()) this.animationOptions.add("-");
+        this.teleportKeys.addAll(StoryTeleportCatalog.keys());
+        this.teleportLabels.addAll(StoryTeleportCatalog.labels());
+        if (this.teleportKeys.isEmpty()) {
+            this.teleportKeys.add("-");
+            this.teleportLabels.add("TP: OFF");
+        }
+        deserialize(serializedLines);
+        if (rows.isEmpty()) {
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 1));
+        }
+        normalizeOrders();
+    }
+
+    @Override
+    protected void init() {
+        clearChildren();
+        int panelWidth = Math.min(280, this.width - 20);
+        int left = this.width / 2 - panelWidth / 2;
+        int top = this.height / 2 - 96;
+
+        int from = page * LINES_PER_PAGE;
+        int to = Math.min(rows.size(), from + LINES_PER_PAGE);
+        int y = top;
+        for (int i = from; i < to; i++) {
+            final int idx = i;
+            Row row = rows.get(i);
+            String label = row.order + ". " + truncate(row.speaker.isBlank() ? "(no speaker)" : row.speaker, 9)
+                    + " | " + truncate(row.message.isBlank() ? "(empty)" : row.message, 14);
+            addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> openRowEditor(idx))
+                    .dimensions(left, y, panelWidth, 18).build());
+            y += 20;
+        }
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> {
+            if (page > 0) {
+                page--;
+                init();
+            }
+        }).dimensions(left, top + 188, 22, 18).build()).active = page > 0;
+        addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> {
+            if (page < maxPage()) {
+                page++;
+                init();
+            }
+        }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
+        addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
+            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", rows.size() + 1));
+            normalizeOrders();
+            page = maxPage();
+            init();
+        }).dimensions(left + 52, top + 188, 30, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("-"), b -> {
+            if (rows.size() > 1) {
+                rows.removeLast();
+                normalizeOrders();
+                page = Math.min(page, maxPage());
+                init();
+            }
+        }).dimensions(left + 84, top + 188, 30, 18).build()).active = rows.size() > 1;
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> submit())
+                .dimensions(left + panelWidth - 146, top + 188, 70, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
+                .dimensions(left + panelWidth - 72, top + 188, 70, 18).build());
+    }
+
+    private int maxPage() {
+        return Math.max(0, (rows.size() - 1) / LINES_PER_PAGE);
+    }
+
+    private void openRowEditor(int index) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryDialogLineEditScreen(this, index));
+        }
+    }
+
+    Row rowAt(int index) {
+        return rows.get(index);
+    }
+
+    String animationLabel(int index) {
+        String value = selectedAnimation(index);
+        if ("-".equals(value) || value.isBlank()) return "A:-";
+        return "A:" + truncate(value, 8);
+    }
+
+    String selectedAnimation(int index) {
+        String value = animationOptions.get(index);
+        return "-".equals(value) ? "" : value;
+    }
+
+    int animationCount() {
+        return animationOptions.size();
+    }
+
+    String selectedTeleport(int index) {
+        if (index < 0 || index >= teleportKeys.size()) return "-";
+        return teleportKeys.get(index);
+    }
+
+    String teleportLabel(int index) {
+        if (index < 0 || index >= teleportLabels.size()) return "TP:-";
+        return "TP:" + truncate(teleportLabels.get(index), 8);
+    }
+
+    int teleportCount() {
+        return teleportKeys.size();
+    }
+
+    void normalizeOrders() {
+        for (int i = 0; i < rows.size(); i++) rows.get(i).order = i + 1;
+        if (!rows.isEmpty()) {
+            rows.getFirst().auto = true;
+            rows.getFirst().chatGate = "-";
+        }
+    }
+
+    private void submit() {
+        if (ClientPlayNetworking.canSend(SubmitStoryDialogEditorPayload.ID)) {
+            ClientPlayNetworking.send(new SubmitStoryDialogEditorPayload(triggerName, dialogName, serialize()));
+        }
+        close();
+    }
+
+    private String serialize() {
+        List<String> tokens = new ArrayList<>();
+        for (Row row : rows) {
+            if (row.speaker.isBlank() && row.message.isBlank()) continue;
+            tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
+                    secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
+                    escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
+                    escape(row.chatGate));
+        }
+        return String.join(";;", tokens);
+    }
+
+    private void deserialize(String serialized) {
+        rows.clear();
+        if (serialized == null || serialized.isBlank()) return;
+        int order = 1;
+        for (String token : serialized.split(";;")) {
+            String[] parts = token.split("\\|", 8);
+            if (parts.length < 4) continue;
+            int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
+            String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
+            String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
+            String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
+            rows.add(new Row(
+                    unescape(parts[0]),
+                    unescape(parts[1]),
+                    "1".equals(parts[2]),
+                    ticksToSeconds(parseInt(parts[3], 20)),
+                    closestPaletteIndex(color),
+                    findAnimationIndex(animationGroup),
+                    findTeleportIndex(teleportKey),
+                    chatGate,
+                    order++
+            ));
+        }
+    }
+
+    private int findAnimationIndex(String value) {
+        String normalized = value == null ? "" : value.trim().toLowerCase();
+        for (int i = 0; i < animationOptions.size(); i++) {
+            if (animationOptions.get(i).equals(normalized) || ("-".equals(animationOptions.get(i)) && normalized.isBlank())) return i;
+        }
+        return 0;
+    }
+
+    private int findTeleportIndex(String key) {
+        String normalized = key == null ? "-" : key.trim().toLowerCase();
+        for (int i = 0; i < teleportKeys.size(); i++) {
+            if (teleportKeys.get(i).equals(normalized)) return i;
+        }
+        return 0;
+    }
+
+    static String modeLabel(Row row) {
+        if (row.auto) return "AUTO";
+        if ("fred_yesno".equals(row.chatGate)) return "CHAT";
+        return "BUTTON";
+    }
+
+    static void cycleMode(Row row) {
+        if (row.auto) {
+            row.auto = false;
+            row.chatGate = "-";
+            return;
+        }
+        if ("-".equals(row.chatGate)) {
+            row.chatGate = "fred_yesno";
+            return;
+        }
+        row.auto = true;
+        row.chatGate = "-";
+    }
+
+    static int sanitizeDelay(String raw, boolean auto) {
+        try {
+            return Math.max(0, Integer.parseInt(raw == null || raw.isBlank() ? (auto ? "1" : "0") : raw.trim()));
+        } catch (NumberFormatException ex) {
+            return auto ? 1 : 0;
+        }
+    }
+
+    private static int parseInt(String raw, int fallback) {
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
+    }
+
+    private static int secondsToTicks(int seconds) {
+        return Math.max(0, seconds) * 20;
+    }
+
+    private static int ticksToSeconds(int ticks) {
+        return Math.max(0, ticks) / 20;
+    }
+
+    private static int closestPaletteIndex(int color) {
+        int normalized = color & 0xFFFFFF;
+        for (int i = 0; i < PALETTE.length; i++) {
+            if (PALETTE[i].color() == normalized) return i;
+        }
+        return 0;
+    }
+
+    private static List<String> parseOptions(String raw) {
+        List<String> result = new ArrayList<>();
+        if (raw == null || raw.isBlank()) return result;
+        for (String token : raw.split("\\|")) {
+            if (!token.isBlank()) result.add(token.trim().toLowerCase());
+        }
+        return result;
+    }
+
+    private static String escape(String value) {
+        return value.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
+    }
+
+    private static String unescape(String value) {
+        return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
+    }
+
+    private static String truncate(String value, int max) {
+        return value.length() <= max ? value : value.substring(0, max - 1) + ".";
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        renderBackground(context, mouseX, mouseY, delta);
+        super.render(context, mouseX, mouseY, delta);
+        int cx = this.width / 2;
+        int top = this.height / 2 - 112;
+        context.drawCenteredTextWithShadow(textRenderer, "Dialog: " + dialogName, cx, top, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, "Click phrase to edit", cx, top + 11, 0xD6D6A0);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+
+    static final class Row {
+        String speaker;
+        String message;
+        boolean auto;
+        int delaySeconds;
+        int colorIndex;
+        int animationIndex;
+        int teleportIndex;
+        String chatGate;
+        int order;
+
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int order) {
+            this.speaker = speaker;
+            this.message = message;
+            this.auto = auto;
+            this.delaySeconds = delaySeconds;
+            this.colorIndex = colorIndex;
+            this.animationIndex = animationIndex;
+            this.teleportIndex = teleportIndex;
+            this.chatGate = chatGate == null || chatGate.isBlank() ? "-" : chatGate;
+            this.order = order;
+        }
+    }
+}

@@ -26,12 +26,13 @@ public final class StoryDialogEditorManager {
 
         String dialogName = trigger.dialogName().isBlank() ? trigger.name() + "_dialog" : trigger.dialogName();
         StoryDialog dialog = StoryDialogState.get(world).get(dialogName);
+        String dialogEntries = serializeDialogEntries(world, dialogName);
         String animationOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
                 .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
-        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(trigger.name(), dialogName, serialize(dialog), animationOptions));
+        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(trigger.name(), dialogName, serialize(dialog), animationOptions, dialogEntries));
     }
 
     public static void save(ServerPlayerEntity player, String triggerName, String dialogName, String serializedLines) {
@@ -115,5 +116,17 @@ public final class StoryDialogEditorManager {
 
     private static String unescape(String value) {
         return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
+    }
+
+    private static String serializeDialogEntries(ServerWorld world, String activeDialogName) {
+        List<String> tokens = new ArrayList<>();
+        StoryDialogState state = StoryDialogState.get(world);
+        state.all().stream()
+                .sorted(Comparator.comparing(StoryDialog::name))
+                .forEach(dialog -> tokens.add(escape(dialog.name()) + "|" + escape(serialize(dialog))));
+        if (state.get(activeDialogName) == null) {
+            tokens.add(escape(activeDialogName) + "|");
+        }
+        return String.join(";;", tokens);
     }
 }

@@ -120,16 +120,20 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     new StoryTriggerEditorScreen(
                             payload.originalName(),
                             payload.name(),
+                            payload.modeKey(),
                             payload.modeName(),
                             payload.positionSummary(),
                             payload.visible(),
                             payload.enabled(),
-                            payload.oneShot())));
+                            payload.oneShot(),
+                            payload.pointGroup(),
+                            payload.areaGroup(),
+                            payload.routeGroup())));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(OpenStoryDialogEditorPayload.ID, (payload, context) -> {
             context.client().execute(() -> context.client().setScreen(
-                    new StoryDialogEditorScreen(payload.triggerName(), payload.dialogName(), payload.serializedLines(), payload.animationOptions())));
+                    new StoryDialogEditorScreen(payload.triggerName(), payload.dialogName(), payload.serializedLines(), payload.animationOptions(), payload.dialogEntries())));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(OpenStoryAnimationEditorPayload.ID, (payload, context) -> {
@@ -137,7 +141,8 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     new StoryAnimationEditorScreen(
                             payload.groupName(),
                             payload.serializedRows(),
-                            payload.triggerOptions())));
+                            payload.triggerOptions(),
+                            payload.groupEntries())));
         });
 
         KeyBindings.register();

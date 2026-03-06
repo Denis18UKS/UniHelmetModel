@@ -11,7 +11,9 @@ public record SubmitStoryTriggerEditorPayload(
         String name,
         boolean visible,
         boolean enabled,
-        boolean oneShot
+        boolean oneShot,
+        String anchorName,
+        boolean deleteRequested
 ) implements CustomPayload {
     public static final Id<SubmitStoryTriggerEditorPayload> ID =
             new Id<>(Identifier.of(UniWorkwearModels.MOD_ID, "submit_story_trigger_editor"));
@@ -20,7 +22,8 @@ public record SubmitStoryTriggerEditorPayload(
             PacketCodec.of(SubmitStoryTriggerEditorPayload::write, SubmitStoryTriggerEditorPayload::new);
 
     public SubmitStoryTriggerEditorPayload(RegistryByteBuf buf) {
-        this(buf.readString(), buf.readString(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
+        this(buf.readString(), buf.readString(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+                buf.readString(), buf.readBoolean());
     }
 
     public void write(RegistryByteBuf buf) {
@@ -29,6 +32,8 @@ public record SubmitStoryTriggerEditorPayload(
         buf.writeBoolean(visible);
         buf.writeBoolean(enabled);
         buf.writeBoolean(oneShot);
+        buf.writeString(anchorName);
+        buf.writeBoolean(deleteRequested);
     }
 
     @Override
