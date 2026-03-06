@@ -58,6 +58,7 @@ public final class StartGameSequenceController {
         countdownActive = true;
         countdownValue = 3;
         ticksUntilNext = 0;
+        VillageSalonStoryController.onStartPressed(world);
 
         // Start smooth fade immediately with countdown.
         for (ServerPlayerEntity player : world.getPlayers()) {

@@ -3,6 +3,8 @@ package com.dvsh_mods.uni_workwear_models.command;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryMarkerState;
+import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
+import com.dvsh_mods.uni_workwear_models.story.StoryTriggerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -44,6 +46,34 @@ public class FableDirectorCommand {
                                                 StringArgumentType.getString(ctx, "name")))))
                         .then(CommandManager.literal("list")
                                 .executes(ctx -> listMarkers(ctx.getSource()))))
+                .then(CommandManager.literal("trigger")
+                        .then(CommandManager.literal("point")
+                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                                .executes(ctx -> setTriggerPoint(ctx.getSource(),
+                                                        StringArgumentType.getString(ctx, "name"),
+                                                        BlockPosArgumentType.getBlockPos(ctx, "pos"))))))
+                        .then(CommandManager.literal("area")
+                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                        .then(CommandManager.argument("from", BlockPosArgumentType.blockPos())
+                                                .then(CommandManager.argument("to", BlockPosArgumentType.blockPos())
+                                                        .executes(ctx -> setTriggerArea(ctx.getSource(),
+                                                                StringArgumentType.getString(ctx, "name"),
+                                                                BlockPosArgumentType.getBlockPos(ctx, "from"),
+                                                                BlockPosArgumentType.getBlockPos(ctx, "to")))))))
+                        .then(CommandManager.literal("remove")
+                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                        .executes(ctx -> removeTrigger(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "name")))))
+                        .then(CommandManager.literal("toggle")
+                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                        .executes(ctx -> toggleTriggerVisibility(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "name")))))
+                        .then(CommandManager.literal("visuals")
+                                .then(CommandManager.literal("on").executes(ctx -> setTriggerVisuals(ctx.getSource(), true)))
+                                .then(CommandManager.literal("off").executes(ctx -> setTriggerVisuals(ctx.getSource(), false))))
+                        .then(CommandManager.literal("list")
+                                .executes(ctx -> listTriggers(ctx.getSource()))))
                 .then(CommandManager.literal("dialog")
                         .then(CommandManager.literal("clear")
                                 .executes(ctx -> clearDialog(ctx.getSource())))
@@ -78,6 +108,8 @@ public class FableDirectorCommand {
                 .then(CommandManager.literal("preset")
                         .then(CommandManager.literal("chapter1_markers")
                                 .executes(ctx -> presetChapter1Markers(ctx.getSource())))
+                        .then(CommandManager.literal("chapter1_triggers")
+                                .executes(ctx -> presetChapter1Triggers(ctx.getSource())))
                         .then(CommandManager.literal("chapter1_countdown")
                                 .executes(ctx -> presetChapter1Countdown(ctx.getSource())))
                         .then(CommandManager.literal("chapter1_intro_auto")
@@ -100,8 +132,7 @@ public class FableDirectorCommand {
     }
 
     private static int setMarker(ServerCommandSource source, String name, BlockPos pos) {
-        ServerWorld world = source.getWorld();
-        StoryMarkerState.get(world).setMarker(name, pos);
+        StoryMarkerState.get(source.getWorld()).setMarker(name, pos);
         source.sendFeedback(() -> Text.literal("§a[Marker] §f" + name + " §a= " + pos.toShortString()), false);
         return 1;
     }
@@ -114,8 +145,8 @@ public class FableDirectorCommand {
             return 0;
         }
 
-        for (ServerPlayerEntity p : world.getPlayers()) {
-            p.teleport(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getYaw(), p.getPitch());
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            player.teleport(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYaw(), player.getPitch());
         }
         source.sendFeedback(() -> Text.literal("§a[Marker] Телепорт всех на: §f" + name), true);
         return 1;
@@ -139,6 +170,59 @@ public class FableDirectorCommand {
         }
         source.sendMessage(Text.literal("§e[Marker] Список:"));
         markers.forEach((name, pos) -> source.sendMessage(Text.literal("§f- " + name + " §7=> §b" + pos.toShortString())));
+        return 1;
+    }
+
+    private static int setTriggerPoint(ServerCommandSource source, String name, BlockPos pos) {
+        StoryTriggerState.get(source.getWorld()).put(StoryTrigger.point(name, pos));
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Точка §f" + name + " §a= §b" + pos.toShortString()), false);
+        return 1;
+    }
+
+    private static int setTriggerArea(ServerCommandSource source, String name, BlockPos from, BlockPos to) {
+        StoryTriggerState.get(source.getWorld()).put(StoryTrigger.area(name, from, to));
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Область §f" + name + " §aсохранена"), false);
+        return 1;
+    }
+
+    private static int removeTrigger(ServerCommandSource source, String name) {
+        boolean removed = StoryTriggerState.get(source.getWorld()).remove(name);
+        if (!removed) {
+            source.sendError(Text.literal("§c[Trigger] Не найден: " + name));
+            return 0;
+        }
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Удалён: §f" + name), false);
+        return 1;
+    }
+
+    private static int toggleTriggerVisibility(ServerCommandSource source, String name) {
+        StoryTrigger trigger = StoryTriggerState.get(source.getWorld()).get(name);
+        if (trigger == null) {
+            source.sendError(Text.literal("§c[Trigger] Не найден: " + name));
+            return 0;
+        }
+        trigger.setVisible(!trigger.visible());
+        StoryTriggerState.get(source.getWorld()).put(trigger);
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Видимость §f" + name + " §a= " + trigger.visible()), false);
+        return 1;
+    }
+
+    private static int setTriggerVisuals(ServerCommandSource source, boolean enabled) {
+        StoryTriggerState.get(source.getWorld()).setVisualizationEnabled(enabled);
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Общая визуализация: " + (enabled ? "ON" : "OFF")), false);
+        return 1;
+    }
+
+    private static int listTriggers(ServerCommandSource source) {
+        var triggers = StoryTriggerState.get(source.getWorld()).all();
+        if (triggers.isEmpty()) {
+            source.sendMessage(Text.literal("§7[Trigger] Список пуст."));
+            return 1;
+        }
+        source.sendMessage(Text.literal("§e[Trigger] Список:"));
+        for (StoryTrigger trigger : triggers) {
+            source.sendMessage(Text.literal("§f- " + trigger.name() + " §7[" + trigger.mode() + "] visible=" + trigger.visible()));
+        }
         return 1;
     }
 
@@ -196,14 +280,29 @@ public class FableDirectorCommand {
     }
 
     private static int presetChapter1Markers(ServerCommandSource source) {
-        ServerWorld world = source.getWorld();
-        StoryMarkerState state = StoryMarkerState.get(world);
+        StoryMarkerState state = StoryMarkerState.get(source.getWorld());
         state.setMarker("start_lobby", new BlockPos(102, -63, -107));
         state.setMarker("village_spawn", new BlockPos(8, -40, 122));
         state.setMarker("adman_square", new BlockPos(58, -40, 117));
         state.setMarker("adman_exit", new BlockPos(96, -39, 127));
         state.setMarker("salon_entry", new BlockPos(167, -40, 140));
         source.sendFeedback(() -> Text.literal("§a[Preset] chapter1_markers applied"), true);
+        return 1;
+    }
+
+    private static int presetChapter1Triggers(ServerCommandSource source) {
+        StoryTriggerState state = StoryTriggerState.get(source.getWorld());
+        state.put(StoryTrigger.area("chapter1_adman_approach",
+                new BlockPos(56, -40, 115), new BlockPos(60, -38, 119)));
+        state.put(StoryTrigger.area("chapter1_resident_approach",
+                new BlockPos(64, -40, 120), new BlockPos(69, -38, 125)));
+        state.put(StoryTrigger.area("chapter1_fred_approach",
+                new BlockPos(165, -40, 138), new BlockPos(170, -38, 143)));
+        state.put(StoryTrigger.area("chair_uni",
+                new BlockPos(171, -40, 145), new BlockPos(171, -39, 145)));
+        state.put(StoryTrigger.area("chair_fix",
+                new BlockPos(173, -40, 145), new BlockPos(173, -39, 145)));
+        source.sendFeedback(() -> Text.literal("§a[Preset] chapter1_triggers applied"), true);
         return 1;
     }
 
@@ -219,14 +318,13 @@ public class FableDirectorCommand {
 
     private static int presetChapter1IntroAuto(ServerCommandSource source) {
         CutsceneDirector.clear();
-        // 20 seconds after "start game" button.
         CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Внимание-внимание!", 400);
         CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Самый крутой салон красоты в этой деревне приглашает новых клиентов!", 50);
         CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Причёски, которые меняют не только внешность, но и судьбу!", 50);
         CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Только сегодня, только сейчас!", 50);
-        CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "[wave] Испытайте на себе магическую укладку от мастера Фреда!", 50);
+        CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Испытайте на себе магическую укладку от мастера Фреда!", 50);
         CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Первые модели — бесплатно!", 50);
-        CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "[wave] Измените свою жизнь… с головы!", 50);
+        CutsceneDirector.addAuto("Рекламщик", 0xFFAA00, "Измените свою жизнь… с головы!", 50);
         source.sendFeedback(() -> Text.literal("§a[Preset] chapter1_intro_auto loaded. Use /fable dialog play"), false);
         return 1;
     }
@@ -264,19 +362,15 @@ public class FableDirectorCommand {
 
     private static int presetChapter1FredButton(ServerCommandSource source) {
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Фред", 0xF9CB9C, "[happy_emote] О, а вот и новые клиенты!", 0);
+        CutsceneDirector.addAuto("Фред", 0xF9CB9C, "О, а вот и новые клиенты!", 0);
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Какие… интересные головы пожаловали в мою обитель стиля.");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Неужели по объявлению?");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Вы же понимаете, к кому пришли?");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Я — Фред.");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Стилист, маг и… немного манипулятор.");
+        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Стилист, маг и…");
+        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Немного манипулятор.");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "Я тот самый человек, который может превратить любой пучок на вашей голове…");
         CutsceneDirector.addButton("Фред", 0xF9CB9C, "В настоящую легенду!");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "[holding_head] Ох, батюшки!");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "[disguss] То, что у вас сейчас на голове — это преступление против моды!");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Но не переживайте. Здесь никто не остаётся прежним.");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Фред ещё никого не отпускал… недовольным.");
-        CutsceneDirector.addButton("Фред", 0xF9CB9C, "Так что, вы согласны?");
         source.sendFeedback(() -> Text.literal("§a[Preset] chapter1_fred_button loaded. Use /fable dialog play"), false);
         return 1;
     }

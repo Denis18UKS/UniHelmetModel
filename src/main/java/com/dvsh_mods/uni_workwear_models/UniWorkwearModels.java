@@ -18,8 +18,10 @@ import com.dvsh_mods.uni_workwear_models.init.ModSounds;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.init.ModItems;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerNamePayload;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerNamePayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
@@ -34,6 +36,9 @@ import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
+import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
+import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRenderer;
+import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
@@ -64,6 +69,8 @@ public class UniWorkwearModels implements ModInitializer {
         SgDollStoryController.init();
         CutsceneDirector.init();
         StartGameSequenceController.init();
+        StoryTriggerRenderer.init();
+        VillageSalonStoryController.init();
 
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -71,6 +78,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StoryNextPayload.ID, StoryNextPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StartGamePressedPayload.ID, StartGamePressedPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SubmitStoryTriggerNamePayload.ID, SubmitStoryTriggerNamePayload.CODEC);
 
         // Регистрация пакетов для синхронизации
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -81,6 +89,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(ShowStartGameScreenPayload.ID, ShowStartGameScreenPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StartTransitionPayload.ID, StartTransitionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StartOverlayChatPayload.ID, StartOverlayChatPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenStoryTriggerNamePayload.ID, OpenStoryTriggerNamePayload.CODEC);
 
         // Обработчик пакета суперпрыжка на сервере
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
@@ -110,6 +119,9 @@ public class UniWorkwearModels implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(StartGamePressedPayload.ID, (payload, context) ->
                 context.server().execute(() -> StartGameSequenceController.onStartButtonPressed(context.server())));
+
+        ServerPlayNetworking.registerGlobalReceiver(SubmitStoryTriggerNamePayload.ID, (payload, context) ->
+                context.server().execute(() -> StoryTriggerPlacer.finishPlacement(context.player(), payload.name())));
 
         // Синхронизация данных при входе игрока
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

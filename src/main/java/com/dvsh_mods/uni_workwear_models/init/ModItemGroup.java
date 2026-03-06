@@ -26,6 +26,7 @@
                                 entries.add(ModItems.SONIC_GRAVITY_PAINT);
                                 entries.add(ModItems.SONIC_CURVE_STICK);
                                 entries.add(ModItems.STORY_MARKER_TOOL);
+                                entries.add(ModItems.CHAIR_TRIGGER_TOOL);
                             }).build()
             );
         }
