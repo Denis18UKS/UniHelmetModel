@@ -11,8 +11,6 @@ public record OpenStoryTriggerEditorPayload(
         String name,
         String modeName,
         String positionSummary,
-        String dialogName,
-        String dialogScript,
         boolean visible,
         boolean enabled,
         boolean oneShot
@@ -24,17 +22,7 @@ public record OpenStoryTriggerEditorPayload(
             PacketCodec.of(OpenStoryTriggerEditorPayload::write, OpenStoryTriggerEditorPayload::new);
 
     public OpenStoryTriggerEditorPayload(RegistryByteBuf buf) {
-        this(
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readBoolean(),
-                buf.readBoolean(),
-                buf.readBoolean()
-        );
+        this(buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
     }
 
     public void write(RegistryByteBuf buf) {
@@ -42,8 +30,6 @@ public record OpenStoryTriggerEditorPayload(
         buf.writeString(name);
         buf.writeString(modeName);
         buf.writeString(positionSummary);
-        buf.writeString(dialogName);
-        buf.writeString(dialogScript);
         buf.writeBoolean(visible);
         buf.writeBoolean(enabled);
         buf.writeBoolean(oneShot);

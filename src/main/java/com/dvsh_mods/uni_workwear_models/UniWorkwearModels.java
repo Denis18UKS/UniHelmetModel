@@ -19,9 +19,13 @@ import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.init.ModItems;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
@@ -36,9 +40,12 @@ import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
+import com.dvsh_mods.uni_workwear_models.story.StoryAnimationRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRenderer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRuntime;
+import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
+import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
@@ -72,6 +79,7 @@ public class UniWorkwearModels implements ModInitializer {
         StartGameSequenceController.init();
         StoryTriggerRenderer.init();
         StoryTriggerRuntime.init();
+        StoryAnimationRuntime.init();
         VillageSalonStoryController.init();
 
         // Регистрация пакетов
@@ -81,6 +89,8 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(StoryNextPayload.ID, StoryNextPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StartGamePressedPayload.ID, StartGamePressedPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryTriggerEditorPayload.ID, SubmitStoryTriggerEditorPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SubmitStoryDialogEditorPayload.ID, SubmitStoryDialogEditorPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
 
         // Регистрация пакетов для синхронизации
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -92,6 +102,8 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(StartTransitionPayload.ID, StartTransitionPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(StartOverlayChatPayload.ID, StartOverlayChatPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenStoryTriggerEditorPayload.ID, OpenStoryTriggerEditorPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenStoryDialogEditorPayload.ID, OpenStoryDialogEditorPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenStoryAnimationEditorPayload.ID, OpenStoryAnimationEditorPayload.CODEC);
 
         // Обработчик пакета суперпрыжка на сервере
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
@@ -127,11 +139,24 @@ public class UniWorkwearModels implements ModInitializer {
                         context.player(),
                         payload.originalName(),
                         payload.name(),
-                        payload.dialogName(),
-                        payload.dialogScript(),
                         payload.visible(),
                         payload.enabled(),
                         payload.oneShot())));
+
+        ServerPlayNetworking.registerGlobalReceiver(SubmitStoryDialogEditorPayload.ID, (payload, context) ->
+                context.server().execute(() -> StoryDialogEditorManager.save(
+                        context.player(),
+                        payload.triggerName(),
+                        payload.dialogName(),
+                        payload.serializedLines())));
+
+        ServerPlayNetworking.registerGlobalReceiver(SubmitStoryAnimationEditorPayload.ID, (payload, context) ->
+                context.server().execute(() -> {
+                    boolean saved = StoryAnimationEditorManager.save(context.player(), payload.groupName(), payload.serializedRows());
+                    if (saved && payload.applyAfterSave()) {
+                        StoryAnimationEditorManager.applySavedGroup(context.player(), payload.groupName());
+                    }
+                }));
 
         // Синхронизация данных при входе игрока
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

@@ -1,8 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.item;
 
 import com.dvsh_mods.uni_workwear_models.story.StoryMarkerState;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerMode;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -12,10 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 
 public class StoryMarkerToolItem extends Item {
     public StoryMarkerToolItem(Settings settings) {
@@ -23,44 +18,10 @@ public class StoryMarkerToolItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
-        if (world.isClient()) {
-            return TypedActionResult.pass(stack);
-        }
-        if (!(user instanceof ServerPlayerEntity player)) {
-            return TypedActionResult.pass(stack);
-        }
-        if (!player.hasPermissionLevel(2)) {
-            return TypedActionResult.fail(stack);
-        }
-
-        if (!(stack.getItem() instanceof ChairTriggerToolItem)) {
-            return TypedActionResult.pass(stack);
-        }
-
-        if (player.isSneaking()) {
-            StoryTriggerMode previous = StoryTriggerPlacer.getMode(player);
-            if (previous == StoryTriggerMode.ROUTE) {
-                StoryTriggerPlacer.finishActiveRoute(player);
-            }
-            StoryTriggerPlacer.cycleMode(player);
-            return TypedActionResult.success(stack);
-        }
-        StoryTriggerPlacer.openNearestEditor(player);
-        return TypedActionResult.success(stack);
-    }
-
-    @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         if (context.getWorld().isClient()) return ActionResult.SUCCESS;
         if (!(context.getPlayer() instanceof ServerPlayerEntity player)) return ActionResult.PASS;
         if (!player.hasPermissionLevel(2)) return ActionResult.FAIL;
-
-        if (context.getStack().getItem() instanceof ChairTriggerToolItem) {
-            StoryTriggerPlacer.handleBlockUse(player, context.getBlockPos());
-            return ActionResult.SUCCESS;
-        }
 
         ItemStack stack = context.getStack();
         String markerName = resolveMarkerName(stack);

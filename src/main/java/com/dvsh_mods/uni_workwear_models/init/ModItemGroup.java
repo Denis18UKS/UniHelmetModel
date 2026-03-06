@@ -27,6 +27,8 @@
                                 entries.add(ModItems.SONIC_CURVE_STICK);
                                 entries.add(ModItems.STORY_MARKER_TOOL);
                                 entries.add(ModItems.CHAIR_TRIGGER_TOOL);
+                                entries.add(ModItems.STORY_DIALOG_TOOL);
+                                entries.add(ModItems.STORY_ANIMATION_TOOL);
                             }).build()
             );
         }

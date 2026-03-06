@@ -20,7 +20,7 @@ public class KeyBindings {
         storyNextKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.uni_workwear_models.story_next",
             InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_F8,
+            GLFW.GLFW_KEY_ENTER,
             "category.uni_workwear_models.armor"
         ));
     }

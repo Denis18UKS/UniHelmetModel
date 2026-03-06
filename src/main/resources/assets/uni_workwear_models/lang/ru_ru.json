@@ -16,6 +16,8 @@
   "item.uni_workwear_models.sonic_curve_stick": "Изогнутая палка Соника",
   "item.uni_workwear_models.story_marker_tool": "Инструмент маркеров сюжета",
   "item.uni_workwear_models.chair_trigger_tool": "Инструмент для триггеров",
+  "item.uni_workwear_models.story_dialog_tool": "Инструмент для диалогов",
+  "item.uni_workwear_models.story_animation_tool": "Инструмент для анимаций",
   "block.uni_workwear_models.sonic_loop_trigger": "Триггер петли Соника",
   "key.uni_workwear_models.super_jump": "Способность",
   "key.uni_workwear_models.story_next": "Далее по сюжету (F8)",

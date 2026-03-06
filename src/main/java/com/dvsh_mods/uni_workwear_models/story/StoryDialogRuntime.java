@@ -22,38 +22,23 @@ public final class StoryDialogRuntime {
         if (dialog == null) {
             return PlayResult.DIALOG_NOT_FOUND;
         }
-        if (dialog.script().isBlank()) {
+        if (dialog.lines().isEmpty()) {
             return PlayResult.EMPTY_SCRIPT;
         }
 
         CutsceneDirector.clear();
         int addedSteps = 0;
-        String[] entries = dialog.script().split(";;");
-        for (String entry : entries) {
-            String trimmed = entry.trim();
-            if (trimmed.isEmpty()) {
+        for (StoryDialogLine line : dialog.lines()) {
+            if (line.speaker().isBlank() || line.message().isBlank()) {
+                StoryDebugState.debug(world, "Пустая реплика в диалоге " + dialog.name());
                 continue;
             }
-            String[] parts = trimmed.split("\\|", 5);
-            if (parts.length < 4) {
-                StoryDebugState.debug(world, "Не удалось распарсить реплику: " + trimmed);
-                continue;
-            }
-
-            String speaker = parts[0].trim();
-            int color = parseColor(parts[1].trim());
-            String mode = parts[2].trim().toLowerCase();
-            if ("auto".equals(mode) && parts.length >= 5) {
-                int delay = parseDelay(parts[3].trim());
-                String message = parts[4].trim();
-                CutsceneDirector.addAuto(speaker, color, message, delay);
-                addedSteps++;
-            } else if ("button".equals(mode)) {
-                String message = parts[3].trim();
-                CutsceneDirector.addButton(speaker, color, message);
+            if (line.auto()) {
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup());
                 addedSteps++;
             } else {
-                StoryDebugState.debug(world, "Неизвестный режим реплики: " + trimmed);
+                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup());
+                addedSteps++;
             }
         }
 
@@ -62,22 +47,5 @@ public final class StoryDialogRuntime {
         }
         CutsceneDirector.play(world);
         return PlayResult.STARTED;
-    }
-
-    private static int parseColor(String raw) {
-        String value = raw.startsWith("#") ? raw.substring(1) : raw;
-        try {
-            return Integer.parseInt(value, 16);
-        } catch (NumberFormatException ex) {
-            return 0xFFFFFF;
-        }
-    }
-
-    private static int parseDelay(String raw) {
-        try {
-            return Math.max(0, Integer.parseInt(raw));
-        } catch (NumberFormatException ex) {
-            return 40;
-        }
     }
 }

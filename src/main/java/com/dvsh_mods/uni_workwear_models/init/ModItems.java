@@ -3,6 +3,8 @@ package com.dvsh_mods.uni_workwear_models.init;
 import com.dvsh_mods.uni_workwear_models.item.SonicGravityPaintItem;
 import com.dvsh_mods.uni_workwear_models.item.SonicCurveStickItem;
 import com.dvsh_mods.uni_workwear_models.item.ChairTriggerToolItem;
+import com.dvsh_mods.uni_workwear_models.item.StoryAnimationToolItem;
+import com.dvsh_mods.uni_workwear_models.item.StoryDialogToolItem;
 import com.dvsh_mods.uni_workwear_models.item.StoryMarkerToolItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
@@ -23,6 +25,8 @@ public class ModItems {
     public static Item SONIC_CURVE_STICK;
     public static Item STORY_MARKER_TOOL;
     public static Item CHAIR_TRIGGER_TOOL;
+    public static Item STORY_DIALOG_TOOL;
+    public static Item STORY_ANIMATION_TOOL;
 
     private static Item.Settings defaultSettings() {
         return new Item.Settings();
@@ -51,5 +55,7 @@ public class ModItems {
         SONIC_CURVE_STICK = registerItem("sonic_curve_stick", new SonicCurveStickItem(defaultSettings().maxCount(1)));
         STORY_MARKER_TOOL = registerItem("story_marker_tool", new StoryMarkerToolItem(defaultSettings().maxCount(1)));
         CHAIR_TRIGGER_TOOL = registerItem("chair_trigger_tool", new ChairTriggerToolItem(defaultSettings().maxCount(1)));
+        STORY_DIALOG_TOOL = registerItem("story_dialog_tool", new StoryDialogToolItem(defaultSettings().maxCount(1)));
+        STORY_ANIMATION_TOOL = registerItem("story_animation_tool", new StoryAnimationToolItem(defaultSettings().maxCount(1)));
     }
 }

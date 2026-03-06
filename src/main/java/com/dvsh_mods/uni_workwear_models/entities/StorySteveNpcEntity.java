@@ -1,13 +1,18 @@
 package com.dvsh_mods.uni_workwear_models.entities;
 
+import com.dvsh_mods.uni_workwear_models.story.StoryEntityAnimationResolver;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -19,6 +24,8 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
+    private static final TrackedData<String> FORCED_ANIMATION =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -30,6 +37,12 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     protected void initGoals() {
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.add(2, new LookAroundGoal(this));
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(FORCED_ANIMATION, "");
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
@@ -45,11 +58,27 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     }
 
     private <E extends StorySteveNpcEntity> PlayState predicate(AnimationState<E> state) {
+        String forcedAnimation = this.getDataTracker().get(FORCED_ANIMATION);
+        if (!forcedAnimation.isBlank()) {
+            return state.setAndContinue(RawAnimation.begin().thenLoop(forcedAnimation));
+        }
         String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
         if ("reklamshik_steve".equals(typePath)) {
             return state.setAndContinue(RawAnimation.begin().thenLoop("reklamzhik_waves"));
         }
         return PlayState.STOP;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld serverWorld) {
+            String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
+            String forcedAnimation = StoryEntityAnimationResolver.resolveForcedAnimation(serverWorld, typePath);
+            if (!forcedAnimation.equals(this.getDataTracker().get(FORCED_ANIMATION))) {
+                this.getDataTracker().set(FORCED_ANIMATION, forcedAnimation);
+            }
+        }
     }
 
     @Override

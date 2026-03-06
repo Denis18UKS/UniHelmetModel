@@ -9,8 +9,6 @@ import net.minecraft.util.Identifier;
 public record SubmitStoryTriggerEditorPayload(
         String originalName,
         String name,
-        String dialogName,
-        String dialogScript,
         boolean visible,
         boolean enabled,
         boolean oneShot
@@ -22,22 +20,12 @@ public record SubmitStoryTriggerEditorPayload(
             PacketCodec.of(SubmitStoryTriggerEditorPayload::write, SubmitStoryTriggerEditorPayload::new);
 
     public SubmitStoryTriggerEditorPayload(RegistryByteBuf buf) {
-        this(
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readString(),
-                buf.readBoolean(),
-                buf.readBoolean(),
-                buf.readBoolean()
-        );
+        this(buf.readString(), buf.readString(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
     }
 
     public void write(RegistryByteBuf buf) {
         buf.writeString(originalName);
         buf.writeString(name);
-        buf.writeString(dialogName);
-        buf.writeString(dialogScript);
         buf.writeBoolean(visible);
         buf.writeBoolean(enabled);
         buf.writeBoolean(oneShot);

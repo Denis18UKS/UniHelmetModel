@@ -39,4 +39,14 @@ public class StoryUtils {
     public static void setTime(ServerWorld world, long time) {
         world.setTimeOfDay(time);
     }
+
+    public static int colorForSpeakerName(String speaker) {
+        String normalized = StoryTrigger.normalize(speaker);
+        return switch (normalized) {
+            case "фред", "fred" -> COLOR_FRED;
+            case "рекламщик", "reklamshik", "adman" -> COLOR_ADMAN;
+            case "житель", "resident" -> COLOR_RESIDENT;
+            default -> 0xFFFFFF;
+        };
+    }
 }

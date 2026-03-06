@@ -52,6 +52,7 @@ public final class StoryTriggerRuntime {
                 current.add(player.getUuid());
                 if (!previous.contains(player.getUuid())) {
                     StoryDebugState.debug(world, "Игрок " + player.getName().getString() + " вошёл в trigger " + trigger.name());
+                    StoryAnimationRuntime.trigger(world, trigger.name());
                     if (CutsceneDirector.isPlaying()) {
                         StoryDebugState.debug(world, "Диалог не запущен: уже играет другой диалог");
                         continue;

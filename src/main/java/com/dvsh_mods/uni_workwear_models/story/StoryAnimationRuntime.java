@@ -1,0 +1,99 @@
+package com.dvsh_mods.uni_workwear_models.story;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+
+public final class StoryAnimationRuntime {
+    private static final List<PendingAnimation> PENDING = new ArrayList<>();
+
+    private StoryAnimationRuntime() {
+    }
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            Iterator<PendingAnimation> iterator = PENDING.iterator();
+            while (iterator.hasNext()) {
+                PendingAnimation pending = iterator.next();
+                ServerWorld world = server.getWorld(pending.worldKey());
+                if (world == null) {
+                    iterator.remove();
+                    continue;
+                }
+                if (world.getTime() < pending.fireAtTick()) {
+                    continue;
+                }
+                applySavedGroup(world, pending.binding().groupName());
+                StoryDebugState.debug(world, "Animation binding fired: " + pending.binding().name()
+                        + " targetEntity=" + pending.binding().targetEntity()
+                        + " animation=" + pending.binding().animationName()
+                        + " delay=" + pending.binding().delaySeconds() + "s");
+                iterator.remove();
+            }
+        });
+    }
+
+    public static void trigger(ServerWorld world, String triggerName) {
+        for (StoryAnimationBinding binding : StoryAnimationBindingState.get(world).byTrigger(triggerName)) {
+            if (!binding.enabled()) {
+                continue;
+            }
+            if (binding.delaySeconds() <= 0) {
+                applySavedGroup(world, binding.groupName());
+                StoryDebugState.debug(world, "Animation binding fired: " + binding.name()
+                        + " targetEntity=" + binding.targetEntity()
+                        + " animation=" + binding.animationName()
+                        + " delay=0s");
+                continue;
+            }
+            PENDING.removeIf(pending -> pending.binding().name().equals(binding.name())
+                    && Objects.equals(pending.worldKey(), world.getRegistryKey()));
+            PENDING.add(new PendingAnimation(world.getRegistryKey(), world.getTime() + (binding.delaySeconds() * 20L), binding));
+            StoryDebugState.debug(world, "Animation binding scheduled: " + binding.name()
+                    + " targetEntity=" + binding.targetEntity()
+                    + " animation=" + binding.animationName()
+                    + " delay=" + binding.delaySeconds() + "s");
+        }
+    }
+
+    public static void applySavedGroup(ServerWorld world, String groupName) {
+        String normalizedGroup = StoryTrigger.normalize(groupName);
+        if (normalizedGroup.isBlank()) {
+            return;
+        }
+
+        var bindings = StoryAnimationBindingState.get(world).byGroup(normalizedGroup);
+        if (bindings.isEmpty()) {
+            return;
+        }
+
+        StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
+        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
+            List<StoryAnimationBinding> entityBindings = bindings.stream()
+                    .filter(binding -> binding.enabled() && binding.targetEntity().equals(entityName))
+                    .map(binding -> new StoryAnimationBinding(
+                            "applied_" + normalizedGroup + "_" + entityName + "_" + binding.animationName(),
+                            normalizedGroup,
+                            binding.triggerName(),
+                            binding.targetEntity(),
+                            binding.animationName(),
+                            true,
+                            binding.delaySeconds()))
+                    .toList();
+            if (!entityBindings.isEmpty()) {
+                appliedState.replaceForEntity(entityName, entityBindings);
+            }
+        }
+
+        StoryDebugState.debug(world, "Animation group applied: " + normalizedGroup);
+    }
+
+    private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {
+    }
+}

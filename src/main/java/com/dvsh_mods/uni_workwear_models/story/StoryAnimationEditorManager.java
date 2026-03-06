@@ -1,0 +1,163 @@
+package com.dvsh_mods.uni_workwear_models.story;
+
+import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public final class StoryAnimationEditorManager {
+    private StoryAnimationEditorManager() {
+    }
+
+    public static void open(ServerPlayerEntity player) {
+        ServerWorld world = player.getServerWorld();
+        refreshTriggerNames(world);
+        String nearestTrigger = StoryTriggerState.get(world).all().stream()
+                .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
+                .map(StoryTrigger::name)
+                .orElse("-");
+
+        Collection<StoryAnimationBinding> sameTrigger = StoryAnimationBindingState.get(world).all().stream()
+                .filter(binding -> binding.triggerName().equals(nearestTrigger))
+                .collect(Collectors.toList());
+
+        String groupName = sameTrigger.stream().findFirst().map(StoryAnimationBinding::groupName).orElse("");
+        String serializedRows = serializeBindings(groupName.isBlank() ? sameTrigger : StoryAnimationBindingState.get(world).byGroup(groupName), world);
+        String options = StoryTriggerState.get(world).all().stream()
+                .map(StoryTrigger::name)
+                .collect(Collectors.joining("|"));
+
+        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options));
+    }
+
+    public static boolean save(ServerPlayerEntity player, String groupName, String serializedRows) {
+        if (groupName == null || groupName.isBlank()) {
+            player.sendMessage(Text.literal("§c[AnimationTool] Имя набора не может быть пустым"), true);
+            return false;
+        }
+
+        refreshTriggerNames(player.getServerWorld());
+        List<RowData> rows = deserializeRows(serializedRows);
+        if (rows.isEmpty()) {
+            player.sendMessage(Text.literal("§c[AnimationTool] Нужна хотя бы одна связь"), true);
+            return false;
+        }
+
+        StoryAnimationBindingState state = StoryAnimationBindingState.get(player.getServerWorld());
+        state.removeByGroup(groupName);
+        for (int i = 0; i < rows.size(); i++) {
+            RowData row = rows.get(i);
+            state.put(new StoryAnimationBinding(
+                    groupName + "_" + i,
+                    groupName,
+                    row.triggerName,
+                    row.targetEntity,
+                    row.animationName,
+                    row.enabled,
+                    row.delaySeconds
+            ));
+        }
+        player.sendMessage(Text.literal("§a[AnimationTool] Набор сохранён: §f" + groupName), true);
+        return true;
+    }
+
+    public static void applySavedGroup(ServerPlayerEntity player, String groupName) {
+        if (groupName == null || groupName.isBlank()) {
+            player.sendMessage(Text.literal("§c[AnimationTool] Сначала сохрани набор"), true);
+            return;
+        }
+
+        ServerWorld world = player.getServerWorld();
+        Collection<StoryAnimationBinding> bindings = StoryAnimationBindingState.get(world).byGroup(groupName);
+        if (bindings.isEmpty()) {
+            player.sendMessage(Text.literal("§c[AnimationTool] Нечего применять: набор пуст"), true);
+            return;
+        }
+        StoryAnimationRuntime.applySavedGroup(world, groupName);
+        player.sendMessage(Text.literal("§a[AnimationTool] Применено: §f" + groupName), true);
+    }
+
+    private static String serializeBindings(Collection<StoryAnimationBinding> bindings, ServerWorld world) {
+        if (bindings == null || bindings.isEmpty()) {
+            return "";
+        }
+        List<String> triggerNames = StoryTriggerState.get(world).all().stream().map(StoryTrigger::name).toList();
+        List<String> rows = new ArrayList<>();
+        for (StoryAnimationBinding binding : bindings) {
+            int triggerIndex = findIndex(triggerNames, binding.triggerName());
+            int entityIndex = findIndex(StoryAnimationCatalog.ENTITY_OPTIONS, binding.targetEntity());
+            int animationIndex = findIndex(StoryAnimationCatalog.ANIMATIONS, binding.animationName());
+            rows.add(triggerIndex + "|" + entityIndex + "|" + animationIndex + "|" + (binding.enabled() ? "1" : "0") + "|" + binding.delaySeconds());
+        }
+        return String.join(";;", rows);
+    }
+
+    private static List<RowData> deserializeRows(String raw) {
+        List<RowData> rows = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return rows;
+        }
+        for (String token : raw.split(";;")) {
+            String[] parts = token.split("\\|");
+            if (parts.length != 4 && parts.length != 5) {
+                continue;
+            }
+            int triggerIndex = parseIndex(parts[0], StoryTriggerStateNames.CURRENT.size());
+            int entityIndex = parseIndex(parts[1], StoryAnimationCatalog.ENTITY_OPTIONS.size());
+            int animationIndex = parseIndex(parts[2], StoryAnimationCatalog.ANIMATIONS.size());
+            rows.add(new RowData(
+                    StoryTriggerStateNames.CURRENT.get(triggerIndex),
+                    StoryAnimationCatalog.ENTITY_OPTIONS.get(entityIndex),
+                    StoryAnimationCatalog.ANIMATIONS.get(animationIndex),
+                    "1".equals(parts[3]),
+                    parts.length == 5 ? parseDelay(parts[4]) : 0
+            ));
+        }
+        return rows;
+    }
+
+    private static int parseIndex(String raw, int size) {
+        try {
+            int index = Integer.parseInt(raw);
+            return index >= 0 && index < size ? index : 0;
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private static int findIndex(List<String> values, String current) {
+        int index = values.indexOf(current);
+        return index >= 0 ? index : 0;
+    }
+
+    private static int parseDelay(String raw) {
+        try {
+            return Math.max(0, Integer.parseInt(raw));
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private record RowData(String triggerName, String targetEntity, String animationName, boolean enabled, int delaySeconds) {
+    }
+
+    private static final class StoryTriggerStateNames {
+        private static List<String> CURRENT = List.of("-");
+    }
+
+    public static void refreshTriggerNames(ServerWorld world) {
+        StoryTriggerStateNames.CURRENT = StoryTriggerState.get(world).all().stream()
+                .map(StoryTrigger::name)
+                .collect(Collectors.toList());
+        if (StoryTriggerStateNames.CURRENT.isEmpty()) {
+            StoryTriggerStateNames.CURRENT = List.of("-");
+        }
+    }
+}
