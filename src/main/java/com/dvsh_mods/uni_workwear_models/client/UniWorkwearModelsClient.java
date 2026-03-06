@@ -3,6 +3,8 @@ package com.dvsh_mods.uni_workwear_models.client;
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
+import com.dvsh_mods.uni_workwear_models.client.musicworld.MusicWorldClientCommand;
+import com.dvsh_mods.uni_workwear_models.client.musicworld.MusicWorldController;
 import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
@@ -21,9 +23,11 @@ import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -74,10 +78,14 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         });
 
         KeyBindings.register();
+        ClientCommandRegistrationCallback.EVENT
+                .register((dispatcher, registryAccess) -> MusicWorldClientCommand.register(dispatcher));
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(MusicWorldController::render);
 
         // Обработчик нажатия универсальной клавиши способности (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
+            MusicWorldController.tick(client);
             if (client.player == null)
                 return;
 

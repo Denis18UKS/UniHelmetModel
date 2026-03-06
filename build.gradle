@@ -103,14 +103,14 @@ loom {
     }
 }
 
-def modrinthModsDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/1.20.1Fabric прически 1.0.0/mods"
+// def modrinthModsDir = "C:/Users/honor/AppData/Roaming/ModrinthApp/profiles/1.20.1Fabric прически 1.0.0/mods"
 
-tasks.register("copyBuiltModJar", Copy) {
-    dependsOn tasks.named("remapJar")
-    from(tasks.named("remapJar").flatMap { it.archiveFile })
-    into(modrinthModsDir)
-}
+// tasks.register("copyBuiltModJar", Copy) {
+//     dependsOn tasks.named("remapJar")
+//     from(tasks.named("remapJar").flatMap { it.archiveFile })
+//     into(modrinthModsDir)
+// }
 
-tasks.named("build") {
-    finalizedBy(tasks.named("copyBuiltModJar"))
-}
+// tasks.named("build") {
+//     finalizedBy(tasks.named("copyBuiltModJar"))
+// }
