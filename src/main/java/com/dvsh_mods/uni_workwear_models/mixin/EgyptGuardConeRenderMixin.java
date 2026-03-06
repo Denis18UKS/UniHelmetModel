@@ -10,7 +10,6 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -45,15 +44,14 @@ public class EgyptGuardConeRenderMixin {
                 camPos.x + 48.0D, camPos.y + 24.0D, camPos.z + 48.0D
         );
 
-        float tickDelta = tickCounter.getTickDelta(false);
         for (EgyptNpcEntity guard : world.getEntitiesByClass(EgyptNpcEntity.class, search, e -> e.isAlive() && e.shouldRenderVisionCone())) {
-            spawnConeParticles(world, guard, tickDelta);
+            spawnConeParticles(world, guard);
         }
     }
 
-    private static void spawnConeParticles(ClientWorld world, EgyptNpcEntity guard, float tickDelta) {
-        Vec3d pos = guard.getLerpedPos(tickDelta);
-        float yaw = MathHelper.lerpAngleDegrees(tickDelta, guard.prevYaw, guard.getYaw());
+    private static void spawnConeParticles(ClientWorld world, EgyptNpcEntity guard) {
+        Vec3d pos = guard.getPos();
+        float yaw = guard.getYaw();
         double yawRad = Math.toRadians(yaw);
         double y = pos.y + 0.08D;
         double range = EgyptNpcEntity.VIEW_RANGE;
