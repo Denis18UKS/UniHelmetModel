@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "uni_workwear_models",
+  "id": "mdn",
   "name": "${mod_name}",
   "version": "${mod_version}",
   "description": "${mod_description}",
@@ -10,13 +10,9 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.dvsh_mods.uni_workwear_models.UniWorkwearModels"],
-    "client": [
-      "com.dvsh_mods.uni_workwear_models.client.ClientEvents",
-      "com.dvsh_mods.uni_workwear_models.client.UniWorkwearModelsClient"
-    ]
+    "main": ["com.z_mods.mdn.MDNMod"]
   },
-  "mixins": ["uni_helmet_model.mixins.json"],
+  "mixins": ["mdn.mixins.json"],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
