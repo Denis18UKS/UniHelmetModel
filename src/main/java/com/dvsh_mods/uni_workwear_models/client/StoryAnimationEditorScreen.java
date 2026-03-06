@@ -13,17 +13,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StoryAnimationEditorScreen extends Screen {
-    private static final int MAX_ROWS = 5;
-    private static final int PANEL_WIDTH = 308;
-    private static final int ROW_HEIGHT = 46;
+    private static final int MAX_ROWS = 4;
+    private static final int ROW_HEIGHT = 36;
 
     private final List<String> triggers = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private final String initialGroupName;
+
     private TextFieldWidget groupNameField;
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
 
     public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions) {
-        super(Text.literal("Редактор анимаций"));
+        super(Text.literal("Animation Editor"));
         this.initialGroupName = groupName == null ? "" : groupName;
         this.triggers.addAll(parseOptions(triggerOptions));
         if (this.triggers.isEmpty()) {
@@ -38,55 +41,59 @@ public class StoryAnimationEditorScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        int left = this.width / 2 - PANEL_WIDTH / 2;
-        int top = 20;
 
-        groupNameField = new TextFieldWidget(this.textRenderer, left, top, PANEL_WIDTH, 18, Text.literal("Имя набора"));
+        panelWidth = Math.min(280, this.width - 12);
+        panelLeft = this.width / 2 - panelWidth / 2;
+        panelTop = 12;
+        int halfWidth = (panelWidth - 4) / 2;
+        int bottomMainWidth = panelWidth - 88;
+
+        groupNameField = new TextFieldWidget(this.textRenderer, panelLeft, panelTop, panelWidth, 18, Text.literal("Group"));
         groupNameField.setMaxLength(128);
         groupNameField.setText(initialGroupName);
         addSelectableChild(groupNameField);
 
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            int y = top + 26 + (i * ROW_HEIGHT);
+            int y = panelTop + 26 + (i * ROW_HEIGHT);
 
             addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("T", triggerLabel(row.triggerIndex), 13)), button -> {
                 row.triggerIndex = (row.triggerIndex + 1) % triggers.size();
                 button.setMessage(Text.literal(shortLabel("T", triggerLabel(row.triggerIndex), 13)));
-            }).dimensions(left, y, 150, 18).build());
+            }).dimensions(panelLeft, y, halfWidth, 18).build());
 
             addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("E", entityLabel(row.entityIndex), 13)), button -> {
                 row.entityIndex = (row.entityIndex + 1) % StoryAnimationCatalog.ENTITY_OPTIONS.size();
                 button.setMessage(Text.literal(shortLabel("E", entityLabel(row.entityIndex), 13)));
-            }).dimensions(left + 158, y, 150, 18).build());
+            }).dimensions(panelLeft + halfWidth + 4, y, panelWidth - halfWidth - 4, 18).build());
 
-            addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 20)), button -> {
+            addDrawableChild(ButtonWidget.builder(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 18)), button -> {
                 row.animationIndex = (row.animationIndex + 1) % StoryAnimationCatalog.ANIMATIONS.size();
-                button.setMessage(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 20)));
-            }).dimensions(left, y + 22, 196, 18).build());
+                button.setMessage(Text.literal(shortLabel("A", StoryAnimationCatalog.ANIMATIONS.get(row.animationIndex), 18)));
+            }).dimensions(panelLeft, y + 18, bottomMainWidth, 18).build());
 
             addDrawableChild(ButtonWidget.builder(Text.literal(row.enabled ? "ON" : "OFF"), button -> {
                 row.enabled = !row.enabled;
                 button.setMessage(Text.literal(row.enabled ? "ON" : "OFF"));
-            }).dimensions(left + 204, y + 22, 48, 18).build());
+            }).dimensions(panelLeft + bottomMainWidth + 4, y + 18, 32, 18).build());
 
-            row.delaySecondsField = new TextFieldWidget(this.textRenderer, left + 260, y + 22, 48, 18, Text.literal("sec"));
+            row.delaySecondsField = new TextFieldWidget(this.textRenderer, panelLeft + bottomMainWidth + 40, y + 18, 48, 18, Text.literal("sec"));
             row.delaySecondsField.setMaxLength(4);
             row.delaySecondsField.setText(row.delaySeconds);
             addSelectableChild(row.delaySecondsField);
         }
 
-        int bottom = top + 26 + (MAX_ROWS * ROW_HEIGHT) + 4;
+        int bottom = panelTop + 26 + (MAX_ROWS * ROW_HEIGHT) + 2;
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> addRow())
-                .dimensions(left, bottom, 36, 18).build()).active = rows.size() < MAX_ROWS;
+                .dimensions(panelLeft, bottom, 36, 18).build()).active = rows.size() < MAX_ROWS;
         addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> removeRow())
-                .dimensions(left + 42, bottom, 36, 18).build()).active = rows.size() > 1;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Сохранить"), button -> submit(false))
-                .dimensions(left + 84, bottom, 92, 18).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Применить"), button -> submit(true))
-                .dimensions(left + 180, bottom, 92, 18).build()).active = !groupNameField.getText().trim().isBlank();
-        addDrawableChild(ButtonWidget.builder(Text.literal("Отмена"), button -> close())
-                .dimensions(left + 276, bottom, 32, 18).build());
+                .dimensions(panelLeft + 42, bottom, 36, 18).build()).active = rows.size() > 1;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> submit(false))
+                .dimensions(panelLeft + 82, bottom, 64, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Apply"), button -> submit(true))
+                .dimensions(panelLeft + 150, bottom, 64, 18).build()).active = !groupNameField.getText().trim().isBlank();
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
+                .dimensions(panelLeft + 218, bottom, 62, 18).build());
     }
 
     private void addRow() {
@@ -163,9 +170,9 @@ public class StoryAnimationEditorScreen extends Screen {
     private static String shortLabel(String prefix, String value, int maxValueChars) {
         String clean = value == null ? "-" : value;
         if (clean.length() > maxValueChars) {
-            clean = clean.substring(0, Math.max(0, maxValueChars - 1)) + "...";
+            clean = clean.substring(0, Math.max(0, maxValueChars - 1)) + ".";
         }
-        return prefix + ": " + clean;
+        return prefix + ":" + clean;
     }
 
     private static String sanitizeDelay(String raw) {
@@ -193,9 +200,9 @@ public class StoryAnimationEditorScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, "Набор анимационных связей", this.width / 2, 6, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, "T = trigger, E = entity, A = animation", this.width / 2, 248, 0xD6D6A0);
-        context.drawCenteredTextWithShadow(textRenderer, "Справа у каждой связи задержка в секундах", this.width / 2, 260, 0xD6D6A0);
+        context.drawCenteredTextWithShadow(textRenderer, "Animation Bindings", this.width / 2, 5, 0xFFFFFF);
+        int hintY = Math.min(this.height - 22, panelTop + 172);
+        context.drawCenteredTextWithShadow(textRenderer, "T=trigger E=entity A=anim", this.width / 2, hintY, 0xD6D6A0);
         groupNameField.render(context, mouseX, mouseY, delta);
         for (Row row : rows) {
             if (row.delaySecondsField != null) {

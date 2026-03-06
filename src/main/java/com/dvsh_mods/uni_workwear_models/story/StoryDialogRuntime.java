@@ -34,10 +34,10 @@ public final class StoryDialogRuntime {
                 continue;
             }
             if (line.auto()) {
-                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup());
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup(), line.teleportKey());
                 addedSteps++;
             } else {
-                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup());
+                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup(), line.teleportKey());
                 addedSteps++;
             }
         }

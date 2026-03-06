@@ -1,0 +1,66 @@
+package com.dvsh_mods.uni_workwear_models.story;
+
+import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.world.World;
+
+import java.util.ArrayDeque;
+import java.util.Iterator;
+import java.util.Queue;
+
+public final class StoryTeleportRuntime {
+    private static final int FADE_TOTAL_TICKS = 40;
+    private static final int TELEPORT_DELAY_TICKS = 20;
+
+    private static final Queue<PendingTeleport> QUEUE = new ArrayDeque<>();
+    private static boolean initialized = false;
+
+    private StoryTeleportRuntime() {
+    }
+
+    public static void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        ServerTickEvents.END_SERVER_TICK.register(StoryTeleportRuntime::onTick);
+    }
+
+    public static void startWithFade(ServerWorld world, String teleportKey) {
+        StoryTeleportCatalog.TeleportPoint point = StoryTeleportCatalog.byKey(teleportKey);
+        if (!point.enabled()) {
+            return;
+        }
+        world.getPlayers().forEach(player ->
+                ServerPlayNetworking.send(player, new StartTransitionPayload(FADE_TOTAL_TICKS, false, true)));
+        QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS, point));
+    }
+
+    private static void onTick(MinecraftServer server) {
+        if (QUEUE.isEmpty()) {
+            return;
+        }
+        Iterator<PendingTeleport> iterator = QUEUE.iterator();
+        while (iterator.hasNext()) {
+            PendingTeleport pending = iterator.next();
+            ServerWorld world = server.getWorld(pending.worldKey());
+            if (world == null) {
+                iterator.remove();
+                continue;
+            }
+            if (world.getTime() < pending.executeAtTick()) {
+                continue;
+            }
+            StoryTeleportCatalog.TeleportPoint point = pending.point();
+            StoryUtils.teleportAll(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            iterator.remove();
+        }
+    }
+
+    private record PendingTeleport(RegistryKey<World> worldKey, long executeAtTick, StoryTeleportCatalog.TeleportPoint point) {
+    }
+}

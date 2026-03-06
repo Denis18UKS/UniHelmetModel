@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
 import com.dvsh_mods.uni_workwear_models.story.StoryUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StoryDialogEditorScreen extends Screen {
-    private static final int MAX_LINES = 8;
+    private static final int LINES_PER_PAGE = 6;
     private static final PaletteColor[] PALETTE = new PaletteColor[]{
             new PaletteColor("White", 0xFFFFFF),
             new PaletteColor("Fred", StoryUtils.COLOR_FRED),
@@ -27,26 +28,40 @@ public class StoryDialogEditorScreen extends Screen {
 
     private final String triggerName;
     private final List<String> animationOptions = new ArrayList<>();
-    private String dialogName;
+    private final List<String> teleportKeys = new ArrayList<>();
+    private final List<String> teleportLabels = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private final List<TextFieldWidget> speakerFields = new ArrayList<>();
     private final List<TextFieldWidget> messageFields = new ArrayList<>();
     private final List<TextFieldWidget> delayFields = new ArrayList<>();
+
+    private String dialogName;
     private TextFieldWidget dialogNameField;
+    private int currentPage = 0;
+    private int panelLeft = 0;
+    private int panelTop = 12;
+    private int panelWidth = 500;
 
     public StoryDialogEditorScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw) {
-        super(Text.literal("Редактор диалога"));
-        this.triggerName = triggerName;
+        super(Text.literal("Dialog Editor"));
+        this.triggerName = triggerName == null ? "" : triggerName;
         this.dialogName = dialogName == null ? "" : dialogName;
         this.animationOptions.addAll(parseOptions(animationOptionsRaw));
         if (this.animationOptions.isEmpty()) {
             this.animationOptions.add("-");
         }
+        this.teleportKeys.addAll(StoryTeleportCatalog.keys());
+        this.teleportLabels.addAll(StoryTeleportCatalog.labels());
+        if (this.teleportKeys.isEmpty()) {
+            this.teleportKeys.add("-");
+            this.teleportLabels.add("TP: OFF");
+        }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, defaultPaletteIndex(), 0));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, 1));
         }
-        rows.get(0).auto = true;
+        rows.getFirst().auto = true;
+        normalizeOrders();
     }
 
     @Override
@@ -56,26 +71,49 @@ public class StoryDialogEditorScreen extends Screen {
         messageFields.clear();
         delayFields.clear();
 
-        int left = this.width / 2 - 280;
-        int top = 18;
-        dialogNameField = new TextFieldWidget(this.textRenderer, left, top, 560, 18, Text.literal("Имя диалога"));
+        panelWidth = Math.min(500, this.width - 10);
+        panelLeft = this.width / 2 - panelWidth / 2;
+        panelTop = 12;
+
+        int pageCount = pageCount();
+        currentPage = Math.max(0, Math.min(currentPage, pageCount - 1));
+
+        int speakerWidth = 48;
+        int messageWidth = Math.max(80, panelWidth - 340);
+        int colorWidth = 42;
+        int delayWidth = 28;
+        int animWidth = 64;
+        int tpWidth = 72;
+        int modeWidth = 50;
+
+        int xSpeaker = panelLeft + 14;
+        int xMessage = xSpeaker + speakerWidth + 4;
+        int xColor = xMessage + messageWidth + 4;
+        int xDelay = xColor + colorWidth + 4;
+        int xAnim = xDelay + delayWidth + 4;
+        int xTp = xAnim + animWidth + 4;
+        int xMode = xTp + tpWidth + 4;
+
+        dialogNameField = new TextFieldWidget(this.textRenderer, panelLeft, panelTop, panelWidth, 18, Text.literal("Dialog"));
         dialogNameField.setMaxLength(128);
         dialogNameField.setText(dialogName);
         addSelectableChild(dialogNameField);
 
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            int y = top + 26 + (i * 22);
-            row.order = i + 1;
-            final int idx = i;
+        int startIndex = currentPage * LINES_PER_PAGE;
+        int endIndex = Math.min(rows.size(), startIndex + LINES_PER_PAGE);
+        for (int absoluteIndex = startIndex; absoluteIndex < endIndex; absoluteIndex++) {
+            Row row = rows.get(absoluteIndex);
+            int localIndex = absoluteIndex - startIndex;
+            int y = panelTop + 26 + (localIndex * 22);
+            final int idx = absoluteIndex;
 
-            TextFieldWidget speaker = new TextFieldWidget(this.textRenderer, left + 24, y, 86, 18, Text.literal("Кто"));
+            TextFieldWidget speaker = new TextFieldWidget(this.textRenderer, xSpeaker, y, speakerWidth, 18, Text.literal("Who"));
             speaker.setMaxLength(48);
             speaker.setText(row.speaker);
             addSelectableChild(speaker);
             speakerFields.add(speaker);
 
-            TextFieldWidget message = new TextFieldWidget(this.textRenderer, left + 114, y, 180, 18, Text.literal("Фраза"));
+            TextFieldWidget message = new TextFieldWidget(this.textRenderer, xMessage, y, messageWidth, 18, Text.literal("Text"));
             message.setMaxLength(256);
             message.setText(row.message);
             addSelectableChild(message);
@@ -84,9 +122,9 @@ public class StoryDialogEditorScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal(PALETTE[row.colorIndex].label()), button -> {
                 rows.get(idx).colorIndex = (rows.get(idx).colorIndex + 1) % PALETTE.length;
                 button.setMessage(Text.literal(PALETTE[rows.get(idx).colorIndex].label()));
-            }).dimensions(left + 298, y, 70, 18).build());
+            }).dimensions(xColor, y, colorWidth, 18).build());
 
-            TextFieldWidget delay = new TextFieldWidget(this.textRenderer, left + 372, y, 40, 18, Text.literal("sec"));
+            TextFieldWidget delay = new TextFieldWidget(this.textRenderer, xDelay, y, delayWidth, 18, Text.literal("s"));
             delay.setMaxLength(4);
             delay.setText(Integer.toString(row.delaySeconds));
             addSelectableChild(delay);
@@ -95,7 +133,12 @@ public class StoryDialogEditorScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal(animationLabel(row.animationIndex)), button -> {
                 rows.get(idx).animationIndex = (rows.get(idx).animationIndex + 1) % animationOptions.size();
                 button.setMessage(Text.literal(animationLabel(rows.get(idx).animationIndex)));
-            }).dimensions(left + 416, y, 96, 18).build());
+            }).dimensions(xAnim, y, animWidth, 18).build());
+
+            addDrawableChild(ButtonWidget.builder(Text.literal(teleportLabel(row.teleportIndex)), button -> {
+                rows.get(idx).teleportIndex = (rows.get(idx).teleportIndex + 1) % teleportKeys.size();
+                button.setMessage(Text.literal(teleportLabel(rows.get(idx).teleportIndex)));
+            }).dimensions(xTp, y, tpWidth, 18).build());
 
             addDrawableChild(ButtonWidget.builder(Text.literal(row.auto ? "AUTO" : "BUTTON"), button -> {
                 if (idx == 0) {
@@ -103,45 +146,88 @@ public class StoryDialogEditorScreen extends Screen {
                 }
                 rows.get(idx).auto = !rows.get(idx).auto;
                 button.setMessage(Text.literal(rows.get(idx).auto ? "AUTO" : "BUTTON"));
-            }).dimensions(left + 516, y, 64, 18).build()).active = idx != 0;
+            }).dimensions(xMode, y, modeWidth, 18).build()).active = idx != 0;
         }
 
-        int bottom = top + 26 + (MAX_LINES * 22) + 6;
+        int bottom = panelTop + 26 + (LINES_PER_PAGE * 22) + 6;
+        addDrawableChild(ButtonWidget.builder(Text.literal("<"), button -> previousPage())
+                .dimensions(panelLeft, bottom, 24, 18).build()).active = currentPage > 0;
+        addDrawableChild(ButtonWidget.builder(Text.literal(">"), button -> nextPage())
+                .dimensions(panelLeft + 28, bottom, 24, 18).build()).active = currentPage < pageCount - 1;
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), button -> addRow())
-                .dimensions(left, bottom, 36, 18).build()).active = rows.size() < MAX_LINES;
+                .dimensions(panelLeft + 60, bottom, 36, 18).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("-"), button -> removeRow())
-                .dimensions(left + 40, bottom, 36, 18).build()).active = rows.size() > 1;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Сохранить"), button -> submit())
-                .dimensions(left + 430, bottom, 70, 18).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Отмена"), button -> close())
-                .dimensions(left + 510, bottom, 70, 18).build());
+                .dimensions(panelLeft + 100, bottom, 36, 18).build()).active = rows.size() > 1;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> submit())
+                .dimensions(panelLeft + panelWidth - 146, bottom, 70, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), button -> close())
+                .dimensions(panelLeft + panelWidth - 72, bottom, 70, 18).build());
+    }
+
+    private void previousPage() {
+        snapshotRows();
+        if (currentPage > 0) {
+            currentPage--;
+            init();
+        }
+    }
+
+    private void nextPage() {
+        snapshotRows();
+        if (currentPage < pageCount() - 1) {
+            currentPage++;
+            init();
+        }
     }
 
     private void addRow() {
         snapshotRows();
-        if (rows.size() < MAX_LINES) {
-            rows.add(new Row("", "", false, 0, defaultPaletteIndex(), 0));
-            init();
-        }
+        rows.add(new Row("", "", false, 0, defaultPaletteIndex(), 0, 0, rows.size() + 1));
+        currentPage = (rows.size() - 1) / LINES_PER_PAGE;
+        normalizeOrders();
+        init();
     }
 
     private void removeRow() {
         snapshotRows();
         if (rows.size() > 1) {
             rows.removeLast();
+            if (currentPage >= pageCount()) {
+                currentPage = Math.max(0, pageCount() - 1);
+            }
+            normalizeOrders();
             init();
         }
     }
 
     private void snapshotRows() {
-        dialogName = dialogNameField.getText().trim();
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            row.speaker = speakerFields.get(i).getText().trim();
-            row.message = messageFields.get(i).getText().trim();
-            row.delaySeconds = sanitizeDelay(delayFields.get(i).getText().trim(), row.auto);
-            row.order = i + 1;
+        if (dialogNameField == null) {
+            return;
         }
+        dialogName = dialogNameField.getText().trim();
+        int startIndex = currentPage * LINES_PER_PAGE;
+        int endIndex = Math.min(rows.size(), startIndex + LINES_PER_PAGE);
+        for (int absoluteIndex = startIndex; absoluteIndex < endIndex; absoluteIndex++) {
+            int localIndex = absoluteIndex - startIndex;
+            Row row = rows.get(absoluteIndex);
+            row.speaker = speakerFields.get(localIndex).getText().trim();
+            row.message = messageFields.get(localIndex).getText().trim();
+            row.delaySeconds = sanitizeDelay(delayFields.get(localIndex).getText().trim(), row.auto);
+        }
+        normalizeOrders();
+    }
+
+    private void normalizeOrders() {
+        for (int i = 0; i < rows.size(); i++) {
+            rows.get(i).order = i + 1;
+        }
+        if (!rows.isEmpty()) {
+            rows.getFirst().auto = true;
+        }
+    }
+
+    private int pageCount() {
+        return Math.max(1, (rows.size() + LINES_PER_PAGE - 1) / LINES_PER_PAGE);
     }
 
     private void submit() {
@@ -158,7 +244,7 @@ public class StoryDialogEditorScreen extends Screen {
             if (row.speaker.isBlank() && row.message.isBlank()) {
                 continue;
             }
-            tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" + secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" + escape(selectedAnimation(row.animationIndex)));
+            tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" + secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" + escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)));
         }
         return String.join(";;", tokens);
     }
@@ -170,12 +256,13 @@ public class StoryDialogEditorScreen extends Screen {
         }
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 6);
+            String[] parts = token.split("\\|", 7);
             if (parts.length < 4) {
                 continue;
             }
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
+            String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -183,6 +270,7 @@ public class StoryDialogEditorScreen extends Screen {
                     ticksToSeconds(parseInt(parts[3], 20)),
                     closestPaletteIndex(color),
                     findAnimationIndex(animationGroup),
+                    findTeleportIndex(teleportKey),
                     order++
             ));
         }
@@ -191,9 +279,9 @@ public class StoryDialogEditorScreen extends Screen {
     private String animationLabel(int index) {
         String value = selectedAnimation(index);
         if ("-".equals(value) || value.isBlank()) {
-            return "Anim: -";
+            return "A:-";
         }
-        return "Anim: " + truncate(value, 8);
+        return "A:" + truncate(value, 5);
     }
 
     private String selectedAnimation(int index) {
@@ -211,8 +299,32 @@ public class StoryDialogEditorScreen extends Screen {
         return 0;
     }
 
+    private String selectedTeleport(int index) {
+        if (index < 0 || index >= teleportKeys.size()) {
+            return "-";
+        }
+        return teleportKeys.get(index);
+    }
+
+    private String teleportLabel(int index) {
+        if (index < 0 || index >= teleportLabels.size()) {
+            return "TP:-";
+        }
+        return "TP:" + truncate(teleportLabels.get(index), 6);
+    }
+
+    private int findTeleportIndex(String key) {
+        String normalized = key == null ? "-" : key.trim().toLowerCase();
+        for (int i = 0; i < teleportKeys.size(); i++) {
+            if (teleportKeys.get(i).equals(normalized)) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
     private static String truncate(String value, int max) {
-        return value.length() <= max ? value : value.substring(0, max - 1) + "...";
+        return value.length() <= max ? value : value.substring(0, max - 1) + ".";
     }
 
     private static List<String> parseOptions(String raw) {
@@ -278,17 +390,23 @@ public class StoryDialogEditorScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
+
         int cx = this.width / 2;
-        int left = this.width / 2 - 280;
-        context.drawCenteredTextWithShadow(textRenderer, "Диалог для trigger: " + triggerName, cx, 6, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, "#", left + 6, 48, 0xD6D6A0);
-        context.drawTextWithShadow(textRenderer, "sec", left + 380, 48, 0xD6D6A0);
-        context.drawCenteredTextWithShadow(textRenderer, "Anim запускает сохранённую animation-group сразу после фразы.", cx, 206, 0xD6D6A0);
+        context.drawCenteredTextWithShadow(textRenderer, "Dialog for trigger: " + triggerName, cx, 5, 0xFFFFFF);
+        context.drawTextWithShadow(textRenderer, "#", panelLeft + 4, panelTop + 30, 0xD6D6A0);
+        context.drawTextWithShadow(textRenderer, "s", panelLeft + panelWidth - 192, panelTop + 30, 0xD6D6A0);
+        context.drawCenteredTextWithShadow(textRenderer, "Page " + (currentPage + 1) + "/" + pageCount() + " | A=animation | TP=teleport", cx, Math.min(this.height - 22, panelTop + 166), 0xD6D6A0);
+
         dialogNameField.render(context, mouseX, mouseY, delta);
-        for (int i = 0; i < rows.size(); i++) {
-            int y = 46 + (i * 22);
-            context.drawTextWithShadow(textRenderer, Integer.toString(rows.get(i).order), left + 8, y + 6, 0xFFFFFF);
+
+        int startIndex = currentPage * LINES_PER_PAGE;
+        int endIndex = Math.min(rows.size(), startIndex + LINES_PER_PAGE);
+        for (int absoluteIndex = startIndex; absoluteIndex < endIndex; absoluteIndex++) {
+            int localIndex = absoluteIndex - startIndex;
+            int y = panelTop + 26 + (localIndex * 22);
+            context.drawTextWithShadow(textRenderer, Integer.toString(rows.get(absoluteIndex).order), panelLeft + 5, y + 6, 0xFFFFFF);
         }
+
         for (TextFieldWidget field : speakerFields) {
             field.render(context, mouseX, mouseY, delta);
         }
@@ -312,19 +430,17 @@ public class StoryDialogEditorScreen extends Screen {
         private int delaySeconds;
         private int colorIndex;
         private int animationIndex;
+        private int teleportIndex;
         private int order;
 
-        private Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex) {
-            this(speaker, message, auto, delaySeconds, colorIndex, animationIndex, 1);
-        }
-
-        private Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int order) {
+        private Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
             this.delaySeconds = delaySeconds;
             this.colorIndex = colorIndex;
             this.animationIndex = animationIndex;
+            this.teleportIndex = teleportIndex;
             this.order = order;
         }
     }

@@ -20,7 +20,7 @@ public final class CutsceneDirector {
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey) {
     }
 
     public static void init() {
@@ -35,19 +35,27 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks) {
-        addAuto(speaker, color, message, delayTicks, "");
+        addAuto(speaker, color, message, delayTicks, "", "-");
     }
 
     public static void addButton(String speaker, int color, String message) {
-        addButton(speaker, color, message, "");
+        addButton(speaker, color, message, "", "-");
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup) {
-        STEPS.add(new Step(speaker, color, message, Math.max(0, delayTicks), false, StoryTrigger.normalize(animationGroup)));
+        addAuto(speaker, color, message, delayTicks, animationGroup, "-");
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup) {
-        STEPS.add(new Step(speaker, color, message, 0, true, StoryTrigger.normalize(animationGroup)));
+        addButton(speaker, color, message, animationGroup, "-");
+    }
+
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey) {
+        STEPS.add(new Step(speaker, color, message, Math.max(0, delayTicks), false, StoryTrigger.normalize(animationGroup), StoryTrigger.normalize(teleportKey)));
+    }
+
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey) {
+        STEPS.add(new Step(speaker, color, message, 0, true, StoryTrigger.normalize(animationGroup), StoryTrigger.normalize(teleportKey)));
     }
 
     public static int size() {
@@ -109,6 +117,9 @@ public final class CutsceneDirector {
         send(world, step.speaker(), step.color(), step.message());
         if (!step.animationGroup().isBlank()) {
             StoryAnimationRuntime.applySavedGroup(world, step.animationGroup());
+        }
+        if (!step.teleportKey().isBlank() && !"-".equals(step.teleportKey())) {
+            StoryTeleportRuntime.startWithFade(world, step.teleportKey());
         }
 
         if (step.byButton()) {

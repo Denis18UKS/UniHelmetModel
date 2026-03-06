@@ -27,6 +27,6 @@ public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
 
     @Override
     public Identifier getAnimationResource(StorySteveNpcEntity animatable) {
-        return Identifier.of(MOD_ID, "models/animations/reklamzhik_waves.animation.json");
+        return Identifier.of(MOD_ID, "animations/entity/reklamzhik_waves.animation.json");
     }
 }

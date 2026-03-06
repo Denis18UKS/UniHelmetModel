@@ -46,6 +46,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRenderer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
+import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
 import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
@@ -80,6 +81,7 @@ public class UniWorkwearModels implements ModInitializer {
         StoryTriggerRenderer.init();
         StoryTriggerRuntime.init();
         StoryAnimationRuntime.init();
+        StoryTeleportRuntime.init();
         VillageSalonStoryController.init();
 
         // Регистрация пакетов
