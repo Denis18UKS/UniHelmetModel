@@ -61,7 +61,7 @@ public final class StoryDialogEditorManager {
         }
         List<String> tokens = new ArrayList<>();
         for (StoryDialogLine line : dialog.lines()) {
-            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()));
+            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()));
         }
         return String.join(";;", tokens);
     }
@@ -72,7 +72,7 @@ public final class StoryDialogEditorManager {
             return result;
         }
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 7);
+            String[] parts = token.split("\\|", 8);
             if (parts.length < 4) {
                 continue;
             }
@@ -83,11 +83,12 @@ public final class StoryDialogEditorManager {
             int color = parts.length >= 5 ? parseColor(parts[4], speaker) : StoryUtils.colorForSpeakerName(speaker);
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
-            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey));
+            String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
+            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate));
         }
         if (!result.isEmpty()) {
             StoryDialogLine first = result.get(0);
-            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey()));
+            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-"));
         }
         return result;
     }

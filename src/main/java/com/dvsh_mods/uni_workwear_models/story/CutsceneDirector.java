@@ -1,7 +1,10 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
+import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -13,20 +16,32 @@ public final class CutsceneDirector {
     private static final List<Step> STEPS = new ArrayList<>();
     private static boolean playing = false;
     private static boolean waitingButton = false;
+    private static boolean waitingChat = false;
     private static int index = 0;
     private static long nextTick = 0L;
     private static boolean initialized = false;
 
+    // By default reaction to "нет" is disabled.
+    private static boolean fredNoDetectionEnabled = false;
+
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate) {
     }
 
     public static void init() {
         if (initialized) return;
         initialized = true;
         ServerTickEvents.END_SERVER_TICK.register(CutsceneDirector::onTick);
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
+            if (!playing || !waitingChat) {
+                return true;
+            }
+            String text = message.getContent().getString();
+            sender.getServer().execute(() -> onChatReply(sender, text));
+            return true;
+        });
     }
 
     public static void clear() {
@@ -35,27 +50,51 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks) {
-        addAuto(speaker, color, message, delayTicks, "", "-");
+        addAuto(speaker, color, message, delayTicks, "", "-", "-");
     }
 
     public static void addButton(String speaker, int color, String message) {
-        addButton(speaker, color, message, "", "-");
+        addButton(speaker, color, message, "", "-", "-");
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup) {
-        addAuto(speaker, color, message, delayTicks, animationGroup, "-");
+        addAuto(speaker, color, message, delayTicks, animationGroup, "-", "-");
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup) {
-        addButton(speaker, color, message, animationGroup, "-");
+        addButton(speaker, color, message, animationGroup, "-", "-");
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey) {
-        STEPS.add(new Step(speaker, color, message, Math.max(0, delayTicks), false, StoryTrigger.normalize(animationGroup), StoryTrigger.normalize(teleportKey)));
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, "-");
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey) {
-        STEPS.add(new Step(speaker, color, message, 0, true, StoryTrigger.normalize(animationGroup), StoryTrigger.normalize(teleportKey)));
+        addButton(speaker, color, message, animationGroup, teleportKey, "-");
+    }
+
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate) {
+        STEPS.add(new Step(
+                speaker,
+                color,
+                message,
+                Math.max(0, delayTicks),
+                false,
+                StoryTrigger.normalize(animationGroup),
+                StoryTrigger.normalize(teleportKey),
+                StoryTrigger.normalize(chatGate)));
+    }
+
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate) {
+        STEPS.add(new Step(
+                speaker,
+                color,
+                message,
+                0,
+                true,
+                StoryTrigger.normalize(animationGroup),
+                StoryTrigger.normalize(teleportKey),
+                StoryTrigger.normalize(chatGate)));
     }
 
     public static int size() {
@@ -74,10 +113,19 @@ public final class CutsceneDirector {
         return index;
     }
 
+    public static void setFredNoDetectionEnabled(boolean enabled) {
+        fredNoDetectionEnabled = enabled;
+    }
+
+    public static boolean isFredNoDetectionEnabled() {
+        return fredNoDetectionEnabled;
+    }
+
     public static void play(ServerWorld world) {
         if (STEPS.isEmpty()) return;
         playing = true;
         waitingButton = false;
+        waitingChat = false;
         index = 0;
         nextTick = world.getTime();
         process(world);
@@ -86,6 +134,7 @@ public final class CutsceneDirector {
     public static void stop() {
         playing = false;
         waitingButton = false;
+        waitingChat = false;
         index = 0;
         nextTick = 0L;
     }
@@ -101,7 +150,7 @@ public final class CutsceneDirector {
         if (!playing) return;
         ServerWorld world = server.getOverworld();
         if (world == null) return;
-        if (waitingButton) return;
+        if (waitingButton || waitingChat) return;
         if (world.getTime() < nextTick) return;
         process(world);
     }
@@ -115,6 +164,7 @@ public final class CutsceneDirector {
 
         Step step = STEPS.get(index);
         send(world, step.speaker(), step.color(), step.message());
+
         if (!step.animationGroup().isBlank()) {
             StoryAnimationRuntime.applySavedGroup(world, step.animationGroup());
         }
@@ -124,10 +174,73 @@ public final class CutsceneDirector {
 
         if (step.byButton()) {
             waitingButton = true;
-        } else {
-            index++;
-            nextTick = world.getTime() + step.delayTicks();
+            return;
         }
+        if (!step.chatGate().isBlank() && !"-".equals(step.chatGate())) {
+            waitingChat = true;
+            return;
+        }
+
+        index++;
+        nextTick = world.getTime() + step.delayTicks();
+    }
+
+    private static void onChatReply(ServerPlayerEntity sender, String rawText) {
+        if (!playing || !waitingChat || index >= STEPS.size()) {
+            return;
+        }
+        Step step = STEPS.get(index);
+        if ("fred_yesno".equals(step.chatGate())) {
+            handleFredYesNo(sender, rawText);
+            return;
+        }
+        waitingChat = false;
+        index++;
+        process(sender.getServerWorld());
+    }
+
+    private static void handleFredYesNo(ServerPlayerEntity sender, String rawText) {
+        ServerWorld world = sender.getServerWorld();
+        String text = normalizeReply(rawText);
+
+        if ("\u043d\u0435\u0442".equals(text) || "no".equals(text)) {
+            if (fredNoDetectionEnabled) {
+                send(world, "Фред", StoryUtils.COLOR_FRED, "Тебя и не спрашивали");
+            }
+            return;
+        }
+
+        if (!("\u0434\u0430".equals(text) || "yes".equals(text))) {
+            return;
+        }
+
+        String role = RoleCommand.getPlayerRole(sender);
+        boolean isUnikrol = role != null
+                && ("Unikrol".equalsIgnoreCase(role.trim())
+                || "unikrol".equalsIgnoreCase(role.trim())
+                || "unikroll".equalsIgnoreCase(role.trim()));
+        if (!isUnikrol) {
+            send(world, "Фред", StoryUtils.COLOR_FRED, "Ответ \"да\" может дать только Юни");
+            return;
+        }
+
+        if (index + 1 >= STEPS.size()) {
+            waitingChat = false;
+            send(world, "System", 0xFFAA00, "После CHAT-фразы нет следующей реплики. Добавь фразу после этого шага.");
+            stop();
+            return;
+        }
+
+        waitingChat = false;
+        index++;
+        process(world);
+    }
+
+    private static String normalizeReply(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        return value.trim().toLowerCase().replaceAll("[^\\p{IsAlphabetic}]", "");
     }
 
     private static void send(ServerWorld world, String speaker, int colorHex, String message) {

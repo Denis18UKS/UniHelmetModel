@@ -58,9 +58,10 @@ public class StoryDialogEditorScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 1));
         }
         rows.getFirst().auto = true;
+        rows.getFirst().chatGate = "-";
         normalizeOrders();
     }
 
@@ -140,12 +141,12 @@ public class StoryDialogEditorScreen extends Screen {
                 button.setMessage(Text.literal(teleportLabel(rows.get(idx).teleportIndex)));
             }).dimensions(xTp, y, tpWidth, 18).build());
 
-            addDrawableChild(ButtonWidget.builder(Text.literal(row.auto ? "AUTO" : "BUTTON"), button -> {
+            addDrawableChild(ButtonWidget.builder(Text.literal(modeLabel(row)), button -> {
                 if (idx == 0) {
                     return;
                 }
-                rows.get(idx).auto = !rows.get(idx).auto;
-                button.setMessage(Text.literal(rows.get(idx).auto ? "AUTO" : "BUTTON"));
+                cycleMode(rows.get(idx));
+                button.setMessage(Text.literal(modeLabel(rows.get(idx))));
             }).dimensions(xMode, y, modeWidth, 18).build()).active = idx != 0;
         }
 
@@ -182,7 +183,7 @@ public class StoryDialogEditorScreen extends Screen {
 
     private void addRow() {
         snapshotRows();
-        rows.add(new Row("", "", false, 0, defaultPaletteIndex(), 0, 0, rows.size() + 1));
+        rows.add(new Row("", "", false, 0, defaultPaletteIndex(), 0, 0, "-", rows.size() + 1));
         currentPage = (rows.size() - 1) / LINES_PER_PAGE;
         normalizeOrders();
         init();
@@ -223,6 +224,7 @@ public class StoryDialogEditorScreen extends Screen {
         }
         if (!rows.isEmpty()) {
             rows.getFirst().auto = true;
+            rows.getFirst().chatGate = "-";
         }
     }
 
@@ -244,7 +246,7 @@ public class StoryDialogEditorScreen extends Screen {
             if (row.speaker.isBlank() && row.message.isBlank()) {
                 continue;
             }
-            tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" + secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" + escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)));
+            tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" + secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" + escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" + escape(row.chatGate));
         }
         return String.join(";;", tokens);
     }
@@ -256,13 +258,14 @@ public class StoryDialogEditorScreen extends Screen {
         }
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 7);
+            String[] parts = token.split("\\|", 8);
             if (parts.length < 4) {
                 continue;
             }
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
+            String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -271,6 +274,7 @@ public class StoryDialogEditorScreen extends Screen {
                     closestPaletteIndex(color),
                     findAnimationIndex(animationGroup),
                     findTeleportIndex(teleportKey),
+                    chatGate,
                     order++
             ));
         }
@@ -346,6 +350,30 @@ public class StoryDialogEditorScreen extends Screen {
 
     private static String unescape(String value) {
         return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
+    }
+
+    private static String modeLabel(Row row) {
+        if (row.auto) {
+            return "AUTO";
+        }
+        if ("fred_yesno".equals(row.chatGate)) {
+            return "CHAT";
+        }
+        return "BUTTON";
+    }
+
+    private static void cycleMode(Row row) {
+        if (row.auto) {
+            row.auto = false;
+            row.chatGate = "-";
+            return;
+        }
+        if ("-".equals(row.chatGate)) {
+            row.chatGate = "fred_yesno";
+            return;
+        }
+        row.auto = true;
+        row.chatGate = "-";
     }
 
     private static int sanitizeDelay(String raw, boolean auto) {
@@ -431,9 +459,10 @@ public class StoryDialogEditorScreen extends Screen {
         private int colorIndex;
         private int animationIndex;
         private int teleportIndex;
+        private String chatGate;
         private int order;
 
-        private Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, int order) {
+        private Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
@@ -441,6 +470,7 @@ public class StoryDialogEditorScreen extends Screen {
             this.colorIndex = colorIndex;
             this.animationIndex = animationIndex;
             this.teleportIndex = teleportIndex;
+            this.chatGate = chatGate == null || chatGate.isBlank() ? "-" : chatGate;
             this.order = order;
         }
     }

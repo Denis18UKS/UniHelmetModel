@@ -33,11 +33,14 @@ public final class StoryDialogRuntime {
                 StoryDebugState.debug(world, "Пустая реплика в диалоге " + dialog.name());
                 continue;
             }
-            if (line.auto()) {
-                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup(), line.teleportKey());
+            if (!line.chatGate().isBlank() && !"-".equals(line.chatGate())) {
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), 0, line.animationGroup(), line.teleportKey(), line.chatGate());
+                addedSteps++;
+            } else if (line.auto()) {
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup(), line.teleportKey(), line.chatGate());
                 addedSteps++;
             } else {
-                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup(), line.teleportKey());
+                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup(), line.teleportKey(), line.chatGate());
                 addedSteps++;
             }
         }

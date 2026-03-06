@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
+import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,6 +25,8 @@ public final class VillageSalonStoryController {
     private static Stage stage = Stage.IDLE;
     private static long scheduledTick = -1L;
     private static final Set<UUID> chairPlayers = new HashSet<>();
+    private static boolean noReplyDetectionEnabled = true;
+    private static UUID fredApprovedPlayer = null;
 
     private static final String TRIGGER_ADMAN_APPROACH = "chapter1_adman_approach";
     private static final String TRIGGER_RESIDENT_APPROACH = "chapter1_resident_approach";
@@ -57,13 +60,69 @@ public final class VillageSalonStoryController {
             }
             return true;
         });
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
+            if (stage != Stage.WAITING_FRED_REPLY) {
+                return true;
+            }
+            String text = message.getContent().getString().trim().toLowerCase();
+            sender.getServer().execute(() -> handleFredReply(sender, text));
+            return true;
+        });
     }
 
     public static void onStartPressed(ServerWorld world) {
         stage = Stage.WAITING_ADMAN_AUTO;
         scheduledTick = world.getTime() + 400L;
         chairPlayers.clear();
+        fredApprovedPlayer = null;
         StoryUtils.setTime(world, 12000L);
+    }
+
+    public static void setNoReplyDetectionEnabled(boolean enabled) {
+        noReplyDetectionEnabled = enabled;
+    }
+
+    public static boolean isNoReplyDetectionEnabled() {
+        return noReplyDetectionEnabled;
+    }
+
+    private static void handleFredReply(ServerPlayerEntity sender, String text) {
+        if (stage != Stage.WAITING_FRED_REPLY || text == null || text.isBlank()) {
+            return;
+        }
+        String normalized = text.trim().toLowerCase();
+        if (isNo(normalized) || "\u043d\u0435\u0442".equals(normalized)) {
+            if (noReplyDetectionEnabled) {
+                StoryUtils.broadcast(sender.getServerWorld(), "Фред", StoryUtils.COLOR_FRED, "Тебя и не спрашивали");
+            }
+            return;
+        }
+        if (!(isYes(normalized) || "\u0434\u0430".equals(normalized))) {
+            return;
+        }
+        String role = RoleCommand.getPlayerRole(sender);
+        if (!isUnikrolRole(role)) {
+            StoryUtils.broadcast(sender.getServerWorld(), "Фред", StoryUtils.COLOR_FRED, "Ответ \"да\" может дать только Юни");
+            return;
+        }
+        fredApprovedPlayer = sender.getUuid();
+        onFredAccepted(sender.getServerWorld());
+    }
+
+    private static boolean isYes(String text) {
+        return "да".equals(text) || "yes".equals(text);
+    }
+
+    private static boolean isNo(String text) {
+        return "нет".equals(text) || "no".equals(text);
+    }
+
+    private static boolean isUnikrolRole(String role) {
+        if (role == null) {
+            return false;
+        }
+        String normalized = role.trim();
+        return "Unikrol".equalsIgnoreCase(normalized) || "unikrol".equalsIgnoreCase(normalized);
     }
 
     private static void tick(MinecraftServer server) {
@@ -115,6 +174,10 @@ public final class VillageSalonStoryController {
         if (stage != Stage.WAITING_FRED_REPLY) {
             return;
         }
+        if (fredApprovedPlayer == null) {
+            return;
+        }
+        fredApprovedPlayer = null;
         CutsceneDirector.clear();
         CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "Тогда, прошу — присаживайтесь в кресла.", 0);
         CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "Так уж и быть…", 40);
