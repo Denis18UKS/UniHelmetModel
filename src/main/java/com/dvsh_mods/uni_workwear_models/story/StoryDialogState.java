@@ -31,6 +31,14 @@ public class StoryDialogState extends PersistentState {
         return dialogs.get(StoryTrigger.normalize(name));
     }
 
+    public boolean remove(String name) {
+        boolean removed = dialogs.remove(StoryTrigger.normalize(name)) != null;
+        if (removed) {
+            markDirty();
+        }
+        return removed;
+    }
+
     public Collection<StoryDialog> all() {
         return dialogs.values();
     }

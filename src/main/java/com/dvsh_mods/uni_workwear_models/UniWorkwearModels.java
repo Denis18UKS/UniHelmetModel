@@ -154,7 +154,8 @@ public class UniWorkwearModels implements ModInitializer {
                         context.player(),
                         payload.triggerName(),
                         payload.dialogName(),
-                        payload.serializedLines())));
+                        payload.serializedLines(),
+                        payload.deleteRequested())));
 
         ServerPlayNetworking.registerGlobalReceiver(SubmitStoryAnimationEditorPayload.ID, (payload, context) ->
                 context.server().execute(() -> {

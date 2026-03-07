@@ -177,7 +177,7 @@ public class StoryDialogContentScreen extends Screen {
 
     private void submit() {
         if (ClientPlayNetworking.canSend(SubmitStoryDialogEditorPayload.ID)) {
-            ClientPlayNetworking.send(new SubmitStoryDialogEditorPayload(triggerName, dialogName, serialize()));
+            ClientPlayNetworking.send(new SubmitStoryDialogEditorPayload(triggerName, dialogName, serialize(), false));
         }
         close();
     }

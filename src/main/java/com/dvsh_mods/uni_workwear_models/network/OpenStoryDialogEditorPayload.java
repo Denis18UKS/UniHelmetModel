@@ -12,7 +12,8 @@ public record OpenStoryDialogEditorPayload(
         String serializedLines,
         String animationOptions,
         String dialogEntries,
-        String triggerOptions
+        String triggerOptions,
+        String triggerCatalog
 ) implements CustomPayload {
     public static final Id<OpenStoryDialogEditorPayload> ID =
             new Id<>(Identifier.of(UniWorkwearModels.MOD_ID, "open_story_dialog_editor"));
@@ -21,7 +22,7 @@ public record OpenStoryDialogEditorPayload(
             PacketCodec.of(OpenStoryDialogEditorPayload::write, OpenStoryDialogEditorPayload::new);
 
     public OpenStoryDialogEditorPayload(RegistryByteBuf buf) {
-        this(buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString());
+        this(buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString());
     }
 
     public void write(RegistryByteBuf buf) {
@@ -31,6 +32,7 @@ public record OpenStoryDialogEditorPayload(
         buf.writeString(animationOptions);
         buf.writeString(dialogEntries);
         buf.writeString(triggerOptions);
+        buf.writeString(triggerCatalog);
     }
 
     @Override

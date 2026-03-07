@@ -20,41 +20,80 @@ public final class StoryDialogEditorManager {
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .orElse(null);
         if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
-            player.sendMessage(Text.literal("§c[DialogTool] Рядом нет trigger"), true);
+            player.sendMessage(Text.literal("В§c[DialogTool] No trigger nearby"), true);
             return;
         }
 
         String dialogName = trigger.dialogName().isBlank() ? trigger.name() + "_dialog" : trigger.dialogName();
         StoryDialog dialog = StoryDialogState.get(world).get(dialogName);
         String dialogEntries = serializeDialogEntries(world, dialogName);
-        String triggerOptions = serializeNearbyTriggerOptions(world, trigger);
+        String triggerOptions = serializeAllTriggerOptions(world);
+        String triggerCatalog = serializeTriggerCatalog(world);
         String animationOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
                 .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
-        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(trigger.name(), dialogName, serialize(dialog), animationOptions, dialogEntries, triggerOptions));
+        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(
+                trigger.name(),
+                dialogName,
+                serialize(dialog),
+                animationOptions,
+                dialogEntries,
+                triggerOptions,
+                triggerCatalog));
     }
 
-    public static void save(ServerPlayerEntity player, String triggerName, String dialogName, String serializedLines) {
+    public static void save(ServerPlayerEntity player, String triggerName, String dialogName, String serializedLines, boolean deleteRequested) {
         ServerWorld world = player.getServerWorld();
-        StoryTrigger trigger = StoryTriggerState.get(world).get(triggerName);
-        if (trigger == null) {
-            player.sendMessage(Text.literal("§c[DialogTool] Trigger не найден: " + triggerName), true);
+        StoryTriggerState triggerState = StoryTriggerState.get(world);
+        StoryDialogState dialogState = StoryDialogState.get(world);
+        String normalizedDialog = StoryTrigger.normalize(dialogName.isBlank() ? triggerName + "_dialog" : dialogName);
+
+        if (deleteRequested) {
+            boolean removed = dialogState.remove(normalizedDialog);
+            for (StoryTrigger candidate : triggerState.all()) {
+                if (normalizedDialog.equals(candidate.dialogName())) {
+                    candidate.setDialogName("");
+                    triggerState.put(candidate);
+                }
+            }
+            player.sendMessage(Text.literal(removed
+                    ? "В§a[DialogTool] Dialog deleted: В§f" + normalizedDialog
+                    : "В§e[DialogTool] Dialog not found: В§f" + normalizedDialog), true);
             return;
         }
 
         List<StoryDialogLine> lines = deserialize(serializedLines);
         if (lines.isEmpty()) {
-            player.sendMessage(Text.literal("§c[DialogTool] Нужна хотя бы одна фраза"), true);
+            player.sendMessage(Text.literal("В§c[DialogTool] At least one phrase is required"), true);
             return;
         }
 
-        String normalizedDialog = StoryTrigger.normalize(dialogName.isBlank() ? trigger.name() + "_dialog" : dialogName);
-        StoryDialogState.get(world).put(new StoryDialog(normalizedDialog, lines));
-        trigger.setDialogName(normalizedDialog);
-        StoryTriggerState.get(world).put(trigger);
-        player.sendMessage(Text.literal("§a[DialogTool] Диалог сохранён: §f" + normalizedDialog), true);
+        dialogState.put(new StoryDialog(normalizedDialog, lines));
+
+        if ("-".equals(triggerName)) {
+            for (StoryTrigger candidate : triggerState.all()) {
+                if (normalizedDialog.equals(candidate.dialogName())) {
+                    candidate.setDialogName("");
+                    triggerState.put(candidate);
+                }
+            }
+            player.sendMessage(Text.literal("В§a[DialogTool] Links cleared for: В§f" + normalizedDialog), true);
+            return;
+        }
+
+        if (!triggerName.isBlank()) {
+            StoryTrigger trigger = triggerState.get(triggerName);
+            if (trigger == null) {
+                player.sendMessage(Text.literal("В§c[DialogTool] Trigger not found: " + triggerName), true);
+                return;
+            }
+            trigger.setDialogName(normalizedDialog);
+            triggerState.put(trigger);
+        }
+
+        player.sendMessage(Text.literal("В§a[DialogTool] Dialog saved: В§f" + normalizedDialog), true);
     }
 
     public static String serialize(StoryDialog dialog) {
@@ -128,19 +167,46 @@ public final class StoryDialogEditorManager {
         StoryDialogState state = StoryDialogState.get(world);
         state.all().stream()
                 .sorted(Comparator.comparing(StoryDialog::name))
-                .forEach(dialog -> tokens.add(escape(dialog.name()) + "|" + escape(serialize(dialog))));
+                .forEach(dialog -> tokens.add(escape(dialog.name()) + "|" + escape(serialize(dialog)) + "|" + escape(findLinkedTriggerNames(world, dialog.name(), activeDialogName))));
         if (state.get(activeDialogName) == null) {
-            tokens.add(escape(activeDialogName) + "|");
+            tokens.add(escape(activeDialogName) + "||-");
         }
         return String.join(";;", tokens);
     }
 
-    private static String serializeNearbyTriggerOptions(ServerWorld world, StoryTrigger anchor) {
+    private static String findLinkedTriggerNames(ServerWorld world, String dialogName, String preferredDialogName) {
+        String normalizedDialog = StoryTrigger.normalize(dialogName);
+        String preferred = StoryTrigger.normalize(preferredDialogName);
+        List<String> links = StoryTriggerState.get(world).all().stream()
+                .filter(trigger -> normalizedDialog.equals(trigger.dialogName()))
+                .map(StoryTrigger::name)
+                .distinct()
+                .sorted()
+                .toList();
+        if (links.isEmpty()) {
+            return "-";
+        }
+        StoryTrigger preferredTrigger = StoryTriggerState.get(world).all().stream()
+                .filter(trigger -> preferred.equals(trigger.dialogName()))
+                .findFirst()
+                .orElse(null);
+        if (preferredTrigger == null || !normalizedDialog.equals(preferredTrigger.dialogName())) {
+            return String.join(",", links);
+        }
+        List<String> reordered = new ArrayList<>();
+        reordered.add(preferredTrigger.name());
+        for (String name : links) {
+            if (!name.equals(preferredTrigger.name())) {
+                reordered.add(name);
+            }
+        }
+        return String.join(",", reordered);
+    }
+
+    private static String serializeAllTriggerOptions(ServerWorld world) {
         List<String> names = new ArrayList<>();
         names.add("-");
         StoryTriggerState.get(world).all().stream()
-                .filter(candidate -> !candidate.name().equals(anchor.name()))
-                .filter(candidate -> isRelated(anchor, candidate))
                 .map(StoryTrigger::name)
                 .distinct()
                 .sorted()
@@ -148,18 +214,11 @@ public final class StoryDialogEditorManager {
         return String.join("|", names);
     }
 
-    private static boolean isRelated(StoryTrigger anchor, StoryTrigger candidate) {
-        if (anchor.mode() == candidate.mode() && sameGeometry(anchor, candidate)) {
-            return true;
-        }
-        return anchor.center().squaredDistanceTo(candidate.center()) <= 4.0;
-    }
-
-    private static boolean sameGeometry(StoryTrigger a, StoryTrigger b) {
-        if (a.mode() != b.mode()) return false;
-        if (a.mode() == StoryTriggerMode.ROUTE) {
-            return a.routePoints().equals(b.routePoints());
-        }
-        return a.min().equals(b.min()) && a.max().equals(b.max());
+    private static String serializeTriggerCatalog(ServerWorld world) {
+        List<String> tokens = new ArrayList<>();
+        StoryTriggerState.get(world).all().stream()
+                .sorted(Comparator.comparing((StoryTrigger trigger) -> trigger.mode().name()).thenComparing(StoryTrigger::name))
+                .forEach(trigger -> tokens.add(escape(trigger.name()) + "|" + trigger.mode().name()));
+        return String.join(";;", tokens);
     }
 }

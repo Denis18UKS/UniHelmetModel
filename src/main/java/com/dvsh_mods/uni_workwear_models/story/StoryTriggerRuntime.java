@@ -15,7 +15,6 @@ import java.util.UUID;
 public final class StoryTriggerRuntime {
     private static boolean initialized = false;
     private static final Map<String, Set<UUID>> INSIDE = new HashMap<>();
-    private static final Set<String> PENDING_CHAIN_ENABLE = new HashSet<>();
 
     private StoryTriggerRuntime() {
     }
@@ -30,24 +29,12 @@ public final class StoryTriggerRuntime {
 
     public static void resetRuntimeState() {
         INSIDE.clear();
-        PENDING_CHAIN_ENABLE.clear();
     }
 
     private static void tick(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
         if (world == null) {
             return;
-        }
-
-        if (!CutsceneDirector.isPlaying() && !PENDING_CHAIN_ENABLE.isEmpty()) {
-            StoryTriggerState state = StoryTriggerState.get(world);
-            for (String triggerName : new HashSet<>(PENDING_CHAIN_ENABLE)) {
-                StoryTrigger source = state.get(triggerName);
-                if (source != null) {
-                    enableOverlappingDisabledTriggers(world, source);
-                }
-                PENDING_CHAIN_ENABLE.remove(triggerName);
-            }
         }
 
         for (StoryTrigger trigger : StoryTriggerState.get(world).all()) {
@@ -90,7 +77,6 @@ public final class StoryTriggerRuntime {
                 if (trigger.oneShot() && (commandsRan || dialogStarted)) {
                     trigger.setConsumed(true);
                     StoryTriggerState.get(world).put(trigger);
-                    PENDING_CHAIN_ENABLE.add(trigger.name());
                 }
 
                 if (dialogStarted || (trigger.oneShot() && trigger.consumed())) {
@@ -128,35 +114,5 @@ public final class StoryTriggerRuntime {
             }
         }
         return executedAny;
-    }
-
-    private static void enableOverlappingDisabledTriggers(ServerWorld world, StoryTrigger source) {
-        StoryTriggerState state = StoryTriggerState.get(world);
-        int enabledCount = 0;
-        for (StoryTrigger candidate : state.all()) {
-            if (candidate.name().equals(source.name())) {
-                continue;
-            }
-            if (candidate.mode() != StoryTriggerMode.AREA) {
-                continue;
-            }
-            if (candidate.enabled()) {
-                continue;
-            }
-            if (candidate.dialogName().isBlank() && !candidate.hasCommands()) {
-                continue;
-            }
-            if (!candidate.box().intersects(source.box())) {
-                continue;
-            }
-            candidate.setEnabled(true);
-            candidate.setConsumed(false);
-            state.put(candidate);
-            INSIDE.remove(candidate.name());
-            enabledCount++;
-        }
-        if (enabledCount > 0) {
-            StoryDebugState.debug(world, "Auto-enabled next triggers after " + source.name() + ": " + enabledCount);
-        }
     }
 }
