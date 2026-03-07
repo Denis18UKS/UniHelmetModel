@@ -2,7 +2,7 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.minecraft.nbt.NbtCompound;
 
-public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate) {
+public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
     public StoryDialogLine {
         speaker = speaker == null ? "" : speaker.trim();
         message = message == null ? "" : message.trim();
@@ -11,6 +11,7 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         animationGroup = StoryTrigger.normalize(animationGroup);
         teleportKey = StoryTrigger.normalize(teleportKey);
         chatGate = StoryTrigger.normalize(chatGate);
+        triggerLink = StoryTrigger.normalize(triggerLink);
     }
 
     public NbtCompound toNbt() {
@@ -23,6 +24,7 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         nbt.putString("animationGroup", animationGroup);
         nbt.putString("teleportKey", teleportKey);
         nbt.putString("chatGate", chatGate);
+        nbt.putString("triggerLink", triggerLink);
         return nbt;
     }
 
@@ -35,7 +37,8 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
                 nbt.contains("color") ? nbt.getInt("color") : StoryUtils.colorForSpeakerName(nbt.getString("speaker")),
                 nbt.contains("animationGroup") ? nbt.getString("animationGroup") : "",
                 nbt.contains("teleportKey") ? nbt.getString("teleportKey") : "-",
-                nbt.contains("chatGate") ? nbt.getString("chatGate") : "-"
+                nbt.contains("chatGate") ? nbt.getString("chatGate") : "-",
+                nbt.contains("triggerLink") ? nbt.getString("triggerLink") : "-"
         );
     }
 }

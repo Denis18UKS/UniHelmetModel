@@ -29,17 +29,20 @@ public class StoryDialogContentScreen extends Screen {
     private final String triggerName;
     private final String dialogName;
     private final List<String> animationOptions = new ArrayList<>();
+    private final List<String> triggerOptions = new ArrayList<>();
     private final List<String> teleportKeys = new ArrayList<>();
     private final List<String> teleportLabels = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private int page;
 
-    public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw) {
+    public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw, String triggerOptionsRaw) {
         super(Text.literal("Dialog Content"));
         this.triggerName = triggerName == null ? "" : triggerName;
         this.dialogName = dialogName == null ? "" : dialogName;
         this.animationOptions.addAll(parseOptions(animationOptionsRaw));
         if (this.animationOptions.isEmpty()) this.animationOptions.add("-");
+        this.triggerOptions.addAll(parseOptions(triggerOptionsRaw));
+        if (this.triggerOptions.isEmpty()) this.triggerOptions.add("-");
         this.teleportKeys.addAll(StoryTeleportCatalog.keys());
         this.teleportLabels.addAll(StoryTeleportCatalog.labels());
         if (this.teleportKeys.isEmpty()) {
@@ -48,7 +51,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, 1));
         }
         normalizeOrders();
     }
@@ -86,7 +89,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -150,6 +153,20 @@ public class StoryDialogContentScreen extends Screen {
         return teleportKeys.size();
     }
 
+    String triggerLinkLabel(int index) {
+        if (index < 0 || index >= triggerOptions.size()) return "TrLink:-";
+        return "TrLink:" + truncate(triggerOptions.get(index), 6);
+    }
+
+    int triggerLinkCount() {
+        return triggerOptions.size();
+    }
+
+    String selectedTriggerLink(int index) {
+        if (index < 0 || index >= triggerOptions.size()) return "-";
+        return triggerOptions.get(index);
+    }
+
     void normalizeOrders() {
         for (int i = 0; i < rows.size(); i++) rows.get(i).order = i + 1;
         if (!rows.isEmpty()) {
@@ -172,7 +189,7 @@ public class StoryDialogContentScreen extends Screen {
             tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
                     escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
-                    escape(row.chatGate));
+                    escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)));
         }
         return String.join(";;", tokens);
     }
@@ -182,12 +199,13 @@ public class StoryDialogContentScreen extends Screen {
         if (serialized == null || serialized.isBlank()) return;
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 8);
+            String[] parts = token.split("\\|", 9);
             if (parts.length < 4) continue;
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
             String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
+            String triggerLink = parts.length >= 9 ? unescape(parts[8]) : "-";
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -197,6 +215,7 @@ public class StoryDialogContentScreen extends Screen {
                     findAnimationIndex(animationGroup),
                     findTeleportIndex(teleportKey),
                     chatGate,
+                    findTriggerLinkIndex(triggerLink),
                     order++
             ));
         }
@@ -214,6 +233,14 @@ public class StoryDialogContentScreen extends Screen {
         String normalized = key == null ? "-" : key.trim().toLowerCase();
         for (int i = 0; i < teleportKeys.size(); i++) {
             if (teleportKeys.get(i).equals(normalized)) return i;
+        }
+        return 0;
+    }
+
+    private int findTriggerLinkIndex(String key) {
+        String normalized = key == null ? "-" : key.trim().toLowerCase();
+        for (int i = 0; i < triggerOptions.size(); i++) {
+            if (triggerOptions.get(i).equals(normalized)) return i;
         }
         return 0;
     }
@@ -315,9 +342,10 @@ public class StoryDialogContentScreen extends Screen {
         int animationIndex;
         int teleportIndex;
         String chatGate;
+        int triggerLinkIndex;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
@@ -326,6 +354,7 @@ public class StoryDialogContentScreen extends Screen {
             this.animationIndex = animationIndex;
             this.teleportIndex = teleportIndex;
             this.chatGate = chatGate == null || chatGate.isBlank() ? "-" : chatGate;
+            this.triggerLinkIndex = triggerLinkIndex;
             this.order = order;
         }
     }

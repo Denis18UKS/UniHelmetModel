@@ -16,15 +16,17 @@ public class StoryDialogEditorScreen extends Screen {
     private final String currentDialogName;
     private final String currentSerializedLines;
     private final String animationOptions;
+    private final String triggerOptions;
     private final List<Entry> entries = new ArrayList<>();
     private int page;
 
-    public StoryDialogEditorScreen(String triggerName, String dialogName, String serializedLines, String animationOptions, String dialogEntries) {
+    public StoryDialogEditorScreen(String triggerName, String dialogName, String serializedLines, String animationOptions, String dialogEntries, String triggerOptions) {
         super(Text.literal("Dialog List"));
         this.triggerName = triggerName == null ? "" : triggerName;
         this.currentDialogName = dialogName == null ? "" : dialogName;
         this.currentSerializedLines = serializedLines == null ? "" : serializedLines;
         this.animationOptions = animationOptions == null ? "" : animationOptions;
+        this.triggerOptions = triggerOptions == null ? "" : triggerOptions;
         parseEntries(dialogEntries);
         if (entries.isEmpty()) {
             entries.add(new Entry(this.currentDialogName.isBlank() ? this.triggerName + "_dialog" : this.currentDialogName, this.currentSerializedLines));
@@ -126,7 +128,7 @@ public class StoryDialogEditorScreen extends Screen {
         Entry entry = entries.get(index);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
-            client.setScreen(new StoryDialogContentScreen(triggerName, entry.name, entry.serialized, animationOptions));
+            client.setScreen(new StoryDialogContentScreen(triggerName, entry.name, entry.serialized, animationOptions, triggerOptions));
         }
     }
 

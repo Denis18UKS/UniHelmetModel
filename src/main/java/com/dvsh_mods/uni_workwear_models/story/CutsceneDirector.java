@@ -27,7 +27,7 @@ public final class CutsceneDirector {
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
     }
 
     public static void init() {
@@ -74,6 +74,14 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate) {
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, "-");
+    }
+
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate) {
+        addButton(speaker, color, message, animationGroup, teleportKey, chatGate, "-");
+    }
+
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -82,10 +90,11 @@ public final class CutsceneDirector {
                 false,
                 StoryTrigger.normalize(animationGroup),
                 StoryTrigger.normalize(teleportKey),
-                StoryTrigger.normalize(chatGate)));
+                StoryTrigger.normalize(chatGate),
+                StoryTrigger.normalize(triggerLink)));
     }
 
-    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate) {
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -94,7 +103,8 @@ public final class CutsceneDirector {
                 true,
                 StoryTrigger.normalize(animationGroup),
                 StoryTrigger.normalize(teleportKey),
-                StoryTrigger.normalize(chatGate)));
+                StoryTrigger.normalize(chatGate),
+                StoryTrigger.normalize(triggerLink)));
     }
 
     public static int size() {
@@ -170,6 +180,15 @@ public final class CutsceneDirector {
         }
         if (!step.teleportKey().isBlank() && !"-".equals(step.teleportKey())) {
             StoryTeleportRuntime.startWithFade(world, step.teleportKey());
+        }
+        if (!step.triggerLink().isBlank() && !"-".equals(step.triggerLink())) {
+            StoryTrigger target = StoryTriggerState.get(world).get(step.triggerLink());
+            if (target != null) {
+                target.setEnabled(true);
+                target.setConsumed(false);
+                StoryTriggerState.get(world).put(target);
+                StoryDebugState.debug(world, "TrLink ON: " + target.name());
+            }
         }
 
         if (step.byButton()) {

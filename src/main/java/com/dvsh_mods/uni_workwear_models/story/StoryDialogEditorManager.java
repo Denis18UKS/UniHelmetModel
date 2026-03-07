@@ -27,12 +27,13 @@ public final class StoryDialogEditorManager {
         String dialogName = trigger.dialogName().isBlank() ? trigger.name() + "_dialog" : trigger.dialogName();
         StoryDialog dialog = StoryDialogState.get(world).get(dialogName);
         String dialogEntries = serializeDialogEntries(world, dialogName);
+        String triggerOptions = serializeNearbyTriggerOptions(world, trigger);
         String animationOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
                 .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
-        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(trigger.name(), dialogName, serialize(dialog), animationOptions, dialogEntries));
+        ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(trigger.name(), dialogName, serialize(dialog), animationOptions, dialogEntries, triggerOptions));
     }
 
     public static void save(ServerPlayerEntity player, String triggerName, String dialogName, String serializedLines) {
@@ -62,7 +63,7 @@ public final class StoryDialogEditorManager {
         }
         List<String> tokens = new ArrayList<>();
         for (StoryDialogLine line : dialog.lines()) {
-            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()));
+            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()) + "|" + escape(line.triggerLink()));
         }
         return String.join(";;", tokens);
     }
@@ -73,7 +74,7 @@ public final class StoryDialogEditorManager {
             return result;
         }
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 8);
+            String[] parts = token.split("\\|", 9);
             if (parts.length < 4) {
                 continue;
             }
@@ -85,11 +86,12 @@ public final class StoryDialogEditorManager {
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
             String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
-            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate));
+            String triggerLink = parts.length >= 9 ? unescape(parts[8]) : "-";
+            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate, triggerLink));
         }
         if (!result.isEmpty()) {
             StoryDialogLine first = result.get(0);
-            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-"));
+            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-", first.triggerLink()));
         }
         return result;
     }
@@ -128,5 +130,33 @@ public final class StoryDialogEditorManager {
             tokens.add(escape(activeDialogName) + "|");
         }
         return String.join(";;", tokens);
+    }
+
+    private static String serializeNearbyTriggerOptions(ServerWorld world, StoryTrigger anchor) {
+        List<String> names = new ArrayList<>();
+        names.add("-");
+        StoryTriggerState.get(world).all().stream()
+                .filter(candidate -> !candidate.name().equals(anchor.name()))
+                .filter(candidate -> isRelated(anchor, candidate))
+                .map(StoryTrigger::name)
+                .distinct()
+                .sorted()
+                .forEach(names::add);
+        return String.join("|", names);
+    }
+
+    private static boolean isRelated(StoryTrigger anchor, StoryTrigger candidate) {
+        if (anchor.mode() == candidate.mode() && sameGeometry(anchor, candidate)) {
+            return true;
+        }
+        return anchor.center().squaredDistanceTo(candidate.center()) <= 4.0;
+    }
+
+    private static boolean sameGeometry(StoryTrigger a, StoryTrigger b) {
+        if (a.mode() != b.mode()) return false;
+        if (a.mode() == StoryTriggerMode.ROUTE) {
+            return a.routePoints().equals(b.routePoints());
+        }
+        return a.min().equals(b.min()) && a.max().equals(b.max());
     }
 }

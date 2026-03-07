@@ -133,7 +133,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(OpenStoryDialogEditorPayload.ID, (payload, context) -> {
             context.client().execute(() -> context.client().setScreen(
-                    new StoryDialogEditorScreen(payload.triggerName(), payload.dialogName(), payload.serializedLines(), payload.animationOptions(), payload.dialogEntries())));
+                    new StoryDialogEditorScreen(payload.triggerName(), payload.dialogName(), payload.serializedLines(), payload.animationOptions(), payload.dialogEntries(), payload.triggerOptions())));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(OpenStoryAnimationEditorPayload.ID, (payload, context) -> {

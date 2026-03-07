@@ -25,21 +25,29 @@ public class StoryDialogLineEditScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        int panelWidth = Math.min(280, this.width - 20);
+        int panelWidth = Math.min(320, this.width - 20);
         int left = this.width / 2 - panelWidth / 2;
-        int top = this.height / 2 - 88;
+        int top = this.height / 2 - 96;
+        int gap = 4;
+        int half = (panelWidth - gap) / 2;
+        int y1 = top;
+        int y2 = y1 + 22;
+        int y3 = y2 + 22;
+        int y4 = y3 + 22;
+        int y5 = y4 + 22;
+        int y6 = y5 + 24;
 
-        speakerField = new TextFieldWidget(this.textRenderer, left, top, panelWidth, 18, Text.literal("Speaker"));
+        speakerField = new TextFieldWidget(this.textRenderer, left, y1, panelWidth, 18, Text.literal("Speaker"));
         speakerField.setMaxLength(48);
         speakerField.setText(row.speaker);
         addSelectableChild(speakerField);
 
-        messageField = new TextFieldWidget(this.textRenderer, left, top + 22, panelWidth, 18, Text.literal("Text"));
+        messageField = new TextFieldWidget(this.textRenderer, left, y2, panelWidth, 18, Text.literal("Text"));
         messageField.setMaxLength(256);
         messageField.setText(row.message);
         addSelectableChild(messageField);
 
-        delayField = new TextFieldWidget(this.textRenderer, left, top + 44, 56, 18, Text.literal("sec"));
+        delayField = new TextFieldWidget(this.textRenderer, left, y3, 58, 18, Text.literal("sec"));
         delayField.setMaxLength(4);
         delayField.setText(Integer.toString(row.delaySeconds));
         addSelectableChild(delayField);
@@ -49,21 +57,14 @@ public class StoryDialogLineEditScreen extends Screen {
                 b -> {
                     row.colorIndex = (row.colorIndex + 1) % StoryDialogContentScreen.PALETTE.length;
                     b.setMessage(Text.literal(StoryDialogContentScreen.PALETTE[row.colorIndex].label()));
-                }).dimensions(left + 60, top + 44, 64, 18).build());
+                }).dimensions(left + 62, y3, 74, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
-                Text.literal(parent.animationLabel(row.animationIndex)),
+                Text.literal(parent.triggerLinkLabel(row.triggerLinkIndex)),
                 b -> {
-                    row.animationIndex = (row.animationIndex + 1) % parent.animationCount();
-                    b.setMessage(Text.literal(parent.animationLabel(row.animationIndex)));
-                }).dimensions(left + 128, top + 44, 74, 18).build());
-
-        addDrawableChild(ButtonWidget.builder(
-                Text.literal(parent.teleportLabel(row.teleportIndex)),
-                b -> {
-                    row.teleportIndex = (row.teleportIndex + 1) % parent.teleportCount();
-                    b.setMessage(Text.literal(parent.teleportLabel(row.teleportIndex)));
-                }).dimensions(left + 206, top + 44, 74, 18).build());
+                    row.triggerLinkIndex = (row.triggerLinkIndex + 1) % parent.triggerLinkCount();
+                    b.setMessage(Text.literal(parent.triggerLinkLabel(row.triggerLinkIndex)));
+                }).dimensions(left + 140, y3, panelWidth - 140, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.modeLabel(row)),
@@ -71,7 +72,21 @@ public class StoryDialogLineEditScreen extends Screen {
                     if (index == 0) return;
                     StoryDialogContentScreen.cycleMode(row);
                     b.setMessage(Text.literal(StoryDialogContentScreen.modeLabel(row)));
-                }).dimensions(left, top + 66, 84, 18).build()).active = index != 0;
+                }).dimensions(left, y4, half, 18).build()).active = index != 0;
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.animationLabel(row.animationIndex)),
+                b -> {
+                    row.animationIndex = (row.animationIndex + 1) % parent.animationCount();
+                    b.setMessage(Text.literal(parent.animationLabel(row.animationIndex)));
+                }).dimensions(left + half + gap, y4, panelWidth - half - gap, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.teleportLabel(row.teleportIndex)),
+                b -> {
+                    row.teleportIndex = (row.teleportIndex + 1) % parent.teleportCount();
+                    b.setMessage(Text.literal(parent.teleportLabel(row.teleportIndex)));
+                }).dimensions(left, y5, panelWidth, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> {
             row.speaker = speakerField.getText().trim();
@@ -79,10 +94,10 @@ public class StoryDialogLineEditScreen extends Screen {
             row.delaySeconds = StoryDialogContentScreen.sanitizeDelay(delayField.getText().trim(), row.auto);
             parent.normalizeOrders();
             close();
-        }).dimensions(left + panelWidth - 146, top + 66, 70, 18).build());
+        }).dimensions(left + panelWidth - 146, y6, 70, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
-                .dimensions(left + panelWidth - 72, top + 66, 70, 18).build());
+                .dimensions(left + panelWidth - 72, y6, 70, 18).build());
     }
 
     @Override
