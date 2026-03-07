@@ -6,6 +6,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryDebugState;
 import com.dvsh_mods.uni_workwear_models.story.StoryMarkerState;
 import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
+import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -83,7 +84,9 @@ public class FableDirectorCommand {
                                 .then(CommandManager.literal("off").executes(ctx -> setTriggerDebug(ctx.getSource(), false)))
                                 .then(CommandManager.literal("status").executes(ctx -> triggerDebugStatus(ctx.getSource()))))
                         .then(CommandManager.literal("list")
-                                .executes(ctx -> listTriggers(ctx.getSource()))))
+                                .executes(ctx -> listTriggers(ctx.getSource())))
+                        .then(CommandManager.literal("resetstory")
+                                .executes(ctx -> resetStory(ctx.getSource()))))
                 .then(CommandManager.literal("dialog")
                         .then(CommandManager.literal("clear")
                                 .executes(ctx -> clearDialog(ctx.getSource())))
@@ -258,6 +261,25 @@ public class FableDirectorCommand {
                     + " oneShot=" + trigger.oneShot()
                     + " dialog=" + (trigger.dialogName().isBlank() ? "-" : trigger.dialogName())));
         }
+        return 1;
+    }
+
+    private static int resetStory(ServerCommandSource source) {
+        StoryTriggerState state = StoryTriggerState.get(source.getWorld());
+        int changed = 0;
+        for (StoryTrigger trigger : state.all()) {
+            boolean beforeConsumed = trigger.consumed();
+            boolean beforeEnabled = trigger.enabled();
+            trigger.setConsumed(false);
+            trigger.setEnabled(true);
+            if (beforeConsumed || !beforeEnabled) {
+                state.put(trigger);
+                changed++;
+            }
+        }
+        StoryTriggerRuntime.resetRuntimeState();
+        final int updated = changed;
+        source.sendFeedback(() -> Text.literal("В§a[Trigger] Story reset complete. Updated triggers: " + updated), true);
         return 1;
     }
 

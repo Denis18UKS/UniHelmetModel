@@ -16,6 +16,7 @@ public class StoryTriggerEditScreen extends Screen {
     private final StoryTriggerEditorScreen.Entry entry;
 
     private TextFieldWidget nameField;
+    private TextFieldWidget commandsField;
     private boolean visibleValue;
     private boolean enabledValue;
     private boolean oneShotValue;
@@ -36,39 +37,44 @@ public class StoryTriggerEditScreen extends Screen {
     @Override
     protected void init() {
         clearChildren();
-        int panelWidth = Math.min(250, this.width - 20);
+        int panelWidth = Math.min(280, this.width - 20);
         int left = this.width / 2 - panelWidth / 2;
-        int top = this.height / 2 - 74;
+        int top = this.height / 2 - 88;
 
         nameField = new TextFieldWidget(this.textRenderer, left, top, panelWidth, 18, Text.literal("Trigger Name"));
         nameField.setMaxLength(128);
         nameField.setText(entry.name);
         addSelectableChild(nameField);
 
+        commandsField = new TextFieldWidget(this.textRenderer, left, top + 22, panelWidth, 18, Text.literal("Command(s)"));
+        commandsField.setMaxLength(512);
+        commandsField.setText(entry.commands == null ? "" : entry.commands);
+        addSelectableChild(commandsField);
+
         addDrawableChild(ButtonWidget.builder(buttonText("Visible", visibleValue), button -> {
             visibleValue = !visibleValue;
             button.setMessage(buttonText("Visible", visibleValue));
-        }).dimensions(left, top + 24, 80, 18).build());
+        }).dimensions(left, top + 46, 90, 18).build());
 
         addDrawableChild(ButtonWidget.builder(buttonText("Enabled", enabledValue), button -> {
             enabledValue = !enabledValue;
             button.setMessage(buttonText("Enabled", enabledValue));
-        }).dimensions(left + 85, top + 24, 80, 18).build());
+        }).dimensions(left + 95, top + 46, 90, 18).build());
 
         addDrawableChild(ButtonWidget.builder(buttonText("OneShot", oneShotValue), button -> {
             oneShotValue = !oneShotValue;
             button.setMessage(buttonText("OneShot", oneShotValue));
-        }).dimensions(left + 170, top + 24, 80, 18).build());
+        }).dimensions(left + 190, top + 46, 90, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> submit(false))
-                .dimensions(left, top + 54, 90, 18).build());
+                .dimensions(left, top + 72, 90, 18).build());
 
         ButtonWidget deleteButton = addDrawableChild(ButtonWidget.builder(Text.literal("Delete"), b -> submit(true))
-                .dimensions(left + 95, top + 54, 70, 18).build());
+                .dimensions(left + 95, top + 72, 70, 18).build());
         deleteButton.active = !entry.originalName.isBlank();
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
-                .dimensions(left + 170, top + 54, 80, 18).build());
+                .dimensions(left + 170, top + 72, 80, 18).build());
     }
 
     private void submit(boolean deleteRequested) {
@@ -76,6 +82,7 @@ public class StoryTriggerEditScreen extends Screen {
         entry.visible = visibleValue;
         entry.enabled = enabledValue;
         entry.oneShot = oneShotValue;
+        entry.commands = commandsField == null ? "" : commandsField.getText().trim();
 
         if (!ClientPlayNetworking.canSend(SubmitStoryTriggerEditorPayload.ID)) {
             return;
@@ -86,6 +93,7 @@ public class StoryTriggerEditScreen extends Screen {
                 entry.visible,
                 entry.enabled,
                 entry.oneShot,
+                entry.commands,
                 entry.anchorName,
                 deleteRequested
         ));
@@ -113,7 +121,9 @@ public class StoryTriggerEditScreen extends Screen {
         int top = this.height / 2 - 92;
         context.drawCenteredTextWithShadow(this.textRenderer, "Trigger Edit | " + modeName + " | " + modeKey, cx, top, 0xFFFFFF);
         context.drawCenteredTextWithShadow(this.textRenderer, "Position: " + positionSummary, cx, top + 11, 0xB8B8B8);
+        context.drawCenteredTextWithShadow(this.textRenderer, "Command(s): /tp ... ;; /say ...", cx, top + 22, 0xD6D6A0);
         nameField.render(context, mouseX, mouseY, delta);
+        commandsField.render(context, mouseX, mouseY, delta);
     }
 
     @Override

@@ -12,6 +12,7 @@ public record SubmitStoryTriggerEditorPayload(
         boolean visible,
         boolean enabled,
         boolean oneShot,
+        String commands,
         String anchorName,
         boolean deleteRequested
 ) implements CustomPayload {
@@ -23,7 +24,7 @@ public record SubmitStoryTriggerEditorPayload(
 
     public SubmitStoryTriggerEditorPayload(RegistryByteBuf buf) {
         this(buf.readString(), buf.readString(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-                buf.readString(), buf.readBoolean());
+                buf.readString(), buf.readString(), buf.readBoolean());
     }
 
     public void write(RegistryByteBuf buf) {
@@ -32,6 +33,7 @@ public record SubmitStoryTriggerEditorPayload(
         buf.writeBoolean(visible);
         buf.writeBoolean(enabled);
         buf.writeBoolean(oneShot);
+        buf.writeString(commands);
         buf.writeString(anchorName);
         buf.writeBoolean(deleteRequested);
     }

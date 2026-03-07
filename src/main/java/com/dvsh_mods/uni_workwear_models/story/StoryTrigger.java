@@ -18,12 +18,13 @@ public class StoryTrigger {
     private boolean oneShot;
     private boolean consumed;
     private String dialogName;
+    private String commands;
     private final BlockPos min;
     private final BlockPos max;
     private final List<BlockPos> routePoints;
 
     public StoryTrigger(String name, StoryTriggerMode mode, boolean visible, boolean enabled, boolean oneShot, boolean consumed,
-                        String dialogName, BlockPos min, BlockPos max, List<BlockPos> routePoints) {
+                        String dialogName, String commands, BlockPos min, BlockPos max, List<BlockPos> routePoints) {
         this.name = normalize(name);
         this.mode = mode;
         this.visible = visible;
@@ -31,13 +32,14 @@ public class StoryTrigger {
         this.oneShot = oneShot;
         this.consumed = consumed;
         this.dialogName = normalize(dialogName);
+        this.commands = normalizeCommands(commands);
         this.min = min.toImmutable();
         this.max = max.toImmutable();
         this.routePoints = new ArrayList<>(routePoints);
     }
 
     public static StoryTrigger point(String name, BlockPos pos) {
-        return new StoryTrigger(name, StoryTriggerMode.POINT, true, true, false, false, "", pos, pos, List.of(pos));
+        return new StoryTrigger(name, StoryTriggerMode.POINT, true, true, false, false, "", "", pos, pos, List.of(pos));
     }
 
     public static StoryTrigger area(String name, BlockPos first, BlockPos second) {
@@ -49,7 +51,7 @@ public class StoryTrigger {
                 Math.max(first.getX(), second.getX()),
                 Math.max(first.getY(), second.getY()),
                 Math.max(first.getZ(), second.getZ()));
-        return new StoryTrigger(name, StoryTriggerMode.AREA, true, true, false, false, "", min, max, List.of(min, max));
+        return new StoryTrigger(name, StoryTriggerMode.AREA, true, true, false, false, "", "", min, max, List.of(min, max));
     }
 
     public static StoryTrigger route(String name, List<BlockPos> points) {
@@ -68,11 +70,11 @@ public class StoryTrigger {
                     Math.max(max.getY(), point.getY()),
                     Math.max(max.getZ(), point.getZ()));
         }
-        return new StoryTrigger(name, StoryTriggerMode.ROUTE, true, true, false, false, "", min, max, points);
+        return new StoryTrigger(name, StoryTriggerMode.ROUTE, true, true, false, false, "", "", min, max, points);
     }
 
-    public StoryTrigger withEditorFields(String newName, String newDialogName, boolean newVisible, boolean newEnabled, boolean newOneShot) {
-        return new StoryTrigger(newName, mode, newVisible, newEnabled, newOneShot, false, newDialogName, min, max, routePoints);
+    public StoryTrigger withEditorFields(String newName, String newDialogName, boolean newVisible, boolean newEnabled, boolean newOneShot, String newCommands) {
+        return new StoryTrigger(newName, mode, newVisible, newEnabled, newOneShot, false, newDialogName, newCommands, min, max, routePoints);
     }
 
     public String name() {
@@ -123,6 +125,18 @@ public class StoryTrigger {
         this.dialogName = normalize(dialogName);
     }
 
+    public String commands() {
+        return commands;
+    }
+
+    public void setCommands(String commands) {
+        this.commands = normalizeCommands(commands);
+    }
+
+    public boolean hasCommands() {
+        return !commands.isBlank();
+    }
+
     public BlockPos min() {
         return min;
     }
@@ -164,6 +178,7 @@ public class StoryTrigger {
         nbt.putBoolean("oneShot", oneShot);
         nbt.putBoolean("consumed", consumed);
         nbt.putString("dialogName", dialogName);
+        nbt.putString("commands", commands);
         nbt.putInt("minX", min.getX());
         nbt.putInt("minY", min.getY());
         nbt.putInt("minZ", min.getZ());
@@ -191,6 +206,7 @@ public class StoryTrigger {
         boolean oneShot = nbt.contains("oneShot", NbtElement.BYTE_TYPE) && nbt.getBoolean("oneShot");
         boolean consumed = nbt.contains("consumed", NbtElement.BYTE_TYPE) && nbt.getBoolean("consumed");
         String dialogName = nbt.contains("dialogName", NbtElement.STRING_TYPE) ? nbt.getString("dialogName") : "";
+        String commands = nbt.contains("commands", NbtElement.STRING_TYPE) ? nbt.getString("commands") : "";
         BlockPos min = new BlockPos(nbt.getInt("minX"), nbt.getInt("minY"), nbt.getInt("minZ"));
         BlockPos max = new BlockPos(nbt.getInt("maxX"), nbt.getInt("maxY"), nbt.getInt("maxZ"));
 
@@ -200,10 +216,14 @@ public class StoryTrigger {
             NbtCompound pointNbt = list.getCompound(i);
             routePoints.add(new BlockPos(pointNbt.getInt("x"), pointNbt.getInt("y"), pointNbt.getInt("z")));
         }
-        return new StoryTrigger(name, mode, visible, enabled, oneShot, consumed, dialogName, min, max, routePoints);
+        return new StoryTrigger(name, mode, visible, enabled, oneShot, consumed, dialogName, commands, min, max, routePoints);
     }
 
     public static String normalize(String name) {
         return name == null ? "" : name.trim().toLowerCase();
+    }
+
+    private static String normalizeCommands(String raw) {
+        return raw == null ? "" : raw.trim();
     }
 }

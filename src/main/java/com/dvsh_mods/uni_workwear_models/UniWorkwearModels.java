@@ -145,6 +145,7 @@ public class UniWorkwearModels implements ModInitializer {
                         payload.visible(),
                         payload.enabled(),
                         payload.oneShot(),
+                        payload.commands(),
                         payload.anchorName(),
                         payload.deleteRequested())));
 

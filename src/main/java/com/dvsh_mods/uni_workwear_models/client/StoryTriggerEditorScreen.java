@@ -47,7 +47,8 @@ public class StoryTriggerEditorScreen extends Screen {
                     enabled,
                     oneShot,
                     this.positionSummary,
-                    safe(originalName)
+                    safe(originalName),
+                    ""
             ));
         }
     }
@@ -128,7 +129,8 @@ public class StoryTriggerEditorScreen extends Screen {
         else if ("AREA".equals(currentModeKey)) currentModeKey = "ROUTE";
         else currentModeKey = "POINT";
         if (entriesFor(currentModeKey).isEmpty()) {
-            entriesFor(currentModeKey).add(new Entry("", "new_" + currentModeKey.toLowerCase(), true, true, false, positionSummary, defaultAnchorForMode(currentModeKey)));
+            entriesFor(currentModeKey).add(new Entry("", "new_" + currentModeKey.toLowerCase(), true, true, false, positionSummary, defaultAnchorForMode(currentModeKey), ""));
+            entriesFor(currentModeKey).getFirst().commands = "";
         }
         page = 0;
         init();
@@ -138,7 +140,8 @@ public class StoryTriggerEditorScreen extends Screen {
         List<Entry> entries = entriesFor(currentModeKey);
         String name = uniqueName(entries, "new_" + currentModeKey.toLowerCase());
         String anchor = defaultAnchorForMode(currentModeKey);
-        entries.add(new Entry("", name, true, true, false, positionSummary, anchor));
+        entries.add(new Entry("", name, true, true, false, positionSummary, anchor, ""));
+        entries.getLast().commands = "";
         page = maxPage(entries.size());
         init();
     }
@@ -162,6 +165,7 @@ public class StoryTriggerEditorScreen extends Screen {
                 last.visible,
                 last.enabled,
                 last.oneShot,
+                last.commands,
                 last.anchorName,
                 true
         ));
@@ -244,7 +248,7 @@ public class StoryTriggerEditorScreen extends Screen {
             return;
         }
         for (String token : raw.split(";;")) {
-            String[] parts = token.split("\\|", 6);
+            String[] parts = token.split("\\|", 7);
             if (parts.length < 6) continue;
             target.add(new Entry(
                     unescape(parts[0]),
@@ -253,7 +257,8 @@ public class StoryTriggerEditorScreen extends Screen {
                     "1".equals(parts[3]),
                     "1".equals(parts[4]),
                     unescape(parts[5]),
-                    unescape(parts[0])
+                    unescape(parts[0]),
+                    parts.length >= 7 ? unescape(parts[6]) : ""
             ));
         }
     }
@@ -297,8 +302,9 @@ public class StoryTriggerEditorScreen extends Screen {
         boolean visible;
         boolean enabled;
         boolean oneShot;
+        String commands;
 
-        Entry(String originalName, String name, boolean visible, boolean enabled, boolean oneShot, String positionSummary, String anchorName) {
+        Entry(String originalName, String name, boolean visible, boolean enabled, boolean oneShot, String positionSummary, String anchorName, String commands) {
             this.originalName = safe(originalName);
             this.name = safe(name);
             this.visible = visible;
@@ -306,6 +312,7 @@ public class StoryTriggerEditorScreen extends Screen {
             this.oneShot = oneShot;
             this.positionSummary = safe(positionSummary);
             this.anchorName = safe(anchorName);
+            this.commands = safe(commands);
         }
     }
 }

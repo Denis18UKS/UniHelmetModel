@@ -84,6 +84,7 @@ public final class StoryTriggerPlacer {
 
     public static void saveEditor(ServerPlayerEntity player, String originalName, String newName,
                                   boolean visible, boolean enabled, boolean oneShot,
+                                  String commands,
                                   String anchorName, boolean deleteRequested) {
         ServerWorld world = player.getServerWorld();
         StoryTriggerState triggerState = StoryTriggerState.get(world);
@@ -123,7 +124,7 @@ public final class StoryTriggerPlacer {
             return;
         }
 
-        StoryTrigger updated = base.withEditorFields(normalizedName, base.dialogName(), visible, enabled, oneShot);
+        StoryTrigger updated = base.withEditorFields(normalizedName, base.dialogName(), visible, enabled, oneShot, commands);
         if (originalName != null && !originalName.isBlank() && !StoryTrigger.normalize(originalName).equals(normalizedName)) {
             triggerState.remove(originalName);
         }
@@ -210,7 +211,8 @@ public final class StoryTriggerPlacer {
                     (trigger.visible() ? "1" : "0") + "|" +
                     (trigger.enabled() ? "1" : "0") + "|" +
                     (trigger.oneShot() ? "1" : "0") + "|" +
-                    escape(trigger.positionSummary()));
+                    escape(trigger.positionSummary()) + "|" +
+                    escape(trigger.commands()));
         }
         return String.join(";;", tokens);
     }
