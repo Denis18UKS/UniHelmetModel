@@ -84,7 +84,7 @@ public class StoryDialogEditorScreen extends Screen {
             init();
         }).dimensions(left, top, 134, 18).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("P+"), b -> addPhase())
+        addDrawableChild(ButtonWidget.builder(Text.literal("P+"), b -> openAddPhaseScreen())
                 .dimensions(left + 136, top, 30, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("P-"), b -> removeActivePhase())
@@ -154,10 +154,6 @@ public class StoryDialogEditorScreen extends Screen {
             if (activePhase.equals(entry.phase)) {
                 result.add(entry);
             }
-        }
-        if (result.isEmpty()) {
-            result.add(new Entry(activePhase, uniqueName(triggerName + "_dialog", activePhase), "", triggerName));
-            allEntries.add(result.getFirst());
         }
         return result;
     }
@@ -259,13 +255,23 @@ public class StoryDialogEditorScreen extends Screen {
         close();
     }
 
-    private void addPhase() {
-        String base = "phase";
-        int index = 1;
-        String name = base + "_" + index;
-        while (phases.contains(name)) {
-            index++;
-            name = base + "_" + index;
+    private void openAddPhaseScreen() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryDialogPhaseNameScreen(this));
+        }
+    }
+
+    void addPhaseNamed(String rawName) {
+        String name = normalize(rawName);
+        if (name.isBlank()) {
+            return;
+        }
+        if (phases.contains(name)) {
+            activePhase = name;
+            page = 0;
+            init();
+            return;
         }
         phases.add(name);
         activePhase = name;
@@ -273,7 +279,14 @@ public class StoryDialogEditorScreen extends Screen {
             ClientPlayNetworking.send(new SubmitStoryDialogEditorPayload(ADD_PHASE_OP, name, "", false));
         }
         page = 0;
-        init();
+        openPhaseDialogPicker(name);
+    }
+
+    private void openPhaseDialogPicker(String phase) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryDialogPhaseDialogSelectScreen(this, phase));
+        }
     }
 
     private void removeActivePhase() {
@@ -489,5 +502,55 @@ public class StoryDialogEditorScreen extends Screen {
     }
 
     static record PaletteColor(String label, int color) {
+    }
+
+    List<String> allDialogTemplates() {
+        Set<String> names = new LinkedHashSet<>();
+        for (Entry entry : allEntries) {
+            if (!entry.name.isBlank()) {
+                names.add(entry.name);
+            }
+        }
+        return new ArrayList<>(names);
+    }
+
+    Set<String> phaseDialogNames(String phase) {
+        Set<String> names = new LinkedHashSet<>();
+        for (Entry entry : allEntries) {
+            if (entry.phase.equals(phase) && !entry.name.isBlank()) {
+                names.add(entry.name);
+            }
+        }
+        return names;
+    }
+
+    void applyPhaseDialogSelection(String phase, Set<String> selectedNames) {
+        String normalizedPhase = normalize(phase);
+        Set<String> normalizedNames = new LinkedHashSet<>();
+        for (String raw : selectedNames) {
+            String name = normalize(raw);
+            if (!name.isBlank()) {
+                normalizedNames.add(name);
+            }
+        }
+        allEntries.removeIf(entry -> entry.phase.equals(normalizedPhase) && !normalizedNames.contains(entry.name));
+        for (String name : normalizedNames) {
+            if (containsName(name, normalizedPhase)) {
+                continue;
+            }
+            Entry template = null;
+            for (Entry entry : allEntries) {
+                if (entry.name.equals(name)) {
+                    template = entry;
+                    break;
+                }
+            }
+            String serialized = template == null ? "" : template.serialized;
+            String bound = template == null ? triggerName : template.boundTrigger;
+            allEntries.add(new Entry(normalizedPhase, name, serialized, bound));
+        }
+        activePhase = normalizedPhase;
+        page = 0;
+        init();
     }
 }
