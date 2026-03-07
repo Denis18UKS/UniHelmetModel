@@ -41,7 +41,7 @@ public class StoryDialogPhaseDialogSelectScreen extends Screen {
         for (int i = from; i < to; i++) {
             String name = dialogNames.get(i);
             boolean on = selected.contains(name);
-            addDrawableChild(ButtonWidget.builder(Text.literal((on ? "[x] " : "[ ] ") + name), b -> {
+            addDrawableChild(ButtonWidget.builder(Text.literal("S: " + (on ? "YES" : "NO") + " | " + name), b -> {
                 if (selected.contains(name)) {
                     selected.remove(name);
                 } else {
