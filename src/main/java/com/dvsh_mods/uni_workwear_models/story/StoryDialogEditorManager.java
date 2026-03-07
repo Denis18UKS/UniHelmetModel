@@ -8,9 +8,17 @@ import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public final class StoryDialogEditorManager {
+    private static final String SET_PHASE_OP = "__set_phase__";
+    private static final String ADD_PHASE_OP = "__add_phase__";
+    private static final String DEL_PHASE_OP = "__del_phase__";
+
     private StoryDialogEditorManager() {
     }
 
@@ -20,80 +28,118 @@ public final class StoryDialogEditorManager {
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .orElse(null);
         if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
-            player.sendMessage(Text.literal("В§c[DialogTool] No trigger nearby"), true);
+            player.sendMessage(Text.literal("§c[DialogTool] No trigger nearby"), true);
             return;
         }
 
-        String dialogName = trigger.dialogName().isBlank() ? trigger.name() + "_dialog" : trigger.dialogName();
-        StoryDialog dialog = StoryDialogState.get(world).get(dialogName);
-        String dialogEntries = serializeDialogEntries(world, dialogName);
+        StoryDialogPhaseState phaseState = StoryDialogPhaseState.get(world);
+        String activePhase = phaseState.activePhase();
+        String mappedStorage = phaseState.dialogForTrigger(activePhase, trigger.name());
+        String effectiveStorage = mappedStorage.isBlank() ? trigger.dialogName() : mappedStorage;
+        String fallbackName = trigger.name() + "_dialog";
+        DialogRef activeRef = parseStorageName(effectiveStorage, activePhase, fallbackName);
+
+        StoryDialog dialog = StoryDialogState.get(world).get(activeRef.storageName);
+        String dialogEntries = serializeDialogEntries(world, activePhase, activeRef.dialogName);
         String triggerOptions = serializeAllTriggerOptions(world);
         String triggerCatalog = serializeTriggerCatalog(world);
+        String phaseOptions = serializePhaseOptions(phaseState);
         String animationOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
                 .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
+
         ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(
                 trigger.name(),
-                dialogName,
+                activeRef.dialogName,
                 serialize(dialog),
                 animationOptions,
                 dialogEntries,
                 triggerOptions,
-                triggerCatalog));
+                triggerCatalog,
+                phaseOptions,
+                activePhase));
     }
 
     public static void save(ServerPlayerEntity player, String triggerName, String dialogName, String serializedLines, boolean deleteRequested) {
         ServerWorld world = player.getServerWorld();
         StoryTriggerState triggerState = StoryTriggerState.get(world);
         StoryDialogState dialogState = StoryDialogState.get(world);
-        String normalizedDialog = StoryTrigger.normalize(dialogName.isBlank() ? triggerName + "_dialog" : dialogName);
+        StoryDialogPhaseState phaseState = StoryDialogPhaseState.get(world);
+
+        String normalizedTrigger = StoryTrigger.normalize(triggerName);
+        if (SET_PHASE_OP.equals(normalizedTrigger)) {
+            phaseState.setActivePhase(dialogName);
+            player.sendMessage(Text.literal("§a[DialogTool] Active phase: §f" + phaseState.activePhase()), true);
+            return;
+        }
+        if (ADD_PHASE_OP.equals(normalizedTrigger)) {
+            String phaseName = StoryTrigger.normalize(dialogName);
+            if (phaseName.isBlank()) {
+                return;
+            }
+            phaseState.addPhase(phaseName);
+            player.sendMessage(Text.literal("§a[DialogTool] Phase added: §f" + phaseName), true);
+            return;
+        }
+        if (DEL_PHASE_OP.equals(normalizedTrigger)) {
+            String phaseName = StoryTrigger.normalize(dialogName);
+            if (phaseName.isBlank()) {
+                return;
+            }
+            phaseState.removePhase(phaseName);
+            player.sendMessage(Text.literal("§a[DialogTool] Phase removed: §f" + phaseName), true);
+            return;
+        }
+
+        String fallbackDialogName = triggerName + "_dialog";
+        DialogRef ref = parseDialogName(dialogName, phaseState.activePhase(), fallbackDialogName);
+        String displayName = ref.dialogName;
 
         if (deleteRequested) {
-            boolean removed = dialogState.remove(normalizedDialog);
+            boolean removed = dialogState.remove(ref.storageName);
+            phaseState.unbindDialog(ref.phase, ref.storageName);
             for (StoryTrigger candidate : triggerState.all()) {
-                if (normalizedDialog.equals(candidate.dialogName())) {
+                if (ref.storageName.equals(candidate.dialogName())) {
                     candidate.setDialogName("");
                     triggerState.put(candidate);
                 }
             }
             player.sendMessage(Text.literal(removed
-                    ? "В§a[DialogTool] Dialog deleted: В§f" + normalizedDialog
-                    : "В§e[DialogTool] Dialog not found: В§f" + normalizedDialog), true);
+                    ? "§a[DialogTool] Dialog deleted: §f" + displayName + " §7(" + ref.phase + ")"
+                    : "§e[DialogTool] Dialog not found: §f" + displayName + " §7(" + ref.phase + ")"), true);
             return;
         }
 
         List<StoryDialogLine> lines = deserialize(serializedLines);
         if (lines.isEmpty()) {
-            player.sendMessage(Text.literal("В§c[DialogTool] At least one phrase is required"), true);
+            player.sendMessage(Text.literal("§c[DialogTool] At least one phrase is required"), true);
             return;
         }
 
-        dialogState.put(new StoryDialog(normalizedDialog, lines));
+        dialogState.put(new StoryDialog(ref.storageName, lines));
 
-        if ("-".equals(triggerName)) {
-            for (StoryTrigger candidate : triggerState.all()) {
-                if (normalizedDialog.equals(candidate.dialogName())) {
-                    candidate.setDialogName("");
-                    triggerState.put(candidate);
-                }
-            }
-            player.sendMessage(Text.literal("В§a[DialogTool] Links cleared for: В§f" + normalizedDialog), true);
+        if ("-".equals(normalizedTrigger)) {
+            phaseState.unbindDialog(ref.phase, ref.storageName);
+            player.sendMessage(Text.literal("§a[DialogTool] Links cleared for: §f" + displayName + " §7(" + ref.phase + ")"), true);
             return;
         }
 
-        if (!triggerName.isBlank()) {
-            StoryTrigger trigger = triggerState.get(triggerName);
+        if (!normalizedTrigger.isBlank()) {
+            StoryTrigger trigger = triggerState.get(normalizedTrigger);
             if (trigger == null) {
-                player.sendMessage(Text.literal("В§c[DialogTool] Trigger not found: " + triggerName), true);
+                player.sendMessage(Text.literal("§c[DialogTool] Trigger not found: " + normalizedTrigger), true);
                 return;
             }
-            trigger.setDialogName(normalizedDialog);
-            triggerState.put(trigger);
+            phaseState.bind(ref.phase, trigger.name(), ref.storageName);
+            if (ref.phase.equals(phaseState.activePhase())) {
+                trigger.setDialogName(ref.storageName);
+                triggerState.put(trigger);
+            }
         }
 
-        player.sendMessage(Text.literal("В§a[DialogTool] Dialog saved: В§f" + normalizedDialog), true);
+        player.sendMessage(Text.literal("§a[DialogTool] Dialog saved: §f" + displayName + " §7(" + ref.phase + ")"), true);
     }
 
     public static String serialize(StoryDialog dialog) {
@@ -102,7 +148,7 @@ public final class StoryDialogEditorManager {
         }
         List<String> tokens = new ArrayList<>();
         for (StoryDialogLine line : dialog.lines()) {
-            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()) + "|" + escape(line.triggerLink()) + "|" + escape(line.commands()) + "|" + escape(line.commandTiming()) + "|" + escape(line.delayTiming()));
+            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()) + "|" + escape(line.triggerLink()) + "|" + escape(line.commands()) + "|" + escape(line.commandTiming()) + "|" + escape(line.delayTiming()) + "|" + escape(line.phaseAction()) + "|" + escape(line.phaseName()) + "|" + escape(line.phaseTiming()));
         }
         return String.join(";;", tokens);
     }
@@ -113,7 +159,7 @@ public final class StoryDialogEditorManager {
             return result;
         }
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 12);
+            String[] parts = token.split("\\|", 15);
             if (parts.length < 4) {
                 continue;
             }
@@ -129,11 +175,14 @@ public final class StoryDialogEditorManager {
             String commands = parts.length >= 10 ? unescape(parts[9]) : "";
             String commandTiming = parts.length >= 11 ? unescape(parts[10]) : StoryDialogLine.COMMAND_DURING;
             String delayTiming = parts.length >= 12 ? unescape(parts[11]) : StoryDialogLine.DELAY_AFTER;
-            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, delayTiming));
+            String phaseAction = parts.length >= 13 ? unescape(parts[12]) : StoryDialogLine.PHASE_NONE;
+            String phaseName = parts.length >= 14 ? unescape(parts[13]) : "";
+            String phaseTiming = parts.length >= 15 ? unescape(parts[14]) : StoryDialogLine.PHASE_AFTER;
+            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, delayTiming, phaseAction, phaseName, phaseTiming));
         }
         if (!result.isEmpty()) {
             StoryDialogLine first = result.get(0);
-            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-", first.triggerLink(), first.commands(), first.commandTiming(), first.delayTiming()));
+            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-", first.triggerLink(), first.commands(), first.commandTiming(), first.delayTiming(), first.phaseAction(), first.phaseName(), first.phaseTiming()));
         }
         return result;
     }
@@ -162,45 +211,40 @@ public final class StoryDialogEditorManager {
         return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
     }
 
-    private static String serializeDialogEntries(ServerWorld world, String activeDialogName) {
-        List<String> tokens = new ArrayList<>();
-        StoryDialogState state = StoryDialogState.get(world);
-        state.all().stream()
-                .sorted(Comparator.comparing(StoryDialog::name))
-                .forEach(dialog -> tokens.add(escape(dialog.name()) + "|" + escape(serialize(dialog)) + "|" + escape(findLinkedTriggerNames(world, dialog.name(), activeDialogName))));
-        if (state.get(activeDialogName) == null) {
-            tokens.add(escape(activeDialogName) + "||-");
-        }
-        return String.join(";;", tokens);
-    }
+    private static String serializeDialogEntries(ServerWorld world, String activePhase, String activeDialogName) {
+        StoryDialogState dialogState = StoryDialogState.get(world);
+        StoryDialogPhaseState phaseState = StoryDialogPhaseState.get(world);
 
-    private static String findLinkedTriggerNames(ServerWorld world, String dialogName, String preferredDialogName) {
-        String normalizedDialog = StoryTrigger.normalize(dialogName);
-        String preferred = StoryTrigger.normalize(preferredDialogName);
-        List<String> links = StoryTriggerState.get(world).all().stream()
-                .filter(trigger -> normalizedDialog.equals(trigger.dialogName()))
-                .map(StoryTrigger::name)
-                .distinct()
-                .sorted()
-                .toList();
-        if (links.isEmpty()) {
-            return "-";
+        Map<String, EntryData> entries = new LinkedHashMap<>();
+
+        for (StoryDialog dialog : dialogState.all()) {
+            DialogRef ref = parseStorageName(dialog.name(), activePhase, dialog.name());
+            String key = ref.phase + "|" + ref.dialogName;
+            EntryData data = entries.computeIfAbsent(key, ignored -> new EntryData(ref.dialogName, ref.phase));
+            data.serialized = serialize(dialog);
         }
-        StoryTrigger preferredTrigger = StoryTriggerState.get(world).all().stream()
-                .filter(trigger -> preferred.equals(trigger.dialogName()))
-                .findFirst()
-                .orElse(null);
-        if (preferredTrigger == null || !normalizedDialog.equals(preferredTrigger.dialogName())) {
-            return String.join(",", links);
-        }
-        List<String> reordered = new ArrayList<>();
-        reordered.add(preferredTrigger.name());
-        for (String name : links) {
-            if (!name.equals(preferredTrigger.name())) {
-                reordered.add(name);
+
+        for (String phase : phaseState.phases()) {
+            for (Map.Entry<String, String> binding : phaseState.bindings(phase)) {
+                DialogRef ref = parseStorageName(binding.getValue(), phase, binding.getValue());
+                String key = ref.phase + "|" + ref.dialogName;
+                EntryData data = entries.computeIfAbsent(key, ignored -> new EntryData(ref.dialogName, ref.phase));
+                data.links.add(binding.getKey());
             }
         }
-        return String.join(",", reordered);
+
+        String activeKey = StoryTrigger.normalize(activePhase) + "|" + StoryTrigger.normalize(activeDialogName);
+        entries.computeIfAbsent(activeKey, ignored -> new EntryData(StoryTrigger.normalize(activeDialogName), StoryTrigger.normalize(activePhase)));
+
+        List<String> tokens = new ArrayList<>();
+        entries.values().stream()
+                .sorted(Comparator.comparing((EntryData e) -> e.phase).thenComparing(e -> e.name))
+                .forEach(entry -> tokens.add(
+                        escape(entry.name) + "|" +
+                                escape(entry.serialized) + "|" +
+                                escape(entry.links.isEmpty() ? "-" : String.join(",", entry.links)) + "|" +
+                                escape(entry.phase)));
+        return String.join(";;", tokens);
     }
 
     private static String serializeAllTriggerOptions(ServerWorld world) {
@@ -220,5 +264,71 @@ public final class StoryDialogEditorManager {
                 .sorted(Comparator.comparing((StoryTrigger trigger) -> trigger.mode().name()).thenComparing(StoryTrigger::name))
                 .forEach(trigger -> tokens.add(escape(trigger.name()) + "|" + trigger.mode().name()));
         return String.join(";;", tokens);
+    }
+
+    private static String serializePhaseOptions(StoryDialogPhaseState phaseState) {
+        List<String> phases = new ArrayList<>(phaseState.phases());
+        phases.sort(String::compareToIgnoreCase);
+        if (phases.isEmpty()) {
+            phases.add(StoryDialogPhaseState.DEFAULT_PHASE);
+        }
+        return String.join("|", phases);
+    }
+
+    private static DialogRef parseDialogName(String rawDialogName, String fallbackPhase, String fallbackDialogName) {
+        String raw = rawDialogName == null ? "" : rawDialogName.trim();
+        if (raw.contains("::")) {
+            String[] parts = raw.split("::", 2);
+            String phase = normalizePhase(parts[0], fallbackPhase);
+            String dialog = normalizeDialog(parts.length > 1 ? parts[1] : "", fallbackDialogName);
+            return new DialogRef(phase, dialog, phase + "::" + dialog);
+        }
+        String phase = normalizePhase(fallbackPhase, StoryDialogPhaseState.DEFAULT_PHASE);
+        String dialog = normalizeDialog(raw, fallbackDialogName);
+        return new DialogRef(phase, dialog, phase + "::" + dialog);
+    }
+
+    private static DialogRef parseStorageName(String rawStorageName, String fallbackPhase, String fallbackDialogName) {
+        String raw = rawStorageName == null ? "" : rawStorageName.trim();
+        if (raw.contains("::")) {
+            String[] parts = raw.split("::", 2);
+            String phase = normalizePhase(parts[0], fallbackPhase);
+            String dialog = normalizeDialog(parts.length > 1 ? parts[1] : "", fallbackDialogName);
+            return new DialogRef(phase, dialog, phase + "::" + dialog);
+        }
+        String phase = normalizePhase(fallbackPhase, StoryDialogPhaseState.DEFAULT_PHASE);
+        String dialog = normalizeDialog(raw, fallbackDialogName);
+        return new DialogRef(phase, dialog, phase + "::" + dialog);
+    }
+
+    private static String normalizePhase(String phase, String fallback) {
+        String normalized = StoryTrigger.normalize(phase);
+        if (normalized.isBlank()) {
+            normalized = StoryTrigger.normalize(fallback);
+        }
+        return normalized.isBlank() ? StoryDialogPhaseState.DEFAULT_PHASE : normalized;
+    }
+
+    private static String normalizeDialog(String dialog, String fallback) {
+        String normalized = StoryTrigger.normalize(dialog);
+        if (normalized.isBlank()) {
+            normalized = StoryTrigger.normalize(fallback);
+        }
+        return normalized;
+    }
+
+    private record DialogRef(String phase, String dialogName, String storageName) {
+    }
+
+    private static final class EntryData {
+        private final String name;
+        private final String phase;
+        private String serialized = "";
+        private final Set<String> links = new LinkedHashSet<>();
+
+        private EntryData(String name, String phase) {
+            this.name = name;
+            this.phase = phase;
+        }
     }
 }

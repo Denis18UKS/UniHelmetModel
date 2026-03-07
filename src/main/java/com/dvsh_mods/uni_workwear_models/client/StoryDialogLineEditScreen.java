@@ -37,7 +37,8 @@ public class StoryDialogLineEditScreen extends Screen {
         int y4 = y3 + 22;
         int y5 = y4 + 22;
         int y6 = y5 + 22;
-        int y7 = y6 + 24;
+        int y7 = y6 + 22;
+        int y8 = y7 + 24;
 
         speakerField = new TextFieldWidget(this.textRenderer, left, y1, panelWidth, 18, Text.literal("Speaker"));
         speakerField.setMaxLength(48);
@@ -104,7 +105,28 @@ public class StoryDialogLineEditScreen extends Screen {
                     b.setMessage(Text.literal(StoryDialogContentScreen.commandTimingLabel(row.commandTiming)));
                 }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
 
-        commandsField = new TextFieldWidget(this.textRenderer, left, y6, panelWidth, 18, Text.literal("Commands (;; separator)"));
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(StoryDialogContentScreen.phaseActionLabel(row.phaseAction)),
+                b -> {
+                    row.phaseAction = StoryDialogContentScreen.cyclePhaseAction(row.phaseAction);
+                    b.setMessage(Text.literal(StoryDialogContentScreen.phaseActionLabel(row.phaseAction)));
+                }).dimensions(left, y6, half, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.phaseLabel(row.phaseIndex)),
+                b -> {
+                    row.phaseIndex = (row.phaseIndex + 1) % parent.phaseCount();
+                    b.setMessage(Text.literal(parent.phaseLabel(row.phaseIndex)));
+                }).dimensions(left + half + gap, y6, panelWidth - half - gap, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(StoryDialogContentScreen.phaseTimingLabel(row.phaseTiming)),
+                b -> {
+                    row.phaseTiming = StoryDialogContentScreen.cyclePhaseTiming(row.phaseTiming);
+                    b.setMessage(Text.literal(StoryDialogContentScreen.phaseTimingLabel(row.phaseTiming)));
+                }).dimensions(left, y7, panelWidth, 18).build());
+
+        commandsField = new TextFieldWidget(this.textRenderer, left, y7 + 22, panelWidth, 18, Text.literal("Commands (;; separator)"));
         commandsField.setMaxLength(512);
         commandsField.setText(row.commands == null ? "" : row.commands);
         addSelectableChild(commandsField);
@@ -116,12 +138,14 @@ public class StoryDialogLineEditScreen extends Screen {
             row.delayTiming = StoryDialogContentScreen.normalizeDelayTiming(row.delayTiming);
             row.commands = commandsField.getText().trim();
             row.commandTiming = StoryDialogContentScreen.normalizeCommandTiming(row.commandTiming);
+            row.phaseAction = StoryDialogContentScreen.normalizePhaseAction(row.phaseAction);
+            row.phaseTiming = StoryDialogContentScreen.normalizePhaseTiming(row.phaseTiming);
             parent.normalizeOrders();
             close();
-        }).dimensions(left + panelWidth - 146, y7, 70, 18).build());
+        }).dimensions(left + panelWidth - 146, y8, 70, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
-                .dimensions(left + panelWidth - 72, y7, 70, 18).build());
+                .dimensions(left + panelWidth - 72, y8, 70, 18).build());
     }
 
     @Override

@@ -44,7 +44,10 @@ public final class StoryTriggerRuntime {
             if (trigger.oneShot() && trigger.consumed()) {
                 continue;
             }
-            if (trigger.dialogName().isBlank() && !trigger.hasCommands()) {
+            StoryDialogPhaseState phaseState = StoryDialogPhaseState.get(world);
+            String phaseDialogName = phaseState.dialogForTrigger(phaseState.activePhase(), trigger.name());
+            String effectiveDialogName = phaseDialogName.isBlank() ? trigger.dialogName() : phaseDialogName;
+            if (effectiveDialogName.isBlank() && !trigger.hasCommands()) {
                 continue;
             }
 
@@ -64,11 +67,11 @@ public final class StoryTriggerRuntime {
 
                 boolean commandsRan = executeTriggerCommands(server, player, trigger);
                 boolean dialogStarted = false;
-                if (!trigger.dialogName().isBlank()) {
+                if (!effectiveDialogName.isBlank()) {
                     if (CutsceneDirector.isPlaying()) {
                         StoryDebugState.debug(world, "Dialog skipped: another dialog is currently playing");
                     } else {
-                        StoryDialogRuntime.PlayResult result = StoryDialogRuntime.playNamedDialog(world, trigger.dialogName());
+                        StoryDialogRuntime.PlayResult result = StoryDialogRuntime.playNamedDialog(world, effectiveDialogName);
                         StoryDebugState.debug(world, "Dialog result for trigger " + trigger.name() + ": " + result);
                         dialogStarted = result == StoryDialogRuntime.PlayResult.STARTED;
                     }

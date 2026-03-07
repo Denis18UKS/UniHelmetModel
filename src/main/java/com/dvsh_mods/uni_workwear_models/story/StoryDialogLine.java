@@ -2,12 +2,18 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.minecraft.nbt.NbtCompound;
 
-public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
+public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming, String phaseAction, String phaseName, String phaseTiming) {
     public static final String COMMAND_BEFORE = "before";
     public static final String COMMAND_DURING = "during";
     public static final String COMMAND_AFTER = "after";
     public static final String DELAY_BEFORE = "before";
     public static final String DELAY_AFTER = "after";
+    public static final String PHASE_NONE = "none";
+    public static final String PHASE_ON = "on";
+    public static final String PHASE_OFF = "off";
+    public static final String PHASE_BEFORE = "before";
+    public static final String PHASE_DURING = "during";
+    public static final String PHASE_AFTER = "after";
 
     public StoryDialogLine {
         speaker = speaker == null ? "" : speaker.trim();
@@ -21,10 +27,17 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         commands = commands == null ? "" : commands.trim();
         commandTiming = normalizeCommandTiming(commandTiming);
         delayTiming = normalizeDelayTiming(delayTiming);
+        phaseAction = normalizePhaseAction(phaseAction);
+        phaseName = StoryTrigger.normalize(phaseName);
+        phaseTiming = normalizePhaseTiming(phaseTiming);
     }
 
     public StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
-        this(speaker, message, auto, delayTicks, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, DELAY_AFTER);
+        this(speaker, message, auto, delayTicks, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, DELAY_AFTER, PHASE_NONE, "", PHASE_AFTER);
+    }
+
+    public StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
+        this(speaker, message, auto, delayTicks, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, delayTiming, PHASE_NONE, "", PHASE_AFTER);
     }
 
     public static String normalizeCommandTiming(String raw) {
@@ -49,6 +62,28 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         return DELAY_AFTER;
     }
 
+    public static String normalizePhaseAction(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return PHASE_NONE;
+        }
+        String normalized = raw.trim().toLowerCase();
+        if (PHASE_ON.equals(normalized) || PHASE_OFF.equals(normalized)) {
+            return normalized;
+        }
+        return PHASE_NONE;
+    }
+
+    public static String normalizePhaseTiming(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return PHASE_AFTER;
+        }
+        String normalized = raw.trim().toLowerCase();
+        if (PHASE_BEFORE.equals(normalized) || PHASE_DURING.equals(normalized)) {
+            return normalized;
+        }
+        return PHASE_AFTER;
+    }
+
     public NbtCompound toNbt() {
         NbtCompound nbt = new NbtCompound();
         nbt.putString("speaker", speaker);
@@ -63,6 +98,9 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         nbt.putString("commands", commands);
         nbt.putString("commandTiming", commandTiming);
         nbt.putString("delayTiming", delayTiming);
+        nbt.putString("phaseAction", phaseAction);
+        nbt.putString("phaseName", phaseName);
+        nbt.putString("phaseTiming", phaseTiming);
         return nbt;
     }
 
@@ -79,7 +117,10 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
                 nbt.contains("triggerLink") ? nbt.getString("triggerLink") : "-",
                 nbt.contains("commands") ? nbt.getString("commands") : "",
                 nbt.contains("commandTiming") ? nbt.getString("commandTiming") : COMMAND_DURING,
-                nbt.contains("delayTiming") ? nbt.getString("delayTiming") : DELAY_AFTER
+                nbt.contains("delayTiming") ? nbt.getString("delayTiming") : DELAY_AFTER,
+                nbt.contains("phaseAction") ? nbt.getString("phaseAction") : PHASE_NONE,
+                nbt.contains("phaseName") ? nbt.getString("phaseName") : "",
+                nbt.contains("phaseTiming") ? nbt.getString("phaseTiming") : PHASE_AFTER
         );
     }
 }

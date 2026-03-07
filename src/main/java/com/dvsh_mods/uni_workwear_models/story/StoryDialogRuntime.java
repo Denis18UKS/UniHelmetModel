@@ -34,13 +34,13 @@ public final class StoryDialogRuntime {
                 continue;
             }
             if (!line.chatGate().isBlank() && !"-".equals(line.chatGate())) {
-                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), 0, line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming(), line.delayTiming());
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), 0, line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming(), line.delayTiming(), line.phaseAction(), line.phaseName(), line.phaseTiming());
                 addedSteps++;
             } else if (line.auto()) {
-                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming(), line.delayTiming());
+                CutsceneDirector.addAuto(line.speaker(), line.color(), line.message(), line.delayTicks(), line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming(), line.delayTiming(), line.phaseAction(), line.phaseName(), line.phaseTiming());
                 addedSteps++;
             } else {
-                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming());
+                CutsceneDirector.addButton(line.speaker(), line.color(), line.message(), line.animationGroup(), line.teleportKey(), line.chatGate(), line.triggerLink(), line.commands(), line.commandTiming(), line.phaseAction(), line.phaseName(), line.phaseTiming());
                 addedSteps++;
             }
         }

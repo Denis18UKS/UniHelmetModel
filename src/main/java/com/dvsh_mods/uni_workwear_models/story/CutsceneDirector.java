@@ -29,7 +29,7 @@ public final class CutsceneDirector {
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming, String phaseAction, String phaseName, String phaseTiming) {
     }
 
     public static void init() {
@@ -84,14 +84,18 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
-        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING, StoryDialogLine.DELAY_AFTER);
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING, StoryDialogLine.DELAY_AFTER, StoryDialogLine.PHASE_NONE, "", StoryDialogLine.PHASE_AFTER);
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
-        addButton(speaker, color, message, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING);
+        addButton(speaker, color, message, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING, StoryDialogLine.PHASE_NONE, "", StoryDialogLine.PHASE_AFTER);
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, delayTiming, StoryDialogLine.PHASE_NONE, "", StoryDialogLine.PHASE_AFTER);
+    }
+
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming, String phaseAction, String phaseName, String phaseTiming) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -104,10 +108,17 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(triggerLink),
                 commands == null ? "" : commands.trim(),
                 StoryDialogLine.normalizeCommandTiming(commandTiming),
-                StoryDialogLine.normalizeDelayTiming(delayTiming)));
+                StoryDialogLine.normalizeDelayTiming(delayTiming),
+                StoryDialogLine.normalizePhaseAction(phaseAction),
+                StoryTrigger.normalize(phaseName),
+                StoryDialogLine.normalizePhaseTiming(phaseTiming)));
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+        addButton(speaker, color, message, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, StoryDialogLine.PHASE_NONE, "", StoryDialogLine.PHASE_AFTER);
+    }
+
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String phaseAction, String phaseName, String phaseTiming) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -120,7 +131,10 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(triggerLink),
                 commands == null ? "" : commands.trim(),
                 StoryDialogLine.normalizeCommandTiming(commandTiming),
-                StoryDialogLine.DELAY_AFTER));
+                StoryDialogLine.DELAY_AFTER,
+                StoryDialogLine.normalizePhaseAction(phaseAction),
+                StoryTrigger.normalize(phaseName),
+                StoryDialogLine.normalizePhaseTiming(phaseTiming)));
     }
 
     public static int size() {
@@ -204,10 +218,12 @@ public final class CutsceneDirector {
         if (StoryDialogLine.COMMAND_BEFORE.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }
+        applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_BEFORE);
         send(world, step.speaker(), step.color(), step.message());
         if (StoryDialogLine.COMMAND_DURING.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }
+        applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_DURING);
 
         if (!step.animationGroup().isBlank()) {
             StoryAnimationRuntime.applySavedGroup(world, step.animationGroup());
@@ -227,6 +243,7 @@ public final class CutsceneDirector {
         if (StoryDialogLine.COMMAND_AFTER.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }
+        applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_AFTER);
 
         if (step.byButton()) {
             waitingButton = true;
@@ -331,6 +348,32 @@ public final class CutsceneDirector {
                 world.getServer().getCommandManager().executeWithPrefix(source, command);
             } catch (Exception ex) {
                 StoryDebugState.debug(world, "Dialog command failed: " + command + " (" + ex.getMessage() + ")");
+            }
+        }
+    }
+
+    private static void applyPhaseIfNeeded(ServerWorld world, Step step, String timing) {
+        if (!timing.equals(step.phaseTiming())) {
+            return;
+        }
+        if (StoryDialogLine.PHASE_NONE.equals(step.phaseAction())) {
+            return;
+        }
+        if (step.phaseName().isBlank()) {
+            return;
+        }
+        StoryDialogPhaseState phaseState = StoryDialogPhaseState.get(world);
+        if (StoryDialogLine.PHASE_ON.equals(step.phaseAction())) {
+            phaseState.setActivePhase(step.phaseName());
+            StoryDebugState.debug(world, "Phase ON: " + step.phaseName());
+            return;
+        }
+        if (StoryDialogLine.PHASE_OFF.equals(step.phaseAction())) {
+            if (phaseState.activePhase().equals(step.phaseName())) {
+                phaseState.setActivePhase(StoryDialogPhaseState.DEFAULT_PHASE);
+                StoryDebugState.debug(world, "Phase OFF -> default: " + step.phaseName());
+            } else {
+                StoryDebugState.debug(world, "Phase OFF ignored (not active): " + step.phaseName());
             }
         }
     }

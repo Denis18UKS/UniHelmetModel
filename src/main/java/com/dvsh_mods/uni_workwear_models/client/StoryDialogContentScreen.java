@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.story.StoryDialogLine;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
 import com.dvsh_mods.uni_workwear_models.story.StoryUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -28,21 +29,26 @@ public class StoryDialogContentScreen extends Screen {
 
     private final String triggerName;
     private final String dialogName;
+    private final String dialogTitle;
     private final List<String> animationOptions = new ArrayList<>();
     private final List<String> triggerOptions = new ArrayList<>();
+    private final List<String> phaseOptions = new ArrayList<>();
     private final List<String> teleportKeys = new ArrayList<>();
     private final List<String> teleportLabels = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private int page;
 
-    public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw, String triggerOptionsRaw) {
+    public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw, String triggerOptionsRaw, String phaseOptionsRaw) {
         super(Text.literal("Dialog Content"));
         this.triggerName = triggerName == null ? "" : triggerName;
         this.dialogName = dialogName == null ? "" : dialogName;
+        this.dialogTitle = this.dialogName.contains("::") ? this.dialogName.split("::", 2)[1] : this.dialogName;
         this.animationOptions.addAll(parseOptions(animationOptionsRaw));
         if (this.animationOptions.isEmpty()) this.animationOptions.add("-");
         this.triggerOptions.addAll(parseOptions(triggerOptionsRaw));
         if (this.triggerOptions.isEmpty()) this.triggerOptions.add("-");
+        this.phaseOptions.addAll(parseOptions(phaseOptionsRaw));
+        if (this.phaseOptions.isEmpty()) this.phaseOptions.add("default");
         this.teleportKeys.addAll(StoryTeleportCatalog.keys());
         this.teleportLabels.addAll(StoryTeleportCatalog.labels());
         if (this.teleportKeys.isEmpty()) {
@@ -51,7 +57,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", "after", 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, 1));
         }
         normalizeOrders();
     }
@@ -89,7 +95,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", "after", rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -172,6 +178,7 @@ public class StoryDialogContentScreen extends Screen {
         if (!rows.isEmpty()) {
             rows.getFirst().auto = true;
             rows.getFirst().chatGate = "-";
+            rows.getFirst().phaseAction = StoryDialogLine.PHASE_NONE;
         }
     }
 
@@ -190,7 +197,8 @@ public class StoryDialogContentScreen extends Screen {
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
                     escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
                     escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)) + "|" +
-                    escape(row.commands) + "|" + escape(row.commandTiming) + "|" + escape(row.delayTiming));
+                    escape(row.commands) + "|" + escape(row.commandTiming) + "|" + escape(row.delayTiming) + "|" +
+                    escape(row.phaseAction) + "|" + escape(selectedPhase(row.phaseIndex)) + "|" + escape(row.phaseTiming));
         }
         return String.join(";;", tokens);
     }
@@ -200,7 +208,7 @@ public class StoryDialogContentScreen extends Screen {
         if (serialized == null || serialized.isBlank()) return;
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 12);
+            String[] parts = token.split("\\|", 15);
             if (parts.length < 4) continue;
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
@@ -210,6 +218,9 @@ public class StoryDialogContentScreen extends Screen {
             String commands = parts.length >= 10 ? unescape(parts[9]) : "";
             String commandTiming = parts.length >= 11 ? normalizeCommandTiming(unescape(parts[10])) : "during";
             String delayTiming = parts.length >= 12 ? normalizeDelayTiming(unescape(parts[11])) : "after";
+            String phaseAction = parts.length >= 13 ? normalizePhaseAction(unescape(parts[12])) : StoryDialogLine.PHASE_NONE;
+            String phaseName = parts.length >= 14 ? unescape(parts[13]) : "";
+            String phaseTiming = parts.length >= 15 ? normalizePhaseTiming(unescape(parts[14])) : StoryDialogLine.PHASE_AFTER;
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -223,6 +234,9 @@ public class StoryDialogContentScreen extends Screen {
                     commands,
                     commandTiming,
                     delayTiming,
+                    phaseAction,
+                    findPhaseIndex(phaseName),
+                    phaseTiming,
                     order++
             ));
         }
@@ -248,6 +262,14 @@ public class StoryDialogContentScreen extends Screen {
         String normalized = key == null ? "-" : key.trim().toLowerCase();
         for (int i = 0; i < triggerOptions.size(); i++) {
             if (triggerOptions.get(i).equals(normalized)) return i;
+        }
+        return 0;
+    }
+
+    private int findPhaseIndex(String phase) {
+        String normalized = phase == null ? "" : phase.trim().toLowerCase();
+        for (int i = 0; i < phaseOptions.size(); i++) {
+            if (phaseOptions.get(i).equals(normalized)) return i;
         }
         return 0;
     }
@@ -316,6 +338,55 @@ public class StoryDialogContentScreen extends Screen {
         return "before".equals(normalizeDelayTiming(value)) ? "D:BEFORE" : "D:AFTER";
     }
 
+    String selectedPhase(int index) {
+        if (index < 0 || index >= phaseOptions.size()) return "default";
+        return phaseOptions.get(index);
+    }
+
+    String phaseLabel(int index) {
+        return "PH:" + truncate(selectedPhase(index), 8);
+    }
+
+    int phaseCount() {
+        return phaseOptions.size();
+    }
+
+    static String normalizePhaseAction(String value) {
+        return StoryDialogLine.normalizePhaseAction(value);
+    }
+
+    static String cyclePhaseAction(String value) {
+        String normalized = normalizePhaseAction(value);
+        if (StoryDialogLine.PHASE_NONE.equals(normalized)) return StoryDialogLine.PHASE_ON;
+        if (StoryDialogLine.PHASE_ON.equals(normalized)) return StoryDialogLine.PHASE_OFF;
+        return StoryDialogLine.PHASE_NONE;
+    }
+
+    static String phaseActionLabel(String value) {
+        String normalized = normalizePhaseAction(value);
+        if (StoryDialogLine.PHASE_ON.equals(normalized)) return "PHASE:ON";
+        if (StoryDialogLine.PHASE_OFF.equals(normalized)) return "PHASE:OFF";
+        return "PHASE:NONE";
+    }
+
+    static String normalizePhaseTiming(String value) {
+        return StoryDialogLine.normalizePhaseTiming(value);
+    }
+
+    static String cyclePhaseTiming(String value) {
+        String normalized = normalizePhaseTiming(value);
+        if (StoryDialogLine.PHASE_BEFORE.equals(normalized)) return StoryDialogLine.PHASE_DURING;
+        if (StoryDialogLine.PHASE_DURING.equals(normalized)) return StoryDialogLine.PHASE_AFTER;
+        return StoryDialogLine.PHASE_BEFORE;
+    }
+
+    static String phaseTimingLabel(String value) {
+        String normalized = normalizePhaseTiming(value);
+        if (StoryDialogLine.PHASE_BEFORE.equals(normalized)) return "PH:BEFORE";
+        if (StoryDialogLine.PHASE_DURING.equals(normalized)) return "PH:DURING";
+        return "PH:AFTER";
+    }
+
     private static int parseInt(String raw, int fallback) {
         try {
             return Integer.parseInt(raw);
@@ -367,7 +438,7 @@ public class StoryDialogContentScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int cx = this.width / 2;
         int top = this.height / 2 - 112;
-        context.drawCenteredTextWithShadow(textRenderer, "Dialog: " + dialogName, cx, top, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, "Dialog: " + dialogTitle, cx, top, 0xFFFFFF);
         context.drawCenteredTextWithShadow(textRenderer, "Click phrase to edit", cx, top + 11, 0xD6D6A0);
     }
 
@@ -389,9 +460,12 @@ public class StoryDialogContentScreen extends Screen {
         String commands;
         String commandTiming;
         String delayTiming;
+        String phaseAction;
+        int phaseIndex;
+        String phaseTiming;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, String phaseAction, int phaseIndex, String phaseTiming, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
@@ -404,6 +478,9 @@ public class StoryDialogContentScreen extends Screen {
             this.commands = commands == null ? "" : commands;
             this.commandTiming = normalizeCommandTiming(commandTiming);
             this.delayTiming = normalizeDelayTiming(delayTiming);
+            this.phaseAction = normalizePhaseAction(phaseAction);
+            this.phaseIndex = phaseIndex;
+            this.phaseTiming = normalizePhaseTiming(phaseTiming);
             this.order = order;
         }
     }
