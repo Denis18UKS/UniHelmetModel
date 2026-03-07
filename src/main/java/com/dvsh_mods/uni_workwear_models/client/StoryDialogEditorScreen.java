@@ -391,7 +391,7 @@ public class StoryDialogEditorScreen extends Screen {
             String name = normalize(unescape(parts[0]));
             String serialized = parts.length > 1 ? unescape(parts[1]) : "";
             String linksRaw = parts.length > 2 ? unescape(parts[2]) : "-";
-            String phase = parts.length > 3 ? normalize(unescape(parts[3])) : activePhase;
+            String phase = parts.length > 3 ? normalize(unescape(parts[3])) : "default";
             if (phase.isBlank()) {
                 phase = "default";
             }

@@ -37,7 +37,7 @@ public final class StoryDialogEditorManager {
         String mappedStorage = phaseState.dialogForTrigger(activePhase, trigger.name());
         String effectiveStorage = mappedStorage.isBlank() ? trigger.dialogName() : mappedStorage;
         String fallbackName = trigger.name() + "_dialog";
-        DialogRef activeRef = parseStorageName(effectiveStorage, activePhase, fallbackName);
+        DialogRef activeRef = parseStorageName(effectiveStorage, StoryDialogPhaseState.DEFAULT_PHASE, fallbackName);
 
         StoryDialog dialog = StoryDialogState.get(world).get(activeRef.storageName);
         String dialogEntries = serializeDialogEntries(world, activePhase, activeRef.dialogName);
@@ -218,7 +218,7 @@ public final class StoryDialogEditorManager {
         Map<String, EntryData> entries = new LinkedHashMap<>();
 
         for (StoryDialog dialog : dialogState.all()) {
-            DialogRef ref = parseStorageName(dialog.name(), activePhase, dialog.name());
+            DialogRef ref = parseStorageName(dialog.name(), StoryDialogPhaseState.DEFAULT_PHASE, dialog.name());
             String key = ref.phase + "|" + ref.dialogName;
             EntryData data = entries.computeIfAbsent(key, ignored -> new EntryData(ref.dialogName, ref.phase));
             data.serialized = serialize(dialog);
