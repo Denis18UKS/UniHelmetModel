@@ -89,6 +89,9 @@ public class StoryDialogEditorScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("P-"), b -> removeActivePhase())
                 .dimensions(left + 168, top, 30, 18).build()).active = phases.size() > 1;
 
+        addDrawableChild(ButtonWidget.builder(Text.literal("S"), b -> openPhaseDialogPicker(activePhase))
+                .dimensions(left + 202, top, 30, 18).build());
+
         List<Entry> entries = currentEntries();
         int from = page * ROWS_PER_PAGE;
         int to = Math.min(entries.size(), from + ROWS_PER_PAGE);
