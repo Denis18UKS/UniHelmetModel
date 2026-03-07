@@ -62,7 +62,8 @@ public final class StoryAnimationEditorManager {
                     row.targetEntity,
                     row.animationName,
                     row.enabled,
-                    row.delaySeconds
+                    row.delaySeconds,
+                    row.command
             ));
         }
         player.sendMessage(Text.literal("§a[AnimationTool] Набор сохранён: §f" + groupName), true);
@@ -95,7 +96,7 @@ public final class StoryAnimationEditorManager {
             int triggerIndex = findIndex(triggerNames, binding.triggerName());
             int entityIndex = findIndex(StoryAnimationCatalog.ENTITY_OPTIONS, binding.targetEntity());
             int animationIndex = findIndex(StoryAnimationCatalog.ANIMATIONS, binding.animationName());
-            rows.add(triggerIndex + "|" + entityIndex + "|" + animationIndex + "|" + (binding.enabled() ? "1" : "0") + "|" + binding.delaySeconds());
+            rows.add(triggerIndex + "|" + entityIndex + "|" + animationIndex + "|" + (binding.enabled() ? "1" : "0") + "|" + binding.delaySeconds() + "|" + escape(binding.command()));
         }
         return String.join(";;", rows);
     }
@@ -106,8 +107,8 @@ public final class StoryAnimationEditorManager {
             return rows;
         }
         for (String token : raw.split(";;")) {
-            String[] parts = token.split("\\|");
-            if (parts.length != 4 && parts.length != 5) {
+            String[] parts = token.split("\\|", 6);
+            if (parts.length != 4 && parts.length != 5 && parts.length != 6) {
                 continue;
             }
             int triggerIndex = parseIndex(parts[0], StoryTriggerStateNames.CURRENT.size());
@@ -118,7 +119,8 @@ public final class StoryAnimationEditorManager {
                     StoryAnimationCatalog.ENTITY_OPTIONS.get(entityIndex),
                     StoryAnimationCatalog.ANIMATIONS.get(animationIndex),
                     "1".equals(parts[3]),
-                    parts.length == 5 ? parseDelay(parts[4]) : 0
+                    parts.length >= 5 ? parseDelay(parts[4]) : 0,
+                    parts.length == 6 ? unescape(parts[5]) : ""
             ));
         }
         return rows;
@@ -167,7 +169,11 @@ public final class StoryAnimationEditorManager {
         return value.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
     }
 
-    private record RowData(String triggerName, String targetEntity, String animationName, boolean enabled, int delaySeconds) {
+    private static String unescape(String value) {
+        return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
+    }
+
+    private record RowData(String triggerName, String targetEntity, String animationName, boolean enabled, int delaySeconds, String command) {
     }
 
     private static final class StoryTriggerStateNames {

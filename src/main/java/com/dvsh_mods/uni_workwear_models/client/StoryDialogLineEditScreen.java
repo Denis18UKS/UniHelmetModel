@@ -14,6 +14,7 @@ public class StoryDialogLineEditScreen extends Screen {
     private TextFieldWidget speakerField;
     private TextFieldWidget messageField;
     private TextFieldWidget delayField;
+    private TextFieldWidget commandsField;
 
     public StoryDialogLineEditScreen(StoryDialogContentScreen parent, int index) {
         super(Text.literal("Dialog Row Edit"));
@@ -35,7 +36,8 @@ public class StoryDialogLineEditScreen extends Screen {
         int y3 = y2 + 22;
         int y4 = y3 + 22;
         int y5 = y4 + 22;
-        int y6 = y5 + 24;
+        int y6 = y5 + 22;
+        int y7 = y6 + 24;
 
         speakerField = new TextFieldWidget(this.textRenderer, left, y1, panelWidth, 18, Text.literal("Speaker"));
         speakerField.setMaxLength(48);
@@ -86,18 +88,32 @@ public class StoryDialogLineEditScreen extends Screen {
                 b -> {
                     row.teleportIndex = (row.teleportIndex + 1) % parent.teleportCount();
                     b.setMessage(Text.literal(parent.teleportLabel(row.teleportIndex)));
-                }).dimensions(left, y5, panelWidth, 18).build());
+                }).dimensions(left, y5, half, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(StoryDialogContentScreen.commandTimingLabel(row.commandTiming)),
+                b -> {
+                    row.commandTiming = StoryDialogContentScreen.cycleCommandTiming(row.commandTiming);
+                    b.setMessage(Text.literal(StoryDialogContentScreen.commandTimingLabel(row.commandTiming)));
+                }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
+
+        commandsField = new TextFieldWidget(this.textRenderer, left, y6, panelWidth, 18, Text.literal("Commands (;; separator)"));
+        commandsField.setMaxLength(512);
+        commandsField.setText(row.commands == null ? "" : row.commands);
+        addSelectableChild(commandsField);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Save"), b -> {
             row.speaker = speakerField.getText().trim();
             row.message = messageField.getText().trim();
             row.delaySeconds = StoryDialogContentScreen.sanitizeDelay(delayField.getText().trim(), row.auto);
+            row.commands = commandsField.getText().trim();
+            row.commandTiming = StoryDialogContentScreen.normalizeCommandTiming(row.commandTiming);
             parent.normalizeOrders();
             close();
-        }).dimensions(left + panelWidth - 146, y6, 70, 18).build());
+        }).dimensions(left + panelWidth - 146, y7, 70, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
-                .dimensions(left + panelWidth - 72, y6, 70, 18).build());
+                .dimensions(left + panelWidth - 72, y7, 70, 18).build());
     }
 
     @Override
@@ -117,6 +133,7 @@ public class StoryDialogLineEditScreen extends Screen {
         speakerField.render(context, mouseX, mouseY, delta);
         messageField.render(context, mouseX, mouseY, delta);
         delayField.render(context, mouseX, mouseY, delta);
+        commandsField.render(context, mouseX, mouseY, delta);
     }
 
     @Override

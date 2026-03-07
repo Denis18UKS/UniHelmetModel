@@ -2,7 +2,11 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.minecraft.nbt.NbtCompound;
 
-public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
+public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+    public static final String COMMAND_BEFORE = "before";
+    public static final String COMMAND_DURING = "during";
+    public static final String COMMAND_AFTER = "after";
+
     public StoryDialogLine {
         speaker = speaker == null ? "" : speaker.trim();
         message = message == null ? "" : message.trim();
@@ -12,6 +16,19 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         teleportKey = StoryTrigger.normalize(teleportKey);
         chatGate = StoryTrigger.normalize(chatGate);
         triggerLink = StoryTrigger.normalize(triggerLink);
+        commands = commands == null ? "" : commands.trim();
+        commandTiming = normalizeCommandTiming(commandTiming);
+    }
+
+    public static String normalizeCommandTiming(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return COMMAND_DURING;
+        }
+        String normalized = raw.trim().toLowerCase();
+        if (COMMAND_BEFORE.equals(normalized) || COMMAND_AFTER.equals(normalized)) {
+            return normalized;
+        }
+        return COMMAND_DURING;
     }
 
     public NbtCompound toNbt() {
@@ -25,6 +42,8 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         nbt.putString("teleportKey", teleportKey);
         nbt.putString("chatGate", chatGate);
         nbt.putString("triggerLink", triggerLink);
+        nbt.putString("commands", commands);
+        nbt.putString("commandTiming", commandTiming);
         return nbt;
     }
 
@@ -38,7 +57,9 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
                 nbt.contains("animationGroup") ? nbt.getString("animationGroup") : "",
                 nbt.contains("teleportKey") ? nbt.getString("teleportKey") : "-",
                 nbt.contains("chatGate") ? nbt.getString("chatGate") : "-",
-                nbt.contains("triggerLink") ? nbt.getString("triggerLink") : "-"
+                nbt.contains("triggerLink") ? nbt.getString("triggerLink") : "-",
+                nbt.contains("commands") ? nbt.getString("commands") : "",
+                nbt.contains("commandTiming") ? nbt.getString("commandTiming") : COMMAND_DURING
         );
     }
 }

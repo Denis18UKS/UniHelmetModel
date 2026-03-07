@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
@@ -84,10 +85,16 @@ public final class StoryAnimationRuntime {
                             binding.targetEntity(),
                             binding.animationName(),
                             true,
-                            binding.delaySeconds()))
+                            binding.delaySeconds(),
+                            binding.command()))
                     .toList();
             if (!entityBindings.isEmpty()) {
                 appliedState.replaceForEntity(entityName, entityBindings);
+            }
+        }
+        for (StoryAnimationBinding binding : bindings) {
+            if (binding.enabled()) {
+                executeBindingCommand(world, binding);
             }
         }
 
@@ -95,5 +102,31 @@ public final class StoryAnimationRuntime {
     }
 
     private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {
+    }
+
+    private static void executeBindingCommand(ServerWorld world, StoryAnimationBinding binding) {
+        String raw = binding.command();
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        ServerCommandSource source = world.getServer().getCommandSource().withWorld(world).withLevel(4).withSilent();
+        String[] commands = raw.split(";;");
+        for (String token : commands) {
+            String command = token.trim();
+            if (command.isEmpty()) {
+                continue;
+            }
+            if (command.startsWith("/")) {
+                command = command.substring(1).trim();
+            }
+            if (command.isEmpty()) {
+                continue;
+            }
+            try {
+                world.getServer().getCommandManager().executeWithPrefix(source, command);
+            } catch (Exception ex) {
+                StoryDebugState.debug(world, "Animation command failed [" + binding.name() + "]: " + command + " (" + ex.getMessage() + ")");
+            }
+        }
     }
 }

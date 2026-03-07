@@ -9,7 +9,8 @@ public record StoryAnimationBinding(
         String targetEntity,
         String animationName,
         boolean enabled,
-        int delaySeconds
+        int delaySeconds,
+        String command
 ) {
     public StoryAnimationBinding {
         name = StoryTrigger.normalize(name);
@@ -18,6 +19,7 @@ public record StoryAnimationBinding(
         targetEntity = targetEntity == null ? "" : targetEntity.trim().toLowerCase();
         animationName = animationName == null ? "" : animationName.trim();
         delaySeconds = Math.max(0, delaySeconds);
+        command = command == null ? "" : command.trim();
     }
 
     public NbtCompound toNbt() {
@@ -29,6 +31,7 @@ public record StoryAnimationBinding(
         nbt.putString("animationName", animationName);
         nbt.putBoolean("enabled", enabled);
         nbt.putInt("delaySeconds", delaySeconds);
+        nbt.putString("command", command);
         return nbt;
     }
 
@@ -40,7 +43,8 @@ public record StoryAnimationBinding(
                 nbt.getString("targetEntity"),
                 nbt.getString("animationName"),
                 !nbt.contains("enabled") || nbt.getBoolean("enabled"),
-                nbt.contains("delaySeconds") ? nbt.getInt("delaySeconds") : 0
+                nbt.contains("delaySeconds") ? nbt.getInt("delaySeconds") : 0,
+                nbt.contains("command") ? nbt.getString("command") : ""
         );
     }
 }

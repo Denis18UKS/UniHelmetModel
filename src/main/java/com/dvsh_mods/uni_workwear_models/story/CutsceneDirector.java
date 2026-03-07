@@ -3,6 +3,7 @@ package com.dvsh_mods.uni_workwear_models.story;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,7 +28,7 @@ public final class CutsceneDirector {
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
     }
 
     public static void init() {
@@ -82,6 +83,14 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING);
+    }
+
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
+        addButton(speaker, color, message, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING);
+    }
+
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -91,10 +100,12 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(animationGroup),
                 StoryTrigger.normalize(teleportKey),
                 StoryTrigger.normalize(chatGate),
-                StoryTrigger.normalize(triggerLink)));
+                StoryTrigger.normalize(triggerLink),
+                commands == null ? "" : commands.trim(),
+                StoryDialogLine.normalizeCommandTiming(commandTiming)));
     }
 
-    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
+    public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -104,7 +115,9 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(animationGroup),
                 StoryTrigger.normalize(teleportKey),
                 StoryTrigger.normalize(chatGate),
-                StoryTrigger.normalize(triggerLink)));
+                StoryTrigger.normalize(triggerLink),
+                commands == null ? "" : commands.trim(),
+                StoryDialogLine.normalizeCommandTiming(commandTiming)));
     }
 
     public static int size() {
@@ -173,7 +186,13 @@ public final class CutsceneDirector {
         }
 
         Step step = STEPS.get(index);
+        if (StoryDialogLine.COMMAND_BEFORE.equals(step.commandTiming())) {
+            executeCommands(world, step.commands());
+        }
         send(world, step.speaker(), step.color(), step.message());
+        if (StoryDialogLine.COMMAND_DURING.equals(step.commandTiming())) {
+            executeCommands(world, step.commands());
+        }
 
         if (!step.animationGroup().isBlank()) {
             StoryAnimationRuntime.applySavedGroup(world, step.animationGroup());
@@ -189,6 +208,9 @@ public final class CutsceneDirector {
                 StoryTriggerState.get(world).put(target);
                 StoryDebugState.debug(world, "TrLink ON: " + target.name());
             }
+        }
+        if (StoryDialogLine.COMMAND_AFTER.equals(step.commandTiming())) {
+            executeCommands(world, step.commands());
         }
 
         if (step.byButton()) {
@@ -267,5 +289,30 @@ public final class CutsceneDirector {
                 .styled(style -> style.withColor(colorHex))
                 .append(Text.literal(message).formatted(Formatting.WHITE));
         world.getPlayers().forEach(p -> p.sendMessage(text, false));
+    }
+
+    private static void executeCommands(ServerWorld world, String raw) {
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        ServerCommandSource source = world.getServer().getCommandSource().withWorld(world).withLevel(4).withSilent();
+        String[] commands = raw.split(";;");
+        for (String token : commands) {
+            String command = token.trim();
+            if (command.isEmpty()) {
+                continue;
+            }
+            if (command.startsWith("/")) {
+                command = command.substring(1).trim();
+            }
+            if (command.isEmpty()) {
+                continue;
+            }
+            try {
+                world.getServer().getCommandManager().executeWithPrefix(source, command);
+            } catch (Exception ex) {
+                StoryDebugState.debug(world, "Dialog command failed: " + command + " (" + ex.getMessage() + ")");
+            }
+        }
     }
 }

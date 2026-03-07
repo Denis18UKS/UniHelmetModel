@@ -51,7 +51,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", 1));
         }
         normalizeOrders();
     }
@@ -89,7 +89,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -189,7 +189,8 @@ public class StoryDialogContentScreen extends Screen {
             tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
                     escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
-                    escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)));
+                    escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)) + "|" +
+                    escape(row.commands) + "|" + escape(row.commandTiming));
         }
         return String.join(";;", tokens);
     }
@@ -199,13 +200,15 @@ public class StoryDialogContentScreen extends Screen {
         if (serialized == null || serialized.isBlank()) return;
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 9);
+            String[] parts = token.split("\\|", 11);
             if (parts.length < 4) continue;
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
             String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
             String triggerLink = parts.length >= 9 ? unescape(parts[8]) : "-";
+            String commands = parts.length >= 10 ? unescape(parts[9]) : "";
+            String commandTiming = parts.length >= 11 ? normalizeCommandTiming(unescape(parts[10])) : "during";
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -216,6 +219,8 @@ public class StoryDialogContentScreen extends Screen {
                     findTeleportIndex(teleportKey),
                     chatGate,
                     findTriggerLinkIndex(triggerLink),
+                    commands,
+                    commandTiming,
                     order++
             ));
         }
@@ -271,6 +276,29 @@ public class StoryDialogContentScreen extends Screen {
         } catch (NumberFormatException ex) {
             return auto ? 1 : 0;
         }
+    }
+
+    static String commandTimingLabel(String value) {
+        return switch (normalizeCommandTiming(value)) {
+            case "before" -> "CMD:BEFORE";
+            case "after" -> "CMD:AFTER";
+            default -> "CMD:DURING";
+        };
+    }
+
+    static String cycleCommandTiming(String value) {
+        return switch (normalizeCommandTiming(value)) {
+            case "before" -> "during";
+            case "during" -> "after";
+            default -> "before";
+        };
+    }
+
+    static String normalizeCommandTiming(String value) {
+        if (value == null || value.isBlank()) return "during";
+        String normalized = value.trim().toLowerCase();
+        if ("before".equals(normalized) || "after".equals(normalized)) return normalized;
+        return "during";
     }
 
     private static int parseInt(String raw, int fallback) {
@@ -343,9 +371,11 @@ public class StoryDialogContentScreen extends Screen {
         int teleportIndex;
         String chatGate;
         int triggerLinkIndex;
+        String commands;
+        String commandTiming;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
@@ -355,6 +385,8 @@ public class StoryDialogContentScreen extends Screen {
             this.teleportIndex = teleportIndex;
             this.chatGate = chatGate == null || chatGate.isBlank() ? "-" : chatGate;
             this.triggerLinkIndex = triggerLinkIndex;
+            this.commands = commands == null ? "" : commands;
+            this.commandTiming = normalizeCommandTiming(commandTiming);
             this.order = order;
         }
     }

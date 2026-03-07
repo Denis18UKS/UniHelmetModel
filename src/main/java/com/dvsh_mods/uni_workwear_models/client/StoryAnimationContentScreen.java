@@ -26,7 +26,7 @@ public class StoryAnimationContentScreen extends Screen {
         this.triggers.addAll(parseOptions(triggerOptions));
         if (this.triggers.isEmpty()) this.triggers.add("-");
         deserializeRows(serializedRows);
-        if (rows.isEmpty()) rows.add(new Row(0, 0, 0, true, "0"));
+        if (rows.isEmpty()) rows.add(new Row(0, 0, 0, true, "0", ""));
     }
 
     @Override
@@ -44,13 +44,15 @@ public class StoryAnimationContentScreen extends Screen {
                     " " + shortLabel("E", entityLabel(row.entityIndex), 6) +
                     " " + shortLabel("A", animationLabel(row.animationIndex), 8);
             addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> openRowEditor(idx))
-                    .dimensions(left, y, panelWidth, 18).build());
+                    .dimensions(left, y, panelWidth - 24, 18).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("К"), b -> openCommandEditor(idx))
+                    .dimensions(left + panelWidth - 22, y, 22, 18).build());
             y += 20;
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
             if (rows.size() < MAX_ROWS) {
-                rows.add(new Row(0, 0, 0, true, "0"));
+                rows.add(new Row(0, 0, 0, true, "0", ""));
                 init();
             }
         }).dimensions(left, top + 112, 30, 18).build()).active = rows.size() < MAX_ROWS;
@@ -74,6 +76,13 @@ public class StoryAnimationContentScreen extends Screen {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
             client.setScreen(new StoryAnimationRowEditScreen(this, index));
+        }
+    }
+
+    private void openCommandEditor(int index) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryAnimationCommandEditScreen(this, index));
         }
     }
 
@@ -115,7 +124,7 @@ public class StoryAnimationContentScreen extends Screen {
     private String serializeRows() {
         List<String> parts = new ArrayList<>();
         for (Row row : rows) {
-            parts.add(row.triggerIndex + "|" + row.entityIndex + "|" + row.animationIndex + "|" + (row.enabled ? "1" : "0") + "|" + sanitizeDelay(row.delaySeconds));
+            parts.add(row.triggerIndex + "|" + row.entityIndex + "|" + row.animationIndex + "|" + (row.enabled ? "1" : "0") + "|" + sanitizeDelay(row.delaySeconds) + "|" + escape(row.command));
         }
         return String.join(";;", parts);
     }
@@ -124,14 +133,15 @@ public class StoryAnimationContentScreen extends Screen {
         rows.clear();
         if (raw == null || raw.isBlank()) return;
         for (String token : raw.split(";;")) {
-            String[] parts = token.split("\\|");
-            if (parts.length != 4 && parts.length != 5) continue;
+            String[] parts = token.split("\\|", 6);
+            if (parts.length != 4 && parts.length != 5 && parts.length != 6) continue;
             rows.add(new Row(
                     parseIndex(parts[0], triggers.size()),
                     parseIndex(parts[1], StoryAnimationCatalog.ENTITY_OPTIONS.size()),
                     parseIndex(parts[2], StoryAnimationCatalog.ANIMATIONS.size()),
                     "1".equals(parts[3]),
-                    parts.length == 5 ? sanitizeDelay(parts[4]) : "0"
+                    parts.length >= 5 ? sanitizeDelay(parts[4]) : "0",
+                    parts.length == 6 ? unescape(parts[5]) : ""
             ));
         }
     }
@@ -170,6 +180,15 @@ public class StoryAnimationContentScreen extends Screen {
         return prefix + ":" + clean;
     }
 
+    private static String escape(String value) {
+        String raw = value == null ? "" : value;
+        return raw.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
+    }
+
+    private static String unescape(String value) {
+        return value.replace("\\s", ";;").replace("\\p", "|").replace("\\\\", "\\");
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
@@ -191,13 +210,15 @@ public class StoryAnimationContentScreen extends Screen {
         int animationIndex;
         boolean enabled;
         String delaySeconds;
+        String command;
 
-        Row(int triggerIndex, int entityIndex, int animationIndex, boolean enabled, String delaySeconds) {
+        Row(int triggerIndex, int entityIndex, int animationIndex, boolean enabled, String delaySeconds, String command) {
             this.triggerIndex = triggerIndex;
             this.entityIndex = entityIndex;
             this.animationIndex = animationIndex;
             this.enabled = enabled;
             this.delaySeconds = delaySeconds;
+            this.command = command == null ? "" : command;
         }
     }
 }

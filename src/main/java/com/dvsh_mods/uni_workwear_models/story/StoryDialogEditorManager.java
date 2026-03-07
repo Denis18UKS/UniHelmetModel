@@ -63,7 +63,7 @@ public final class StoryDialogEditorManager {
         }
         List<String> tokens = new ArrayList<>();
         for (StoryDialogLine line : dialog.lines()) {
-            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()) + "|" + escape(line.triggerLink()));
+            tokens.add(escape(line.speaker()) + "|" + escape(line.message()) + "|" + (line.auto() ? "1" : "0") + "|" + line.delayTicks() + "|" + line.color() + "|" + escape(line.animationGroup()) + "|" + escape(line.teleportKey()) + "|" + escape(line.chatGate()) + "|" + escape(line.triggerLink()) + "|" + escape(line.commands()) + "|" + escape(line.commandTiming()));
         }
         return String.join(";;", tokens);
     }
@@ -74,7 +74,7 @@ public final class StoryDialogEditorManager {
             return result;
         }
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 9);
+            String[] parts = token.split("\\|", 11);
             if (parts.length < 4) {
                 continue;
             }
@@ -87,11 +87,13 @@ public final class StoryDialogEditorManager {
             String teleportKey = parts.length >= 7 ? unescape(parts[6]) : "-";
             String chatGate = parts.length >= 8 ? unescape(parts[7]) : "-";
             String triggerLink = parts.length >= 9 ? unescape(parts[8]) : "-";
-            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate, triggerLink));
+            String commands = parts.length >= 10 ? unescape(parts[9]) : "";
+            String commandTiming = parts.length >= 11 ? unescape(parts[10]) : StoryDialogLine.COMMAND_DURING;
+            result.add(new StoryDialogLine(speaker, message, auto, delay, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming));
         }
         if (!result.isEmpty()) {
             StoryDialogLine first = result.get(0);
-            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-", first.triggerLink()));
+            result.set(0, new StoryDialogLine(first.speaker(), first.message(), true, first.delayTicks(), first.color(), first.animationGroup(), first.teleportKey(), "-", first.triggerLink(), first.commands(), first.commandTiming()));
         }
         return result;
     }
