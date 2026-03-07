@@ -62,7 +62,6 @@ public class StoryDialogEditorScreen extends Screen {
         }
 
         parseEntries(dialogEntries);
-        ensureCurrentExists();
     }
 
     @Override
@@ -96,14 +95,11 @@ public class StoryDialogEditorScreen extends Screen {
         int y = top + 24;
         for (int i = from; i < to; i++) {
             Entry entry = entries.get(i);
-            int rowIndex = i;
             int deleteWidth = 22;
             int linkWidth = 34;
             int bindWidth = 78;
             int editWidth = panelWidth - bindWidth - linkWidth - deleteWidth - 6;
-            String marker = entry.name.equalsIgnoreCase(currentDialogName) ? "* " : "";
-
-            addDrawableChild(ButtonWidget.builder(Text.literal(marker + (i + 1) + ". " + truncate(entry.name, 18)),
+            addDrawableChild(ButtonWidget.builder(Text.literal((i + 1) + ". " + truncate(entry.name, 18)),
                     b -> openDialog(entry)).dimensions(left, y, editWidth, 18).build());
 
             addDrawableChild(ButtonWidget.builder(Text.literal("To:" + truncate(entry.boundTrigger, 8)),
@@ -136,7 +132,7 @@ public class StoryDialogEditorScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
             String name = uniqueName(triggerName + "_dialog", activePhase);
-            allEntries.add(new Entry(activePhase, name, "", triggerName));
+            allEntries.add(new Entry(activePhase, name, "", "-"));
             page = maxPage(currentEntries().size());
             init();
         }).dimensions(left + 52, top + 208, 30, 18).build());
@@ -160,27 +156,6 @@ public class StoryDialogEditorScreen extends Screen {
 
     private int maxPage(int size) {
         return Math.max(0, (size - 1) / ROWS_PER_PAGE);
-    }
-
-    private void ensureCurrentExists() {
-        if (currentDialogName.isBlank()) {
-            return;
-        }
-        for (Entry entry : allEntries) {
-            if (entry.phase.equals(activePhase) && entry.name.equalsIgnoreCase(currentDialogName)) {
-                if (entry.serialized.isBlank()) {
-                    entry.serialized = currentSerializedLines;
-                }
-                if (entry.boundTrigger.isBlank() || "-".equals(entry.boundTrigger)) {
-                    entry.boundTrigger = triggerName;
-                }
-                if (entry.linkedTriggers.isEmpty() && !entry.boundTrigger.isBlank() && !"-".equals(entry.boundTrigger)) {
-                    entry.linkedTriggers.add(entry.boundTrigger);
-                }
-                return;
-            }
-        }
-        allEntries.add(new Entry(activePhase, currentDialogName, currentSerializedLines, triggerName));
     }
 
     private String uniqueName(String base, String phase) {
@@ -546,7 +521,7 @@ public class StoryDialogEditorScreen extends Screen {
                 }
             }
             String serialized = template == null ? "" : template.serialized;
-            String bound = template == null ? triggerName : template.boundTrigger;
+            String bound = template == null ? "-" : template.boundTrigger;
             allEntries.add(new Entry(normalizedPhase, name, serialized, bound));
         }
         activePhase = normalizedPhase;
