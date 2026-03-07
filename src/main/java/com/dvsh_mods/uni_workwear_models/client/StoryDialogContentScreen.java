@@ -51,7 +51,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", "after", 1));
         }
         normalizeOrders();
     }
@@ -89,7 +89,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", "after", rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -190,7 +190,7 @@ public class StoryDialogContentScreen extends Screen {
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
                     escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
                     escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)) + "|" +
-                    escape(row.commands) + "|" + escape(row.commandTiming));
+                    escape(row.commands) + "|" + escape(row.commandTiming) + "|" + escape(row.delayTiming));
         }
         return String.join(";;", tokens);
     }
@@ -200,7 +200,7 @@ public class StoryDialogContentScreen extends Screen {
         if (serialized == null || serialized.isBlank()) return;
         int order = 1;
         for (String token : serialized.split(";;")) {
-            String[] parts = token.split("\\|", 11);
+            String[] parts = token.split("\\|", 12);
             if (parts.length < 4) continue;
             int color = parts.length >= 5 ? parseInt(parts[4], 0xFFFFFF) : 0xFFFFFF;
             String animationGroup = parts.length >= 6 ? unescape(parts[5]) : "";
@@ -209,6 +209,7 @@ public class StoryDialogContentScreen extends Screen {
             String triggerLink = parts.length >= 9 ? unescape(parts[8]) : "-";
             String commands = parts.length >= 10 ? unescape(parts[9]) : "";
             String commandTiming = parts.length >= 11 ? normalizeCommandTiming(unescape(parts[10])) : "during";
+            String delayTiming = parts.length >= 12 ? normalizeDelayTiming(unescape(parts[11])) : "after";
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
@@ -221,6 +222,7 @@ public class StoryDialogContentScreen extends Screen {
                     findTriggerLinkIndex(triggerLink),
                     commands,
                     commandTiming,
+                    delayTiming,
                     order++
             ));
         }
@@ -301,6 +303,19 @@ public class StoryDialogContentScreen extends Screen {
         return "during";
     }
 
+    static String normalizeDelayTiming(String value) {
+        if (value == null || value.isBlank()) return "after";
+        return "before".equals(value.trim().toLowerCase()) ? "before" : "after";
+    }
+
+    static String cycleDelayTiming(String value) {
+        return "before".equals(normalizeDelayTiming(value)) ? "after" : "before";
+    }
+
+    static String delayTimingLabel(String value) {
+        return "before".equals(normalizeDelayTiming(value)) ? "D:BEFORE" : "D:AFTER";
+    }
+
     private static int parseInt(String raw, int fallback) {
         try {
             return Integer.parseInt(raw);
@@ -373,9 +388,10 @@ public class StoryDialogContentScreen extends Screen {
         int triggerLinkIndex;
         String commands;
         String commandTiming;
+        String delayTiming;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
@@ -387,6 +403,7 @@ public class StoryDialogContentScreen extends Screen {
             this.triggerLinkIndex = triggerLinkIndex;
             this.commands = commands == null ? "" : commands;
             this.commandTiming = normalizeCommandTiming(commandTiming);
+            this.delayTiming = normalizeDelayTiming(delayTiming);
             this.order = order;
         }
     }

@@ -18,6 +18,7 @@ public final class CutsceneDirector {
     private static boolean playing = false;
     private static boolean waitingButton = false;
     private static boolean waitingChat = false;
+    private static boolean waitingPreDelay = false;
     private static int index = 0;
     private static long nextTick = 0L;
     private static boolean initialized = false;
@@ -28,7 +29,7 @@ public final class CutsceneDirector {
     private CutsceneDirector() {
     }
 
-    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+    public record Step(String speaker, int color, String message, int delayTicks, boolean byButton, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
     }
 
     public static void init() {
@@ -83,14 +84,14 @@ public final class CutsceneDirector {
     }
 
     public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
-        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING);
+        addAuto(speaker, color, message, delayTicks, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING, StoryDialogLine.DELAY_AFTER);
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink) {
         addButton(speaker, color, message, animationGroup, teleportKey, chatGate, triggerLink, "", StoryDialogLine.COMMAND_DURING);
     }
 
-    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+    public static void addAuto(String speaker, int color, String message, int delayTicks, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
         STEPS.add(new Step(
                 speaker,
                 color,
@@ -102,7 +103,8 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(chatGate),
                 StoryTrigger.normalize(triggerLink),
                 commands == null ? "" : commands.trim(),
-                StoryDialogLine.normalizeCommandTiming(commandTiming)));
+                StoryDialogLine.normalizeCommandTiming(commandTiming),
+                StoryDialogLine.normalizeDelayTiming(delayTiming)));
     }
 
     public static void addButton(String speaker, int color, String message, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
@@ -117,7 +119,8 @@ public final class CutsceneDirector {
                 StoryTrigger.normalize(chatGate),
                 StoryTrigger.normalize(triggerLink),
                 commands == null ? "" : commands.trim(),
-                StoryDialogLine.normalizeCommandTiming(commandTiming)));
+                StoryDialogLine.normalizeCommandTiming(commandTiming),
+                StoryDialogLine.DELAY_AFTER));
     }
 
     public static int size() {
@@ -149,6 +152,7 @@ public final class CutsceneDirector {
         playing = true;
         waitingButton = false;
         waitingChat = false;
+        waitingPreDelay = false;
         index = 0;
         nextTick = world.getTime();
         process(world);
@@ -158,6 +162,7 @@ public final class CutsceneDirector {
         playing = false;
         waitingButton = false;
         waitingChat = false;
+        waitingPreDelay = false;
         index = 0;
         nextTick = 0L;
     }
@@ -186,6 +191,16 @@ public final class CutsceneDirector {
         }
 
         Step step = STEPS.get(index);
+        if (waitingPreDelay) {
+            waitingPreDelay = false;
+        } else if (!step.byButton()
+                && StoryDialogLine.DELAY_BEFORE.equals(step.delayTiming())
+                && step.delayTicks() > 0) {
+            waitingPreDelay = true;
+            nextTick = world.getTime() + step.delayTicks();
+            return;
+        }
+
         if (StoryDialogLine.COMMAND_BEFORE.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }
@@ -223,7 +238,11 @@ public final class CutsceneDirector {
         }
 
         index++;
-        nextTick = world.getTime() + step.delayTicks();
+        if (StoryDialogLine.DELAY_AFTER.equals(step.delayTiming()) && step.delayTicks() > 0) {
+            nextTick = world.getTime() + step.delayTicks();
+        } else {
+            nextTick = world.getTime();
+        }
     }
 
     private static void onChatReply(ServerPlayerEntity sender, String rawText) {

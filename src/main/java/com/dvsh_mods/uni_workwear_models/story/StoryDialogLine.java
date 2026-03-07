@@ -2,10 +2,12 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.minecraft.nbt.NbtCompound;
 
-public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+public record StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming, String delayTiming) {
     public static final String COMMAND_BEFORE = "before";
     public static final String COMMAND_DURING = "during";
     public static final String COMMAND_AFTER = "after";
+    public static final String DELAY_BEFORE = "before";
+    public static final String DELAY_AFTER = "after";
 
     public StoryDialogLine {
         speaker = speaker == null ? "" : speaker.trim();
@@ -18,6 +20,11 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         triggerLink = StoryTrigger.normalize(triggerLink);
         commands = commands == null ? "" : commands.trim();
         commandTiming = normalizeCommandTiming(commandTiming);
+        delayTiming = normalizeDelayTiming(delayTiming);
+    }
+
+    public StoryDialogLine(String speaker, String message, boolean auto, int delayTicks, int color, String animationGroup, String teleportKey, String chatGate, String triggerLink, String commands, String commandTiming) {
+        this(speaker, message, auto, delayTicks, color, animationGroup, teleportKey, chatGate, triggerLink, commands, commandTiming, DELAY_AFTER);
     }
 
     public static String normalizeCommandTiming(String raw) {
@@ -29,6 +36,17 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
             return normalized;
         }
         return COMMAND_DURING;
+    }
+
+    public static String normalizeDelayTiming(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return DELAY_AFTER;
+        }
+        String normalized = raw.trim().toLowerCase();
+        if (DELAY_BEFORE.equals(normalized)) {
+            return DELAY_BEFORE;
+        }
+        return DELAY_AFTER;
     }
 
     public NbtCompound toNbt() {
@@ -44,6 +62,7 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
         nbt.putString("triggerLink", triggerLink);
         nbt.putString("commands", commands);
         nbt.putString("commandTiming", commandTiming);
+        nbt.putString("delayTiming", delayTiming);
         return nbt;
     }
 
@@ -59,7 +78,8 @@ public record StoryDialogLine(String speaker, String message, boolean auto, int 
                 nbt.contains("chatGate") ? nbt.getString("chatGate") : "-",
                 nbt.contains("triggerLink") ? nbt.getString("triggerLink") : "-",
                 nbt.contains("commands") ? nbt.getString("commands") : "",
-                nbt.contains("commandTiming") ? nbt.getString("commandTiming") : COMMAND_DURING
+                nbt.contains("commandTiming") ? nbt.getString("commandTiming") : COMMAND_DURING,
+                nbt.contains("delayTiming") ? nbt.getString("delayTiming") : DELAY_AFTER
         );
     }
 }

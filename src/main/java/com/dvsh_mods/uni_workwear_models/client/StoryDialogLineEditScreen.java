@@ -55,18 +55,25 @@ public class StoryDialogLineEditScreen extends Screen {
         addSelectableChild(delayField);
 
         addDrawableChild(ButtonWidget.builder(
+                Text.literal(StoryDialogContentScreen.delayTimingLabel(row.delayTiming)),
+                b -> {
+                    row.delayTiming = StoryDialogContentScreen.cycleDelayTiming(row.delayTiming);
+                    b.setMessage(Text.literal(StoryDialogContentScreen.delayTimingLabel(row.delayTiming)));
+                }).dimensions(left + 62, y3, 76, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.PALETTE[row.colorIndex].label()),
                 b -> {
                     row.colorIndex = (row.colorIndex + 1) % StoryDialogContentScreen.PALETTE.length;
                     b.setMessage(Text.literal(StoryDialogContentScreen.PALETTE[row.colorIndex].label()));
-                }).dimensions(left + 62, y3, 74, 18).build());
+                }).dimensions(left + 142, y3, 70, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.triggerLinkLabel(row.triggerLinkIndex)),
                 b -> {
                     row.triggerLinkIndex = (row.triggerLinkIndex + 1) % parent.triggerLinkCount();
                     b.setMessage(Text.literal(parent.triggerLinkLabel(row.triggerLinkIndex)));
-                }).dimensions(left + 140, y3, panelWidth - 140, 18).build());
+                }).dimensions(left + 216, y3, panelWidth - 216, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.modeLabel(row)),
@@ -106,6 +113,7 @@ public class StoryDialogLineEditScreen extends Screen {
             row.speaker = speakerField.getText().trim();
             row.message = messageField.getText().trim();
             row.delaySeconds = StoryDialogContentScreen.sanitizeDelay(delayField.getText().trim(), row.auto);
+            row.delayTiming = StoryDialogContentScreen.normalizeDelayTiming(row.delayTiming);
             row.commands = commandsField.getText().trim();
             row.commandTiming = StoryDialogContentScreen.normalizeCommandTiming(row.commandTiming);
             parent.normalizeOrders();
