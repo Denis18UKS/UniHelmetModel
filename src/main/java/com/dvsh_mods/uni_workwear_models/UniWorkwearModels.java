@@ -45,6 +45,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryAnimationRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRenderer;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRuntime;
+import com.dvsh_mods.uni_workwear_models.story.ScarabKillSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
@@ -84,6 +85,7 @@ public class UniWorkwearModels implements ModInitializer {
         StoryAnimationRuntime.init();
         StoryTeleportRuntime.init();
         VillageSalonStoryController.init();
+        ScarabKillSequenceController.init();
 
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
