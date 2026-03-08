@@ -90,6 +90,7 @@ public final class StoryAnimationRuntime {
         for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
             List<StoryAnimationBinding> entityBindings = bindings.stream()
                     .filter(binding -> binding.enabled() && binding.targetEntity().equals(entityName))
+                    .filter(binding -> isAnimationEnabled(world, binding.animationName()))
                     .map(binding -> new StoryAnimationBinding(
                             "applied_" + appliedGroup + "_" + entityName + "_" + binding.animationName(),
                             appliedGroup,
@@ -105,7 +106,7 @@ public final class StoryAnimationRuntime {
             }
         }
         for (StoryAnimationBinding binding : bindings) {
-            if (binding.enabled()) {
+            if (binding.enabled() && isAnimationEnabled(world, binding.animationName())) {
                 executeBindingCommand(world, binding);
             }
         }
@@ -116,6 +117,9 @@ public final class StoryAnimationRuntime {
     private static void applyCommonAnimation(ServerWorld world, String animationName) {
         String animation = StoryTrigger.normalize(animationName);
         if (animation.isBlank()) {
+            return;
+        }
+        if (!StoryAnimationToggleState.get(world).isEnabled("common:" + animation)) {
             return;
         }
         StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
@@ -131,6 +135,18 @@ public final class StoryAnimationRuntime {
                     "");
             appliedState.replaceForEntity(entityName, List.of(binding));
         }
+    }
+
+    private static boolean isAnimationEnabled(ServerWorld world, String animationName) {
+        String raw = StoryTrigger.normalize(animationName);
+        if (raw.isBlank()) {
+            return true;
+        }
+        StoryAnimationToggleState state = StoryAnimationToggleState.get(world);
+        if (raw.startsWith("common:") || raw.startsWith("linked:")) {
+            return state.isEnabled(raw);
+        }
+        return state.isEnabled("linked:" + raw) && state.isEnabled(raw);
     }
 
     private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {

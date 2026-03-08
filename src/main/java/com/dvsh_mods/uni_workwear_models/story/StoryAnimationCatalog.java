@@ -1,7 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
 import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.server.MinecraftServer;
@@ -9,6 +8,7 @@ import net.minecraft.util.Identifier;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,23 +39,50 @@ public final class StoryAnimationCatalog {
             "breath"
     );
     private static List<String> cachedCommon = List.of();
+    private static List<String> cachedLinked = List.of();
     private static long lastServerTick = -1L;
 
     private StoryAnimationCatalog() {
     }
 
     public static List<String> commonAnimationKeys(MinecraftServer server) {
+        refreshCaches(server);
+        return cachedCommon;
+    }
+
+    public static List<String> linkedAnimationKeys(MinecraftServer server) {
+        refreshCaches(server);
+        return cachedLinked;
+    }
+
+    public static List<String> allAnimationToggleKeys(MinecraftServer server) {
+        refreshCaches(server);
+        List<String> result = new ArrayList<>();
+        for (String key : cachedCommon) {
+            result.add("common:" + key);
+        }
+        for (String key : cachedLinked) {
+            result.add("linked:" + key);
+        }
+        return result;
+    }
+
+    private static void refreshCaches(MinecraftServer server) {
         long tick = server.getTicks();
-        if (tick == lastServerTick && !cachedCommon.isEmpty()) {
-            return cachedCommon;
+        if (tick == lastServerTick && (!cachedCommon.isEmpty() || !cachedLinked.isEmpty())) {
+            return;
         }
         lastServerTick = tick;
+        cachedCommon = parseAnimationKeys(server, "animations/entity/animations_list.animation.json");
+        cachedLinked = parseAnimationKeys(server, "animations/entity/reklamzhik_waves.animation.json");
+    }
+
+    private static List<String> parseAnimationKeys(MinecraftServer server, String path) {
         try {
-            Identifier id = Identifier.of(UniWorkwearModels.MOD_ID, "animations/entity/animations_list.animation.json");
+            Identifier id = Identifier.of(UniWorkwearModels.MOD_ID, path);
             var resourceOpt = server.getResourceManager().getResource(id);
             if (resourceOpt.isEmpty()) {
-                cachedCommon = List.of();
-                return cachedCommon;
+                return List.of();
             }
             try (var stream = resourceOpt.get().getInputStream();
                  var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
@@ -63,16 +90,14 @@ public final class StoryAnimationCatalog {
                 JsonObject animations = root.has("animations") && root.get("animations").isJsonObject()
                         ? root.getAsJsonObject("animations")
                         : new JsonObject();
-                cachedCommon = animations.entrySet().stream()
+                return animations.entrySet().stream()
                         .map(java.util.Map.Entry::getKey)
                         .filter(key -> key != null && !key.isBlank())
                         .sorted()
                         .collect(Collectors.toList());
-                return cachedCommon;
             }
         } catch (Exception ignored) {
-            cachedCommon = List.of();
-            return cachedCommon;
+            return List.of();
         }
     }
 }

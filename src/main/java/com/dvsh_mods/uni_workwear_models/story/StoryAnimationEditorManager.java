@@ -34,8 +34,9 @@ public final class StoryAnimationEditorManager {
         String options = StoryTriggerState.get(world).all().stream()
                 .map(StoryTrigger::name)
                 .collect(Collectors.joining("|"));
+        String animationToggleEntries = serializeAnimationToggleEntries(world);
 
-        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options, groupEntries));
+        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options, groupEntries, animationToggleEntries));
     }
 
     public static boolean save(ServerPlayerEntity player, String groupName, String serializedRows) {
@@ -84,6 +85,15 @@ public final class StoryAnimationEditorManager {
         }
         StoryAnimationRuntime.applySavedGroup(world, groupName);
         player.sendMessage(Text.literal("§a[AnimationTool] Применено: §f" + groupName), true);
+    }
+
+    public static void saveAnimationToggles(ServerPlayerEntity player, String serializedToggles) {
+        ServerWorld world = player.getServerWorld();
+        StoryAnimationToggleState state = StoryAnimationToggleState.get(world);
+        for (ToggleData toggle : deserializeAnimationToggleRows(serializedToggles)) {
+            state.setEnabled(toggle.animationKey, toggle.enabled);
+        }
+        player.sendMessage(Text.literal("§a[AnimationTool] Переключатели анимаций сохранены"), true);
     }
 
     private static String serializeBindings(Collection<StoryAnimationBinding> bindings, ServerWorld world) {
@@ -165,6 +175,35 @@ public final class StoryAnimationEditorManager {
         return String.join(";;", tokens);
     }
 
+    private static String serializeAnimationToggleEntries(ServerWorld world) {
+        List<String> tokens = new ArrayList<>();
+        StoryAnimationToggleState state = StoryAnimationToggleState.get(world);
+        for (String key : StoryAnimationCatalog.allAnimationToggleKeys(world.getServer())) {
+            boolean enabled = state.isEnabled(key);
+            tokens.add(escape(key) + "|" + (enabled ? "1" : "0"));
+        }
+        return String.join(";;", tokens);
+    }
+
+    private static List<ToggleData> deserializeAnimationToggleRows(String raw) {
+        List<ToggleData> rows = new ArrayList<>();
+        if (raw == null || raw.isBlank()) {
+            return rows;
+        }
+        for (String token : raw.split(";;")) {
+            String[] parts = token.split("\\|", 2);
+            if (parts.length != 2) {
+                continue;
+            }
+            String key = StoryTrigger.normalize(unescape(parts[0]));
+            if (key.isBlank()) {
+                continue;
+            }
+            rows.add(new ToggleData(key, "1".equals(parts[1])));
+        }
+        return rows;
+    }
+
     private static String escape(String value) {
         return value.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
     }
@@ -174,6 +213,9 @@ public final class StoryAnimationEditorManager {
     }
 
     private record RowData(String triggerName, String targetEntity, String animationName, boolean enabled, int delaySeconds, String command) {
+    }
+
+    private record ToggleData(String animationKey, boolean enabled) {
     }
 
     private static final class StoryTriggerStateNames {

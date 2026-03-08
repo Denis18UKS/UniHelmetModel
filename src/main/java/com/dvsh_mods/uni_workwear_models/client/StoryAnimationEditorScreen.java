@@ -15,14 +15,16 @@ public class StoryAnimationEditorScreen extends Screen {
     private final String currentGroupName;
     private final String currentSerializedRows;
     private final String triggerOptions;
+    private final String animationToggleEntries;
     private final List<Entry> entries = new ArrayList<>();
     private int page;
 
-    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions, String groupEntries) {
+    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions, String groupEntries, String animationToggleEntries) {
         super(Text.literal("Animation Groups"));
         this.currentGroupName = groupName == null ? "" : groupName;
         this.currentSerializedRows = serializedRows == null ? "" : serializedRows;
         this.triggerOptions = triggerOptions == null ? "" : triggerOptions;
+        this.animationToggleEntries = animationToggleEntries == null ? "" : animationToggleEntries;
         parseEntries(groupEntries);
         if (entries.isEmpty()) {
             entries.add(new Entry(this.currentGroupName.isBlank() ? "anim_group" : this.currentGroupName, this.currentSerializedRows));
@@ -81,6 +83,8 @@ public class StoryAnimationEditorScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), b -> close())
                 .dimensions(left + panelWidth - 72, top + 188, 72, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Anim ON/OFF"), b -> openToggleScreen())
+                .dimensions(left + panelWidth - 164, top + 188, 88, 18).build());
     }
 
     private int maxPage() {
@@ -119,6 +123,13 @@ public class StoryAnimationEditorScreen extends Screen {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
             client.setScreen(new StoryAnimationContentScreen(entry.name, entry.serialized, triggerOptions));
+        }
+    }
+
+    private void openToggleScreen() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client != null) {
+            client.setScreen(new StoryAnimationToggleScreen(this, animationToggleEntries));
         }
     }
 

@@ -15,9 +15,22 @@ public final class StoryEntityAnimationResolver {
 
     public static ResolvedAnimation resolve(ServerWorld world, String entityName) {
         return StoryAppliedAnimationState.get(world).byEntity(entityName).stream()
+                .filter(binding -> isEnabled(world, binding.animationName()))
                 .findFirst()
                 .map(binding -> mapAnimation(entityName, binding.animationName()))
                 .orElse(new ResolvedAnimation("linked", ""));
+    }
+
+    private static boolean isEnabled(ServerWorld world, String animationName) {
+        String raw = StoryTrigger.normalize(animationName);
+        if (raw.isBlank()) {
+            return true;
+        }
+        StoryAnimationToggleState state = StoryAnimationToggleState.get(world);
+        if (raw.startsWith("common:") || raw.startsWith("linked:")) {
+            return state.isEnabled(raw);
+        }
+        return state.isEnabled("linked:" + raw) && state.isEnabled(raw);
     }
 
     public static ResolvedAnimation mapAnimation(String entityName, String animationName) {

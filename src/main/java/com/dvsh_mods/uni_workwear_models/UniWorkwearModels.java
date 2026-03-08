@@ -27,6 +27,7 @@ import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationTogglesPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
@@ -96,6 +97,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SubmitStoryTriggerEditorPayload.ID, SubmitStoryTriggerEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryDialogEditorPayload.ID, SubmitStoryDialogEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationTogglesPayload.ID, SubmitStoryAnimationTogglesPayload.CODEC);
 
         // Регистрация пакетов для синхронизации
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -166,6 +168,10 @@ public class UniWorkwearModels implements ModInitializer {
                         StoryAnimationEditorManager.applySavedGroup(context.player(), payload.groupName());
                     }
                 }));
+
+        ServerPlayNetworking.registerGlobalReceiver(SubmitStoryAnimationTogglesPayload.ID, (payload, context) ->
+                context.server().execute(() ->
+                        StoryAnimationEditorManager.saveAnimationToggles(context.player(), payload.serializedToggles())));
 
         // Синхронизация данных при входе игрока
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
