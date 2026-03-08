@@ -37,8 +37,68 @@ public final class StoryAnimationCatalog {
             "work",
             "blink",
             "breath",
-            "zerkalo_razbilos"
+            "zerkalo_razbilos",
+            "angry_emote",
+            "angry_pose",
+            "arms_back",
+            "checking_out",
+            "clean_up_tears",
+            "cry",
+            "cute_emote",
+            "dead_body",
+            "eye_blink",
+            "fall_down",
+            "fall_down_idle",
+            "fear_emote",
+            "greetings",
+            "hands_up",
+            "head_shaking",
+            "head_tilted",
+            "injured_hold_pose",
+            "injured_pose",
+            "joy",
+            "kung",
+            "laugh",
+            "lay_classic",
+            "lay_leaning",
+            "leg_beat",
+            "look_down",
+            "look_up",
+            "looting",
+            "lower_eyes",
+            "mad_about_you",
+            "military_salute",
+            "misunderstanding",
+            "negative",
+            "offended",
+            "pain_emote",
+            "pickup",
+            "pocket_search",
+            "point_1",
+            "question_emote",
+            "reverence",
+            "roll_eyes_emote",
+            "sad_emote",
+            "shoulder_rub",
+            "shrugs",
+            "sit",
+            "sitting_chair",
+            "sitting_ground",
+            "sleep_emote",
+            "smug_face_emote",
+            "stab",
+            "stand_upright",
+            "surprise",
+            "surprised_emote",
+            "talk_pose",
+            "test_onlyformulas",
+            "think",
+            "walk_only_legs",
+            "wall_lay",
+            "workout",
+            "wounded_walk"
     );
+
     private static List<String> cachedCommon = List.of();
     private static List<String> cachedLinked = List.of();
     private static long lastServerTick = -1L;
@@ -74,11 +134,18 @@ public final class StoryAnimationCatalog {
             return;
         }
         lastServerTick = tick;
+
         cachedCommon = parseAnimationKeys(server, "animations/entity/animations_list.animation.json");
+
         List<String> linked = new ArrayList<>(parseAnimationKeys(server, "animations/entity/rig_human.animation.json"));
+        if (linked.isEmpty()) {
+            // Keep the editor usable even if rig_human.animation.json is invalid/missing at runtime.
+            linked = new ArrayList<>(ANIMATIONS);
+        }
         if (!linked.contains("zerkalo_razbilos")) {
             linked.add("zerkalo_razbilos");
         }
+        linked = linked.stream().distinct().collect(Collectors.toCollection(ArrayList::new));
         linked.sort(String::compareTo);
         cachedLinked = linked;
     }
