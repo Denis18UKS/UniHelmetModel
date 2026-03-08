@@ -102,7 +102,7 @@ public final class ScarabKillSequenceController {
     private static void broadcastLine(ServerWorld world, String speaker, String message) {
         MutableText text = Text.literal("<" + speaker + "> ")
                 .formatted(Formatting.GREEN)
-                .append(Text.literal(message));
+                .append(Text.literal(message).formatted(Formatting.WHITE));
         for (ServerPlayerEntity player : world.getPlayers()) {
             player.sendMessage(text, false);
         }
@@ -111,4 +111,3 @@ public final class ScarabKillSequenceController {
     private record PendingLine(RegistryKey<World> worldKey, long fireTick, String speaker, String message) {
     }
 }
-
