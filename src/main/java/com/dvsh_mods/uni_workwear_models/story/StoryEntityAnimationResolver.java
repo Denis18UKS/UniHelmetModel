@@ -6,25 +6,40 @@ public final class StoryEntityAnimationResolver {
     private StoryEntityAnimationResolver() {
     }
 
+    public record ResolvedAnimation(String source, String animation) {
+    }
+
     public static String resolveForcedAnimation(ServerWorld world, String entityName) {
+        return resolve(world, entityName).animation();
+    }
+
+    public static ResolvedAnimation resolve(ServerWorld world, String entityName) {
         return StoryAppliedAnimationState.get(world).byEntity(entityName).stream()
                 .findFirst()
                 .map(binding -> mapAnimation(entityName, binding.animationName()))
-                .orElse("");
+                .orElse(new ResolvedAnimation("linked", ""));
     }
 
-    public static String mapAnimation(String entityName, String animationName) {
+    public static ResolvedAnimation mapAnimation(String entityName, String animationName) {
         String entity = StoryTrigger.normalize(entityName);
         String animation = StoryTrigger.normalize(animationName);
+        if (animation.startsWith("common:")) {
+            String resolved = animation.substring("common:".length());
+            return new ResolvedAnimation("common", resolved);
+        }
+        if (animation.startsWith("linked:")) {
+            animation = animation.substring("linked:".length());
+        }
 
         if ("reklamshik_steve".equals(entity)) {
-            return switch (animation) {
+            String resolved = switch (animation) {
                 case "", "-", "idle" -> "";
                 case "wave", "talk_1", "talk_2", "happy_emote", "point_2", "work" -> "reklamzhik_waves";
                 default -> "reklamzhik_waves";
             };
+            return new ResolvedAnimation("linked", resolved);
         }
 
-        return "";
+        return new ResolvedAnimation("linked", "");
     }
 }

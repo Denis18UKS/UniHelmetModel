@@ -26,6 +26,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private static final TrackedData<String> FORCED_ANIMATION =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> ANIMATION_SOURCE =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -43,6 +45,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(FORCED_ANIMATION, "");
+        builder.add(ANIMATION_SOURCE, "linked");
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
@@ -74,11 +77,18 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         super.tick();
         if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld serverWorld) {
             String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
-            String forcedAnimation = StoryEntityAnimationResolver.resolveForcedAnimation(serverWorld, typePath);
-            if (!forcedAnimation.equals(this.getDataTracker().get(FORCED_ANIMATION))) {
-                this.getDataTracker().set(FORCED_ANIMATION, forcedAnimation);
+            StoryEntityAnimationResolver.ResolvedAnimation resolved = StoryEntityAnimationResolver.resolve(serverWorld, typePath);
+            if (!resolved.animation().equals(this.getDataTracker().get(FORCED_ANIMATION))) {
+                this.getDataTracker().set(FORCED_ANIMATION, resolved.animation());
+            }
+            if (!resolved.source().equals(this.getDataTracker().get(ANIMATION_SOURCE))) {
+                this.getDataTracker().set(ANIMATION_SOURCE, resolved.source());
             }
         }
+    }
+
+    public String animationSource() {
+        return this.getDataTracker().get(ANIMATION_SOURCE);
     }
 
     @Override

@@ -72,13 +72,19 @@ public class StoryDialogContentScreen extends Screen {
         int from = page * LINES_PER_PAGE;
         int to = Math.min(rows.size(), from + LINES_PER_PAGE);
         int y = top;
+        int moveButtonWidth = 18;
+        int rowButtonWidth = panelWidth - (moveButtonWidth * 2) - 4;
         for (int i = from; i < to; i++) {
             final int idx = i;
             Row row = rows.get(i);
             String label = row.order + ". " + truncate(row.speaker.isBlank() ? "(no speaker)" : row.speaker, 9)
                     + " | " + truncate(row.message.isBlank() ? "(empty)" : row.message, 14);
             addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> openRowEditor(idx))
-                    .dimensions(left, y, panelWidth, 18).build());
+                    .dimensions(left, y, rowButtonWidth, 18).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("^"), b -> moveRow(idx, idx - 1))
+                    .dimensions(left + rowButtonWidth + 2, y, moveButtonWidth, 18).build()).active = idx > 0;
+            addDrawableChild(ButtonWidget.builder(Text.literal("v"), b -> moveRow(idx, idx + 1))
+                    .dimensions(left + rowButtonWidth + 22, y, moveButtonWidth, 18).build()).active = idx < rows.size() - 1;
             y += 20;
         }
 
@@ -124,6 +130,17 @@ public class StoryDialogContentScreen extends Screen {
         if (client != null) {
             client.setScreen(new StoryDialogLineEditScreen(this, index));
         }
+    }
+
+    private void moveRow(int fromIndex, int toIndex) {
+        if (fromIndex < 0 || fromIndex >= rows.size() || toIndex < 0 || toIndex >= rows.size() || fromIndex == toIndex) {
+            return;
+        }
+        Row moved = rows.remove(fromIndex);
+        rows.add(toIndex, moved);
+        normalizeOrders();
+        page = Math.min(page, maxPage());
+        init();
     }
 
     Row rowAt(int index) {

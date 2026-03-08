@@ -69,7 +69,19 @@ public final class StoryAnimationRuntime {
             return;
         }
 
-        var bindings = StoryAnimationBindingState.get(world).byGroup(normalizedGroup);
+        if (normalizedGroup.startsWith("common:")) {
+            String commonAnimation = normalizedGroup.substring("common:".length());
+            applyCommonAnimation(world, commonAnimation);
+            StoryDebugState.debug(world, "Common animation applied: " + commonAnimation);
+            return;
+        }
+
+        if (normalizedGroup.startsWith("linked:")) {
+            normalizedGroup = normalizedGroup.substring("linked:".length());
+        }
+        final String appliedGroup = normalizedGroup;
+
+        var bindings = StoryAnimationBindingState.get(world).byGroup(appliedGroup);
         if (bindings.isEmpty()) {
             return;
         }
@@ -79,8 +91,8 @@ public final class StoryAnimationRuntime {
             List<StoryAnimationBinding> entityBindings = bindings.stream()
                     .filter(binding -> binding.enabled() && binding.targetEntity().equals(entityName))
                     .map(binding -> new StoryAnimationBinding(
-                            "applied_" + normalizedGroup + "_" + entityName + "_" + binding.animationName(),
-                            normalizedGroup,
+                            "applied_" + appliedGroup + "_" + entityName + "_" + binding.animationName(),
+                            appliedGroup,
                             binding.triggerName(),
                             binding.targetEntity(),
                             binding.animationName(),
@@ -98,7 +110,27 @@ public final class StoryAnimationRuntime {
             }
         }
 
-        StoryDebugState.debug(world, "Animation group applied: " + normalizedGroup);
+        StoryDebugState.debug(world, "Animation group applied: " + appliedGroup);
+    }
+
+    private static void applyCommonAnimation(ServerWorld world, String animationName) {
+        String animation = StoryTrigger.normalize(animationName);
+        if (animation.isBlank()) {
+            return;
+        }
+        StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
+        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
+            StoryAnimationBinding binding = new StoryAnimationBinding(
+                    "applied_common_" + entityName + "_" + animation,
+                    "common",
+                    "-",
+                    entityName,
+                    "common:" + animation,
+                    true,
+                    0,
+                    "");
+            appliedState.replaceForEntity(entityName, List.of(binding));
+        }
     }
 
     private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {

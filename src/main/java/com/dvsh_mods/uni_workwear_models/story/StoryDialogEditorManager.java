@@ -44,11 +44,18 @@ public final class StoryDialogEditorManager {
         String triggerOptions = serializeAllTriggerOptions(world);
         String triggerCatalog = serializeTriggerCatalog(world);
         String phaseOptions = serializePhaseOptions(phaseState);
-        String animationOptions = StoryAnimationBindingState.get(world).all().stream()
+        String linkedOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
+                .map(name -> "linked:" + name)
                 .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
+        String commonOptions = StoryAnimationCatalog.commonAnimationKeys(world.getServer()).stream()
+                .map(name -> "common:" + name)
+                .reduce("", (left, right) -> left.isBlank() ? right : left + "|" + right);
+        String animationOptions = commonOptions.isBlank()
+                ? linkedOptions
+                : ("-".equals(linkedOptions) ? "-" + "|" + commonOptions : linkedOptions + "|" + commonOptions);
 
         ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(
                 trigger.name(),
