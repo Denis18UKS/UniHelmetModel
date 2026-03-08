@@ -326,15 +326,6 @@ public final class GorgonaHairItem extends ArmorItem implements GeoItem {
                 )
         );
 
-        entity.addStatusEffect(
-                new StatusEffectInstance(
-                        StatusEffects.RESISTANCE,
-                        PETRIFY_DURATION,
-                        4,
-                        false, false, true
-                )
-        );
-
         entity.setVelocity(0, entity.getVelocity().y, 0);
         entity.velocityModified = true;
 
