@@ -47,8 +47,10 @@ public final class StoryEntityAnimationResolver {
         if ("reklamshik_steve".equals(entity)) {
             String resolved = switch (animation) {
                 case "", "-", "idle" -> "";
-                case "wave", "talk_1", "talk_2", "happy_emote", "point_2", "work" -> "reklamzhik_waves";
-                default -> "reklamzhik_waves";
+                case "reklamzhik_waves" -> "wave";
+                case "blink" -> "eye_blink";
+                case "zerkalo_razbilos" -> "animation.unknown.new";
+                default -> animation;
             };
             return new ResolvedAnimation("linked", resolved);
         }

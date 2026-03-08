@@ -114,6 +114,15 @@ public final class StoryAnimationRuntime {
         StoryDebugState.debug(world, "Animation group applied: " + appliedGroup);
     }
 
+    public static void applyDialogAnimation(ServerWorld world, String animationName) {
+        String normalizedValue = StoryTrigger.normalize(animationName);
+        if (normalizedValue.isBlank() || "-".equals(normalizedValue)) {
+            return;
+        }
+        applyDirectAnimation(world, normalizedValue);
+        StoryDebugState.debug(world, "Dialog animation applied: " + normalizedValue);
+    }
+
     private static void applyCommonAnimation(ServerWorld world, String animationName) {
         String animation = StoryTrigger.normalize(animationName);
         if (animation.isBlank()) {
@@ -137,6 +146,29 @@ public final class StoryAnimationRuntime {
         }
     }
 
+    private static void applyDirectAnimation(ServerWorld world, String animationName) {
+        String animation = StoryTrigger.normalize(animationName);
+        if (animation.isBlank()) {
+            return;
+        }
+        if (!isAnimationEnabled(world, animation)) {
+            return;
+        }
+        StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
+        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
+            StoryAnimationBinding binding = new StoryAnimationBinding(
+                    "applied_direct_" + entityName + "_" + animation,
+                    "direct",
+                    "-",
+                    entityName,
+                    animation,
+                    true,
+                    0,
+                    "");
+            appliedState.replaceForEntity(entityName, List.of(binding));
+        }
+    }
+
     private static boolean isAnimationEnabled(ServerWorld world, String animationName) {
         String raw = StoryTrigger.normalize(animationName);
         if (raw.isBlank()) {
@@ -144,9 +176,10 @@ public final class StoryAnimationRuntime {
         }
         StoryAnimationToggleState state = StoryAnimationToggleState.get(world);
         if (raw.startsWith("common:") || raw.startsWith("linked:")) {
-            return state.isEnabled(raw);
+            String plain = raw.substring(raw.indexOf(':') + 1);
+            return state.isEnabled(raw) && state.isEnabled(plain);
         }
-        return state.isEnabled("linked:" + raw) && state.isEnabled(raw);
+        return state.isEnabled(raw) && state.isEnabled("linked:" + raw);
     }
 
     private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {

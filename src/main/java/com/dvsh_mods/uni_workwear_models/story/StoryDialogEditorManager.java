@@ -44,18 +44,16 @@ public final class StoryDialogEditorManager {
         String triggerOptions = serializeAllTriggerOptions(world);
         String triggerCatalog = serializeTriggerCatalog(world);
         String phaseOptions = serializePhaseOptions(phaseState);
-        String linkedOptions = StoryAnimationBindingState.get(world).all().stream()
+        String setOptions = StoryAnimationBindingState.get(world).all().stream()
                 .map(StoryAnimationBinding::groupName)
                 .distinct()
                 .sorted()
-                .map(name -> "linked:" + name)
-                .reduce("-", (left, right) -> "-".equals(left) ? left + "|" + right : left + "|" + right);
-        String commonOptions = StoryAnimationCatalog.commonAnimationKeys(world.getServer()).stream()
-                .map(name -> "common:" + name)
-                .reduce("", (left, right) -> left.isBlank() ? right : left + "|" + right);
-        String animationOptions = commonOptions.isBlank()
-                ? linkedOptions
-                : ("-".equals(linkedOptions) ? "-" + "|" + commonOptions : linkedOptions + "|" + commonOptions);
+                .reduce("-", (left, right) -> "-".equals(left) ? right : left + "|" + right);
+        String animOptions = StoryAnimationCatalog.linkedAnimationKeys(world.getServer()).stream()
+                .distinct()
+                .sorted()
+                .reduce("-", (left, right) -> "-".equals(left) ? right : left + "|" + right);
+        String animationOptions = "anim=" + animOptions + ";;set=" + setOptions;
 
         ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(
                 trigger.name(),

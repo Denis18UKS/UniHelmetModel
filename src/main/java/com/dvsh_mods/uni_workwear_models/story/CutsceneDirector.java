@@ -218,6 +218,7 @@ public final class CutsceneDirector {
         if (StoryDialogLine.COMMAND_BEFORE.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }
+        applyDialogAnimation(world, step.animationGroup(), StoryDialogLine.PHASE_BEFORE);
         applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_BEFORE);
         send(world, step.speaker(), step.color(), step.message());
         if (StoryDialogLine.COMMAND_DURING.equals(step.commandTiming())) {
@@ -225,9 +226,7 @@ public final class CutsceneDirector {
         }
         applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_DURING);
 
-        if (!step.animationGroup().isBlank()) {
-            StoryAnimationRuntime.applySavedGroup(world, step.animationGroup());
-        }
+        applyDialogAnimation(world, step.animationGroup(), StoryDialogLine.PHASE_DURING);
         if (!step.teleportKey().isBlank() && !"-".equals(step.teleportKey())) {
             StoryTeleportRuntime.startWithFade(world, step.teleportKey());
         }
@@ -244,6 +243,7 @@ public final class CutsceneDirector {
             executeCommands(world, step.commands());
         }
         applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_AFTER);
+        applyDialogAnimation(world, step.animationGroup(), StoryDialogLine.PHASE_AFTER);
 
         if (step.byButton()) {
             waitingButton = true;
@@ -260,6 +260,55 @@ public final class CutsceneDirector {
         } else {
             nextTick = world.getTime();
         }
+    }
+
+    private static void applyDialogAnimation(ServerWorld world, String rawSpec, String timing) {
+        String phaseAnimation = parsePhaseAnimation(rawSpec, timing);
+        if (phaseAnimation.isBlank()) {
+            return;
+        }
+        StoryAnimationRuntime.applyDialogAnimation(world, phaseAnimation);
+    }
+
+    private static String parsePhaseAnimation(String rawSpec, String timing) {
+        String raw = StoryTrigger.normalize(rawSpec);
+        if (raw.isBlank() || "-".equals(raw)) {
+            return "";
+        }
+        if (!(raw.contains("before=") || raw.contains("during=") || raw.contains("after="))) {
+            // Legacy single value: treat as DURING animation.
+            return StoryDialogLine.PHASE_DURING.equals(timing)
+                    ? parseSingleEntry(raw)
+                    : "";
+        }
+        String key = timing + "=";
+        for (String part : raw.split(";")) {
+            String trimmed = part.trim();
+            if (trimmed.startsWith(key)) {
+                return parseSingleEntry(trimmed.substring(key.length()));
+            }
+        }
+        return "";
+    }
+
+    private static String parseSingleEntry(String rawEntry) {
+        String entry = StoryTrigger.normalize(rawEntry);
+        if (entry.isBlank() || "-".equals(entry) || "none".equals(entry)) {
+            return "";
+        }
+        if (entry.startsWith("anim:")) {
+            return StoryTrigger.normalize(entry.substring("anim:".length()));
+        }
+        if (entry.startsWith("set:")) {
+            return StoryTrigger.normalize(entry.substring("set:".length()));
+        }
+        if (entry.startsWith("common:")) {
+            return StoryTrigger.normalize(entry.substring("common:".length()));
+        }
+        if (entry.startsWith("linked:")) {
+            return StoryTrigger.normalize(entry.substring("linked:".length()));
+        }
+        return entry;
     }
 
     private static void onChatReply(ServerPlayerEntity sender, String rawText) {

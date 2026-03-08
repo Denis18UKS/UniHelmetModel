@@ -3,6 +3,7 @@ package com.dvsh_mods.uni_workwear_models.client;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
 import com.dvsh_mods.uni_workwear_models.story.StoryDialogLine;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
+import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
 import com.dvsh_mods.uni_workwear_models.story.StoryUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
@@ -30,7 +31,7 @@ public class StoryDialogContentScreen extends Screen {
     private final String triggerName;
     private final String dialogName;
     private final String dialogTitle;
-    private final List<String> animationOptions = new ArrayList<>();
+    private final List<String> animationNames = new ArrayList<>();
     private final List<String> triggerOptions = new ArrayList<>();
     private final List<String> phaseOptions = new ArrayList<>();
     private final List<String> teleportKeys = new ArrayList<>();
@@ -43,8 +44,8 @@ public class StoryDialogContentScreen extends Screen {
         this.triggerName = triggerName == null ? "" : triggerName;
         this.dialogName = dialogName == null ? "" : dialogName;
         this.dialogTitle = this.dialogName.contains("::") ? this.dialogName.split("::", 2)[1] : this.dialogName;
-        this.animationOptions.addAll(parseOptions(animationOptionsRaw));
-        if (this.animationOptions.isEmpty()) this.animationOptions.add("-");
+        parseAnimationOptions(animationOptionsRaw);
+        if (this.animationNames.isEmpty()) this.animationNames.add("-");
         this.triggerOptions.addAll(parseOptions(triggerOptionsRaw));
         if (this.triggerOptions.isEmpty()) this.triggerOptions.add("-");
         this.phaseOptions.addAll(parseOptions(phaseOptionsRaw));
@@ -57,7 +58,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, 1));
+            rows.add(new Row("", "", true, 1, 0, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, 1));
         }
         normalizeOrders();
     }
@@ -95,7 +96,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -130,19 +131,24 @@ public class StoryDialogContentScreen extends Screen {
         return rows.get(index);
     }
 
-    String animationLabel(int index) {
-        String value = selectedAnimation(index);
-        if ("-".equals(value) || value.isBlank()) return "A:-";
-        return "A:" + truncate(value, 8);
+    String animationTimingLabel(Row row, String timing) {
+        String value = animationValue(row, timing);
+        String shortTiming = switch (timing) {
+            case StoryDialogLine.PHASE_BEFORE -> "B";
+            case StoryDialogLine.PHASE_AFTER -> "A";
+            default -> "D";
+        };
+        if (value.isBlank() || "-".equals(value)) {
+            return shortTiming + ":NONE";
+        }
+        return shortTiming + ":" + truncate(value, 12);
     }
 
-    String selectedAnimation(int index) {
-        String value = animationOptions.get(index);
-        return "-".equals(value) ? "" : value;
-    }
-
-    int animationCount() {
-        return animationOptions.size();
+    void cycleAnimationValue(Row row, String timing) {
+        int count = animationNames.size();
+        if (count <= 0) return;
+        int next = (animationIndex(row, timing) + 1) % count;
+        setAnimationIndex(row, timing, next);
     }
 
     String selectedTeleport(int index) {
@@ -195,7 +201,7 @@ public class StoryDialogContentScreen extends Screen {
             if (row.speaker.isBlank() && row.message.isBlank()) continue;
             tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
-                    escape(selectedAnimation(row.animationIndex)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
+                    escape(encodeAnimationSpec(row)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
                     escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)) + "|" +
                     escape(row.commands) + "|" + escape(row.commandTiming) + "|" + escape(row.delayTiming) + "|" +
                     escape(row.phaseAction) + "|" + escape(selectedPhase(row.phaseIndex)) + "|" + escape(row.phaseTiming));
@@ -221,13 +227,18 @@ public class StoryDialogContentScreen extends Screen {
             String phaseAction = parts.length >= 13 ? normalizePhaseAction(unescape(parts[12])) : StoryDialogLine.PHASE_NONE;
             String phaseName = parts.length >= 14 ? unescape(parts[13]) : "";
             String phaseTiming = parts.length >= 15 ? normalizePhaseTiming(unescape(parts[14])) : StoryDialogLine.PHASE_AFTER;
+            String beforeAnim = parsePhaseAnimation(animationGroup, StoryDialogLine.PHASE_BEFORE);
+            String duringAnim = parsePhaseAnimation(animationGroup, StoryDialogLine.PHASE_DURING);
+            String afterAnim = parsePhaseAnimation(animationGroup, StoryDialogLine.PHASE_AFTER);
             rows.add(new Row(
                     unescape(parts[0]),
                     unescape(parts[1]),
                     "1".equals(parts[2]),
                     ticksToSeconds(parseInt(parts[3], 20)),
                     closestPaletteIndex(color),
-                    findAnimationIndex(animationGroup),
+                    findAnimationIndex(beforeAnim),
+                    findAnimationIndex(duringAnim),
+                    findAnimationIndex(afterAnim),
                     findTeleportIndex(teleportKey),
                     chatGate,
                     findTriggerLinkIndex(triggerLink),
@@ -243,9 +254,9 @@ public class StoryDialogContentScreen extends Screen {
     }
 
     private int findAnimationIndex(String value) {
-        String normalized = value == null ? "" : value.trim().toLowerCase();
-        for (int i = 0; i < animationOptions.size(); i++) {
-            if (animationOptions.get(i).equals(normalized) || ("-".equals(animationOptions.get(i)) && normalized.isBlank())) return i;
+        String normalized = StoryTrigger.normalize(value);
+        for (int i = 0; i < animationNames.size(); i++) {
+            if (animationNames.get(i).equals(normalized) || ("-".equals(animationNames.get(i)) && normalized.isBlank())) return i;
         }
         return 0;
     }
@@ -351,6 +362,29 @@ public class StoryDialogContentScreen extends Screen {
         return phaseOptions.size();
     }
 
+    int animationIndex(Row row, String timing) {
+        return switch (timing) {
+            case StoryDialogLine.PHASE_BEFORE -> row.animBeforeIndex;
+            case StoryDialogLine.PHASE_AFTER -> row.animAfterIndex;
+            default -> row.animDuringIndex;
+        };
+    }
+
+    void setAnimationIndex(Row row, String timing, int index) {
+        switch (timing) {
+            case StoryDialogLine.PHASE_BEFORE -> row.animBeforeIndex = index;
+            case StoryDialogLine.PHASE_AFTER -> row.animAfterIndex = index;
+            default -> row.animDuringIndex = index;
+        }
+    }
+
+    String animationValue(Row row, String timing) {
+        int idx = animationIndex(row, timing);
+        if (idx < 0 || idx >= animationNames.size()) return "";
+        String value = animationNames.get(idx);
+        return "-".equals(value) ? "" : value;
+    }
+
     static String normalizePhaseAction(String value) {
         return StoryDialogLine.normalizePhaseAction(value);
     }
@@ -420,6 +454,82 @@ public class StoryDialogContentScreen extends Screen {
         return result;
     }
 
+    private void parseAnimationOptions(String raw) {
+        animationNames.clear();
+        animationNames.add("-");
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        if (raw.contains("anim=") || raw.contains("set=")) {
+            for (String token : raw.split(";;")) {
+                if (token.startsWith("anim=")) {
+                    for (String value : parseOptions(token.substring("anim=".length()))) {
+                        if (!animationNames.contains(value)) animationNames.add(value);
+                    }
+                }
+            }
+            return;
+        }
+        for (String value : parseOptions(raw)) {
+            if (!animationNames.contains(value)) animationNames.add(value);
+        }
+    }
+
+    private String encodeAnimationSpec(Row row) {
+        return "before=" + encodePhaseEntry(animationValue(row, StoryDialogLine.PHASE_BEFORE))
+                + ";during=" + encodePhaseEntry(animationValue(row, StoryDialogLine.PHASE_DURING))
+                + ";after=" + encodePhaseEntry(animationValue(row, StoryDialogLine.PHASE_AFTER));
+    }
+
+    private String encodePhaseEntry(String value) {
+        if (value == null || value.isBlank()) {
+            return "-";
+        }
+        return StoryTrigger.normalize(value);
+    }
+
+    private String parsePhaseAnimation(String rawSpec, String timing) {
+        String raw = rawSpec == null ? "" : rawSpec.trim().toLowerCase();
+        if (raw.isBlank() || "-".equals(raw)) {
+            return "";
+        }
+
+        if (!(raw.contains("before=") || raw.contains("during=") || raw.contains("after="))) {
+            return StoryDialogLine.PHASE_DURING.equals(timing)
+                    ? parseSingleEntry(raw)
+                    : "";
+        }
+
+        String key = timing + "=";
+        for (String part : raw.split(";")) {
+            String trimmed = part.trim();
+            if (trimmed.startsWith(key)) {
+                return parseSingleEntry(trimmed.substring(key.length()));
+            }
+        }
+        return "";
+    }
+
+    private String parseSingleEntry(String rawEntry) {
+        String entry = rawEntry == null ? "" : rawEntry.trim().toLowerCase();
+        if (entry.isBlank() || "-".equals(entry) || "none".equals(entry)) {
+            return "";
+        }
+        if (entry.startsWith("anim:")) {
+            return StoryTrigger.normalize(entry.substring("anim:".length()));
+        }
+        if (entry.startsWith("set:")) {
+            return StoryTrigger.normalize(entry.substring("set:".length()));
+        }
+        if (entry.startsWith("common:")) {
+            return StoryTrigger.normalize(entry.substring("common:".length()));
+        }
+        if (entry.startsWith("linked:")) {
+            return StoryTrigger.normalize(entry.substring("linked:".length()));
+        }
+        return StoryTrigger.normalize(entry);
+    }
+
     private static String escape(String value) {
         return value.replace("\\", "\\\\").replace("|", "\\p").replace(";;", "\\s");
     }
@@ -453,7 +563,9 @@ public class StoryDialogContentScreen extends Screen {
         boolean auto;
         int delaySeconds;
         int colorIndex;
-        int animationIndex;
+        int animBeforeIndex;
+        int animDuringIndex;
+        int animAfterIndex;
         int teleportIndex;
         String chatGate;
         int triggerLinkIndex;
@@ -465,13 +577,15 @@ public class StoryDialogContentScreen extends Screen {
         String phaseTiming;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animationIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, String phaseAction, int phaseIndex, String phaseTiming, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animBeforeIndex, int animDuringIndex, int animAfterIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, String phaseAction, int phaseIndex, String phaseTiming, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
             this.delaySeconds = delaySeconds;
             this.colorIndex = colorIndex;
-            this.animationIndex = animationIndex;
+            this.animBeforeIndex = Math.max(0, animBeforeIndex);
+            this.animDuringIndex = Math.max(0, animDuringIndex);
+            this.animAfterIndex = Math.max(0, animAfterIndex);
             this.teleportIndex = teleportIndex;
             this.chatGate = chatGate == null || chatGate.isBlank() ? "-" : chatGate;
             this.triggerLinkIndex = triggerLinkIndex;

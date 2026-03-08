@@ -30,6 +30,6 @@ public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
         if ("common".equalsIgnoreCase(animatable.animationSource())) {
             return Identifier.of(MOD_ID, "animations/entity/animations_list.animation.json");
         }
-        return Identifier.of(MOD_ID, "animations/entity/reklamzhik_waves.animation.json");
+        return Identifier.of(MOD_ID, "animations/entity/rig_human.animation.json");
     }
 }

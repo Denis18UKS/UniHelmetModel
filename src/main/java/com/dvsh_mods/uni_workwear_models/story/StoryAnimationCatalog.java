@@ -36,7 +36,8 @@ public final class StoryAnimationCatalog {
             "disguss",
             "work",
             "blink",
-            "breath"
+            "breath",
+            "zerkalo_razbilos"
     );
     private static List<String> cachedCommon = List.of();
     private static List<String> cachedLinked = List.of();
@@ -74,7 +75,12 @@ public final class StoryAnimationCatalog {
         }
         lastServerTick = tick;
         cachedCommon = parseAnimationKeys(server, "animations/entity/animations_list.animation.json");
-        cachedLinked = parseAnimationKeys(server, "animations/entity/reklamzhik_waves.animation.json");
+        List<String> linked = new ArrayList<>(parseAnimationKeys(server, "animations/entity/rig_human.animation.json"));
+        if (!linked.contains("zerkalo_razbilos")) {
+            linked.add("zerkalo_razbilos");
+        }
+        linked.sort(String::compareTo);
+        cachedLinked = linked;
     }
 
     private static List<String> parseAnimationKeys(MinecraftServer server, String path) {

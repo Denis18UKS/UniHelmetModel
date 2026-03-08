@@ -28,7 +28,7 @@ public class StoryDialogLineEditScreen extends Screen {
         clearChildren();
         int panelWidth = Math.min(320, this.width - 20);
         int left = this.width / 2 - panelWidth / 2;
-        int top = this.height / 2 - 96;
+        int top = this.height / 2 - 132;
         int gap = 4;
         int half = (panelWidth - gap) / 2;
         int y1 = top;
@@ -38,7 +38,9 @@ public class StoryDialogLineEditScreen extends Screen {
         int y5 = y4 + 22;
         int y6 = y5 + 22;
         int y7 = y6 + 22;
-        int y8 = y7 + 24;
+        int y8 = y7 + 22;
+        int y9 = y8 + 22;
+        int y10 = y9 + 24;
 
         speakerField = new TextFieldWidget(this.textRenderer, left, y1, panelWidth, 18, Text.literal("Speaker"));
         speakerField.setMaxLength(48);
@@ -85,48 +87,62 @@ public class StoryDialogLineEditScreen extends Screen {
                 }).dimensions(left, y4, half, 18).build()).active = index != 0;
 
         addDrawableChild(ButtonWidget.builder(
-                Text.literal(parent.animationLabel(row.animationIndex)),
+                Text.literal(parent.animationTimingLabel(row, "before")),
                 b -> {
-                    row.animationIndex = (row.animationIndex + 1) % parent.animationCount();
-                    b.setMessage(Text.literal(parent.animationLabel(row.animationIndex)));
+                    parent.cycleAnimationValue(row, "before");
+                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "before")));
                 }).dimensions(left + half + gap, y4, panelWidth - half - gap, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.animationTimingLabel(row, "during")),
+                b -> {
+                    parent.cycleAnimationValue(row, "during");
+                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "during")));
+                }).dimensions(left, y5, half, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.animationTimingLabel(row, "after")),
+                b -> {
+                    parent.cycleAnimationValue(row, "after");
+                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "after")));
+                }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.teleportLabel(row.teleportIndex)),
                 b -> {
                     row.teleportIndex = (row.teleportIndex + 1) % parent.teleportCount();
                     b.setMessage(Text.literal(parent.teleportLabel(row.teleportIndex)));
-                }).dimensions(left, y5, half, 18).build());
+                }).dimensions(left, y7, panelWidth, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.commandTimingLabel(row.commandTiming)),
                 b -> {
                     row.commandTiming = StoryDialogContentScreen.cycleCommandTiming(row.commandTiming);
                     b.setMessage(Text.literal(StoryDialogContentScreen.commandTimingLabel(row.commandTiming)));
-                }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
+                }).dimensions(left, y8, half, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.phaseActionLabel(row.phaseAction)),
                 b -> {
                     row.phaseAction = StoryDialogContentScreen.cyclePhaseAction(row.phaseAction);
                     b.setMessage(Text.literal(StoryDialogContentScreen.phaseActionLabel(row.phaseAction)));
-                }).dimensions(left, y6, half, 18).build());
+                }).dimensions(left + half + gap, y8, panelWidth - half - gap, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.phaseLabel(row.phaseIndex)),
                 b -> {
                     row.phaseIndex = (row.phaseIndex + 1) % parent.phaseCount();
                     b.setMessage(Text.literal(parent.phaseLabel(row.phaseIndex)));
-                }).dimensions(left + half + gap, y6, panelWidth - half - gap, 18).build());
+                }).dimensions(left, y9, half, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(StoryDialogContentScreen.phaseTimingLabel(row.phaseTiming)),
                 b -> {
                     row.phaseTiming = StoryDialogContentScreen.cyclePhaseTiming(row.phaseTiming);
                     b.setMessage(Text.literal(StoryDialogContentScreen.phaseTimingLabel(row.phaseTiming)));
-                }).dimensions(left, y7, panelWidth, 18).build());
+                }).dimensions(left + half + gap, y9, panelWidth - half - gap, 18).build());
 
-        commandsField = new TextFieldWidget(this.textRenderer, left, y7 + 22, panelWidth, 18, Text.literal("Commands (;; separator)"));
+        commandsField = new TextFieldWidget(this.textRenderer, left, y9 + 22, panelWidth, 18, Text.literal("Commands (;; separator)"));
         commandsField.setMaxLength(512);
         commandsField.setText(row.commands == null ? "" : row.commands);
         addSelectableChild(commandsField);
@@ -142,10 +158,10 @@ public class StoryDialogLineEditScreen extends Screen {
             row.phaseTiming = StoryDialogContentScreen.normalizePhaseTiming(row.phaseTiming);
             parent.normalizeOrders();
             close();
-        }).dimensions(left + panelWidth - 146, y8, 70, 18).build());
+        }).dimensions(left + panelWidth - 146, y10, 70, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> close())
-                .dimensions(left + panelWidth - 72, y8, 70, 18).build());
+                .dimensions(left + panelWidth - 72, y10, 70, 18).build());
     }
 
     @Override
@@ -160,7 +176,7 @@ public class StoryDialogLineEditScreen extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         int cx = this.width / 2;
-        int top = this.height / 2 - 102;
+        int top = this.height / 2 - 138;
         context.drawCenteredTextWithShadow(this.textRenderer, "Phrase #" + row.order + " editor", cx, top, 0xFFFFFF);
         speakerField.render(context, mouseX, mouseY, delta);
         messageField.render(context, mouseX, mouseY, delta);

@@ -67,7 +67,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         }
         String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
         if ("reklamshik_steve".equals(typePath)) {
-            return state.setAndContinue(RawAnimation.begin().thenLoop("reklamzhik_waves"));
+            return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
         }
         return PlayState.STOP;
     }
@@ -89,6 +89,10 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
 
     public String animationSource() {
         return this.getDataTracker().get(ANIMATION_SOURCE);
+    }
+
+    public String forcedAnimation() {
+        return this.getDataTracker().get(FORCED_ANIMATION);
     }
 
     @Override
