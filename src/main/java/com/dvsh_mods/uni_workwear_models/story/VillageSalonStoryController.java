@@ -86,6 +86,17 @@ public final class VillageSalonStoryController {
         return noReplyDetectionEnabled;
     }
 
+    public static boolean isTriggerAllowed(String triggerName) {
+        String normalized = StoryTrigger.normalize(triggerName);
+        return switch (normalized) {
+            case TRIGGER_ADMAN_APPROACH -> stage == Stage.WAITING_ADMAN_APPROACH;
+            case TRIGGER_RESIDENT_APPROACH -> stage == Stage.WAITING_RESIDENT;
+            case TRIGGER_FRED_APPROACH -> stage == Stage.WAITING_FRED;
+            case TRIGGER_CHAIR_ONE, TRIGGER_CHAIR_TWO -> stage == Stage.WAITING_CHAIRS;
+            default -> true;
+        };
+    }
+
     private static void handleFredReply(ServerPlayerEntity sender, String text) {
         if (stage != Stage.WAITING_FRED_REPLY || text == null || text.isBlank()) {
             return;

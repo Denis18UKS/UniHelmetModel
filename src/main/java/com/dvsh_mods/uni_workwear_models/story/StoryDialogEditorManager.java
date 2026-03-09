@@ -28,7 +28,7 @@ public final class StoryDialogEditorManager {
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .orElse(null);
         if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
-            player.sendMessage(Text.literal("§c[DialogTool] No trigger nearby"), true);
+            player.sendMessage(Text.literal("В§c[DialogTool] No trigger nearby"), true);
             return;
         }
 
@@ -80,7 +80,7 @@ public final class StoryDialogEditorManager {
         String normalizedTrigger = StoryTrigger.normalize(triggerName);
         if (SET_PHASE_OP.equals(normalizedTrigger)) {
             phaseState.setActivePhase(dialogName);
-            player.sendMessage(Text.literal("§a[DialogTool] Active phase: §f" + phaseState.activePhase()), true);
+            player.sendMessage(Text.literal("В§a[DialogTool] Active phase: В§f" + phaseState.activePhase()), true);
             return;
         }
         if (ADD_PHASE_OP.equals(normalizedTrigger)) {
@@ -89,7 +89,7 @@ public final class StoryDialogEditorManager {
                 return;
             }
             phaseState.addPhase(phaseName);
-            player.sendMessage(Text.literal("§a[DialogTool] Phase added: §f" + phaseName), true);
+            player.sendMessage(Text.literal("В§a[DialogTool] Phase added: В§f" + phaseName), true);
             return;
         }
         if (DEL_PHASE_OP.equals(normalizedTrigger)) {
@@ -98,7 +98,7 @@ public final class StoryDialogEditorManager {
                 return;
             }
             phaseState.removePhase(phaseName);
-            player.sendMessage(Text.literal("§a[DialogTool] Phase removed: §f" + phaseName), true);
+            player.sendMessage(Text.literal("В§a[DialogTool] Phase removed: В§f" + phaseName), true);
             return;
         }
 
@@ -107,23 +107,31 @@ public final class StoryDialogEditorManager {
         String displayName = ref.dialogName;
 
         if (deleteRequested) {
-            boolean removed = dialogState.remove(ref.storageName);
-            phaseState.unbindDialog(ref.phase, ref.storageName);
-            for (StoryTrigger candidate : triggerState.all()) {
-                if (ref.storageName.equals(candidate.dialogName())) {
-                    candidate.setDialogName("");
-                    triggerState.put(candidate);
+            Set<String> aliases = dialogNameAliases(ref);
+            boolean removed = false;
+            for (String alias : aliases) {
+                removed |= dialogState.remove(alias);
+            }
+            for (String alias : aliases) {
+                phaseState.unbindDialog(ref.phase, alias);
+            }
+            if (ref.phase.equals(phaseState.activePhase())) {
+                for (StoryTrigger candidate : triggerState.all()) {
+                    if (aliases.contains(candidate.dialogName())) {
+                        candidate.setDialogName("");
+                        triggerState.put(candidate);
+                    }
                 }
             }
             player.sendMessage(Text.literal(removed
-                    ? "§a[DialogTool] Dialog deleted: §f" + displayName + " §7(" + ref.phase + ")"
-                    : "§e[DialogTool] Dialog not found: §f" + displayName + " §7(" + ref.phase + ")"), true);
+                    ? "В§a[DialogTool] Dialog deleted: В§f" + displayName + " В§7(" + ref.phase + ")"
+                    : "В§e[DialogTool] Dialog not found: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
             return;
         }
 
         List<StoryDialogLine> lines = deserialize(serializedLines);
         if (lines.isEmpty()) {
-            player.sendMessage(Text.literal("§c[DialogTool] At least one phrase is required"), true);
+            player.sendMessage(Text.literal("В§c[DialogTool] At least one phrase is required"), true);
             return;
         }
 
@@ -131,14 +139,14 @@ public final class StoryDialogEditorManager {
 
         if ("-".equals(normalizedTrigger)) {
             phaseState.unbindDialog(ref.phase, ref.storageName);
-            player.sendMessage(Text.literal("§a[DialogTool] Links cleared for: §f" + displayName + " §7(" + ref.phase + ")"), true);
+            player.sendMessage(Text.literal("В§a[DialogTool] Links cleared for: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
             return;
         }
 
         if (!normalizedTrigger.isBlank()) {
             StoryTrigger trigger = triggerState.get(normalizedTrigger);
             if (trigger == null) {
-                player.sendMessage(Text.literal("§c[DialogTool] Trigger not found: " + normalizedTrigger), true);
+                player.sendMessage(Text.literal("В§c[DialogTool] Trigger not found: " + normalizedTrigger), true);
                 return;
             }
             phaseState.bind(ref.phase, trigger.name(), ref.storageName);
@@ -148,7 +156,7 @@ public final class StoryDialogEditorManager {
             }
         }
 
-        player.sendMessage(Text.literal("§a[DialogTool] Dialog saved: §f" + displayName + " §7(" + ref.phase + ")"), true);
+        player.sendMessage(Text.literal("В§a[DialogTool] Dialog saved: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
     }
 
     public static String serialize(StoryDialog dialog) {
@@ -326,6 +334,18 @@ public final class StoryDialogEditorManager {
         return normalized;
     }
 
+    private static Set<String> dialogNameAliases(DialogRef ref) {
+        Set<String> aliases = new LinkedHashSet<>();
+        if (!ref.storageName.isBlank()) {
+            aliases.add(ref.storageName);
+        }
+        if (StoryDialogPhaseState.DEFAULT_PHASE.equals(ref.phase) && !ref.dialogName.isBlank()) {
+            aliases.add(ref.dialogName);
+            aliases.add(StoryDialogPhaseState.DEFAULT_PHASE + "::" + ref.dialogName);
+        }
+        return aliases;
+    }
+
     private record DialogRef(String phase, String dialogName, String storageName) {
     }
 
@@ -341,3 +361,4 @@ public final class StoryDialogEditorManager {
         }
     }
 }
+

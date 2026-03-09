@@ -41,6 +41,9 @@ public final class StoryTriggerRuntime {
             if (!trigger.enabled() || trigger.mode() != StoryTriggerMode.AREA) {
                 continue;
             }
+            if (!VillageSalonStoryController.isTriggerAllowed(trigger.name())) {
+                continue;
+            }
             if (trigger.oneShot() && trigger.consumed()) {
                 continue;
             }
