@@ -147,6 +147,14 @@ public final class StoryAnimationCatalog {
         cachedCommon = parseAnimationKeys(server, "animations/entity/animations_list.animation.json");
 
         List<String> linked = new ArrayList<>(parseAnimationKeys(server, "animations/entity/rig_human.animation.json"));
+        linked.addAll(parseAnimationKeys(server, "animations/entity/reklamzhik_waves.animation.json"));
+        // Promote selected storyteller animations from animations_list into dialog editor list.
+        List<String> promoter = parseAnimationKeys(server, "animations/entity/animations_list.animation.json").stream()
+                .map(StoryAnimationCatalog::promoterAlias)
+                .filter(alias -> !alias.isBlank())
+                .filter(alias -> "give_flyer".equals(alias) || "hold_flyers".equals(alias))
+                .collect(Collectors.toList());
+        linked.addAll(promoter);
         if (linked.isEmpty()) {
             // Keep the editor usable even if rig_human.animation.json is invalid/missing at runtime.
             linked = new ArrayList<>(ANIMATIONS);
@@ -207,5 +215,17 @@ public final class StoryAnimationCatalog {
             // Fallback to static ENTITY_OPTIONS only.
         }
         return values.stream().sorted().collect(Collectors.toList());
+    }
+
+    private static String promoterAlias(String key) {
+        if (key == null || key.isBlank()) {
+            return "";
+        }
+        String normalized = key.trim().toLowerCase();
+        String prefix = "animation.promoter.";
+        if (normalized.startsWith(prefix)) {
+            return normalized.substring(prefix.length());
+        }
+        return normalized;
     }
 }
