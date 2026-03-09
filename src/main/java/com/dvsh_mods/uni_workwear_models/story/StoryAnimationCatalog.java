@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public final class StoryAnimationCatalog {
+    private static final String UNIFIED_ANIMATIONS_PATH = "animations/entity/animations.animation.json";
+
     public static final List<String> ENTITY_OPTIONS = List.of(
             "reklamshik_steve",
             "villager_generic",
@@ -144,12 +146,17 @@ public final class StoryAnimationCatalog {
         }
         lastServerTick = tick;
 
-        cachedCommon = parseAnimationKeys(server, "animations/entity/animations_list.animation.json");
+        List<String> all = parseAnimationKeys(server, UNIFIED_ANIMATIONS_PATH);
+        cachedCommon = all.stream()
+                .filter(key -> key.startsWith("animation.promoter."))
+                .sorted()
+                .collect(Collectors.toList());
 
-        List<String> linked = new ArrayList<>(parseAnimationKeys(server, "animations/entity/rig_human.animation.json"));
-        linked.addAll(parseAnimationKeys(server, "animations/entity/reklamzhik_waves.animation.json"));
-        // Promote selected storyteller animations from animations_list into dialog editor list.
-        List<String> promoter = parseAnimationKeys(server, "animations/entity/animations_list.animation.json").stream()
+        List<String> linked = all.stream()
+                .filter(key -> !key.startsWith("animation.promoter."))
+                .collect(Collectors.toCollection(ArrayList::new));
+        // Promote selected storyteller animations into dialog editor list.
+        List<String> promoter = cachedCommon.stream()
                 .map(StoryAnimationCatalog::promoterAlias)
                 .filter(alias -> !alias.isBlank())
                 .filter(alias -> "give_flyer".equals(alias) || "hold_flyers".equals(alias))
@@ -160,7 +167,7 @@ public final class StoryAnimationCatalog {
         linked.add("give_flyer");
         linked.add("hold_flyers");
         if (linked.isEmpty()) {
-            // Keep the editor usable even if rig_human.animation.json is invalid/missing at runtime.
+            // Keep the editor usable even if unified animation file is invalid/missing at runtime.
             linked = new ArrayList<>(ANIMATIONS);
         }
         if (!linked.contains("zerkalo_razbilos")) {
