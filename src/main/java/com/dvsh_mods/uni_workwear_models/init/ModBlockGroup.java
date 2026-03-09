@@ -31,5 +31,6 @@ public class ModBlockGroup {
         entries.add(ModBlocks.SONIC_RING);
         entries.add(ModBlocks.SONIC_GRAVITY_PLATE);
         entries.add(ModBlocks.SONIC_LOOP_TRIGGER);
+        entries.add(ModBlocks.ZERKALO);
     }
 }

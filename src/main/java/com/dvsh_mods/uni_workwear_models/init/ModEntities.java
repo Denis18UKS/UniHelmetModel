@@ -14,6 +14,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 
 public class ModEntities {
@@ -29,10 +34,28 @@ public class ModEntities {
     public static EntityType<StorySteveNpcEntity> SQGAME_SQUARE;
     public static EntityType<StorySteveNpcEntity> SQGAME_TRIANGLE;
 
+    public static EntityType<StorySteveNpcEntity> FRED;
+
+    private static final String[] EXTRA_STORY_NPCS = {
+            "fred",
+            "igrok1_alex", "igrok1_steve",
+            "igrok2_alex", "igrok2_steve",
+            "igrok3_alex", "igrok3_steve",
+            "igrok4_alex", "igrok4_steve",
+            "igrok5_alex", "igrok5_steve",
+            "igrok6_alex", "igrok6_steve",
+            "igrok7_alex", "igrok7_steve",
+            "igrok8_alex", "igrok8_steve",
+            "igrok9_alex", "igrok9_steve",
+            "igrok10_alex", "igrok10_steve"
+    };
+
+    private static final Map<String, EntityType<StorySteveNpcEntity>> STORY_NPC_TYPES = new LinkedHashMap<>();
+
     public static void init() {
         initEntities();
         registerAttributes();
-        System.out.println("ModEntities инициализирован (скарабей зарегистрирован)");
+        System.out.println("ModEntities initialized");
     }
 
     public static <T extends net.minecraft.entity.Entity> EntityType<T> registerEntity(String name, EntityType<T> entityType) {
@@ -61,10 +84,24 @@ public class ModEntities {
         EGYPTH_ANUBIS = registerEgyptNpc("egypth_anubis");
         EGYPTH_BASTET = registerEgyptNpc("egypth_bastet");
         EGYPTH_HORUS = registerEgyptNpc("egypth_horus");
+
         REKLAMSHIK_STEVE = registerStorySteveNpc("reklamshik_steve");
         SQGAME_CIRCLE = registerStorySteveNpc("sqgame_circle");
         SQGAME_SQUARE = registerStorySteveNpc("sqgame_square");
         SQGAME_TRIANGLE = registerStorySteveNpc("sqgame_triangle");
+
+        for (String id : EXTRA_STORY_NPCS) {
+            EntityType<StorySteveNpcEntity> type = registerStorySteveNpc(id);
+            STORY_NPC_TYPES.put(id, type);
+            if ("fred".equals(id)) {
+                FRED = type;
+            }
+        }
+
+        STORY_NPC_TYPES.put("reklamshik_steve", REKLAMSHIK_STEVE);
+        STORY_NPC_TYPES.put("sqgame_circle", SQGAME_CIRCLE);
+        STORY_NPC_TYPES.put("sqgame_square", SQGAME_SQUARE);
+        STORY_NPC_TYPES.put("sqgame_triangle", SQGAME_TRIANGLE);
     }
 
     private static void registerAttributes() {
@@ -74,10 +111,10 @@ public class ModEntities {
         FabricDefaultAttributeRegistry.register(EGYPTH_ANUBIS, EgyptNpcEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(EGYPTH_BASTET, EgyptNpcEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(EGYPTH_HORUS, EgyptNpcEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(REKLAMSHIK_STEVE, StorySteveNpcEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(SQGAME_CIRCLE, StorySteveNpcEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(SQGAME_SQUARE, StorySteveNpcEntity.createMobAttributes());
-        FabricDefaultAttributeRegistry.register(SQGAME_TRIANGLE, StorySteveNpcEntity.createMobAttributes());
+
+        for (EntityType<StorySteveNpcEntity> type : STORY_NPC_TYPES.values()) {
+            FabricDefaultAttributeRegistry.register(type, StorySteveNpcEntity.createMobAttributes());
+        }
     }
 
     private static EntityType<ScarabeyEntity> registerScarabeyLike(String id) {
@@ -105,5 +142,13 @@ public class ModEntities {
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)
                         .build());
+    }
+
+    public static List<Map.Entry<String, EntityType<StorySteveNpcEntity>>> getStoryNpcEntries() {
+        return new ArrayList<>(STORY_NPC_TYPES.entrySet());
+    }
+
+    public static EntityType<StorySteveNpcEntity> getStoryNpcType(String id) {
+        return STORY_NPC_TYPES.get(id);
     }
 }

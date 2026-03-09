@@ -16,11 +16,12 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 
 public class ModBlocks {
 
-    // Блоки
+    // Р‘Р»РѕРєРё
     public static Block MARIO_COIN;
     public static Block SONIC_RING;
     public static Block SONIC_GRAVITY_PLATE;
     public static Block SONIC_LOOP_TRIGGER;
+    public static Block ZERKALO;
 
     private static Item.Settings defaultItemSettings() {
         return new Item.Settings();
@@ -69,5 +70,8 @@ public class ModBlocks {
 
         SONIC_LOOP_TRIGGER = registerBlockWithItem("sonic_loop_trigger",
                 new SonicLoopTriggerBlock(AbstractBlock.Settings.create().strength(1.0f).nonOpaque()));
+
+        ZERKALO = registerBlockWithItem("zerkalo",
+                new Block(AbstractBlock.Settings.create().strength(0.8f).nonOpaque()));
     }
 }

@@ -21,8 +21,13 @@
                             .icon(() -> new ItemStack(Items.DIAMOND))
                             .entries((enabledFeatures, entries) -> {
                                 addHairs(entries);
+                                entries.add(ModItems.YOYO_LADYBAG_ITEM);
+                                entries.add(ModItems.POLE_SUPER_CAT_ITEM);
+                                entries.add(ModItems.VHS);
+                                entries.add(ModItems.OSKOLOK);
                                 entries.add(ModItems.REACTIVE);
                                 entries.add(ModItems.SG_DOLL_SPAWN_EGG);
+                                entries.add(ModItems.FRED_SPAWN_EGG);
                                 entries.add(ModItems.SONIC_GRAVITY_PAINT);
                                 entries.add(ModItems.SONIC_CURVE_STICK);
                                 entries.add(ModItems.STORY_MARKER_TOOL);

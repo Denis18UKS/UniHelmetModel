@@ -42,7 +42,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        System.out.println("UniWorkwearModelsClient инициализирован");
+        System.out.println("UniWorkwearModelsClient РёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅ");
 
         EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
         EntityRendererRegistry.register(ModEntities.SG_DOLL, SgDollRenderer::new);
@@ -50,10 +50,9 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, EgyptNpcRenderer::new);
-        EntityRendererRegistry.register(ModEntities.REKLAMSHIK_STEVE, StorySteveNpcRenderer::new);
-        EntityRendererRegistry.register(ModEntities.SQGAME_CIRCLE, StorySteveNpcRenderer::new);
-        EntityRendererRegistry.register(ModEntities.SQGAME_SQUARE, StorySteveNpcRenderer::new);
-        EntityRendererRegistry.register(ModEntities.SQGAME_TRIANGLE, StorySteveNpcRenderer::new);
+        for (var entry : ModEntities.getStoryNpcEntries()) {
+            EntityRendererRegistry.register(entry.getValue(), StorySteveNpcRenderer::new);
+        }
 
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {
@@ -163,7 +162,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         KeyBindings.register();
 
-        // Обработчик нажатия универсальной клавиши способности (G)
+        // РћР±СЂР°Р±РѕС‚С‡РёРє РЅР°Р¶Р°С‚РёСЏ СѓРЅРёРІРµСЂСЃР°Р»СЊРЅРѕР№ РєР»Р°РІРёС€Рё СЃРїРѕСЃРѕР±РЅРѕСЃС‚Рё (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
             StartTransitionClientState.tick();
@@ -174,19 +173,19 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 PlayerEntity player = client.player;
                 ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
 
-                // Проверяем, надета ли нужная прическа
+                // РџСЂРѕРІРµСЂСЏРµРј, РЅР°РґРµС‚Р° Р»Рё РЅСѓР¶РЅР°СЏ РїСЂРёС‡РµСЃРєР°
                 boolean isMario = helmet.getItem() instanceof SuperMarioHairItem;
                 boolean isThanos = helmet.getItem() instanceof TanosHairItem;
 
                 if (isMario || isThanos) {
-                    // Отправляем пакет на сервер (SuperJumpPayload теперь работает как общий пакет
-                    // способностей)
+                    // РћС‚РїСЂР°РІР»СЏРµРј РїР°РєРµС‚ РЅР° СЃРµСЂРІРµСЂ (SuperJumpPayload С‚РµРїРµСЂСЊ СЂР°Р±РѕС‚Р°РµС‚ РєР°Рє РѕР±С‰РёР№ РїР°РєРµС‚
+                    // СЃРїРѕСЃРѕР±РЅРѕСЃС‚РµР№)
                     if (ClientPlayNetworking.canSend(SuperJumpPayload.ID)) {
                         ClientPlayNetworking.send(new SuperJumpPayload());
                     }
                 } else {
                     player.sendMessage(
-                            Text.literal("§cНаденьте причёску Марио или Таноса для использования способности!"), true);
+                            Text.literal("В§cРќР°РґРµРЅСЊС‚Рµ РїСЂРёС‡С‘СЃРєСѓ РњР°СЂРёРѕ РёР»Рё РўР°РЅРѕСЃР° РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ СЃРїРѕСЃРѕР±РЅРѕСЃС‚Рё!"), true);
                 }
             }
 
