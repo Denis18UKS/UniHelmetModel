@@ -27,7 +27,7 @@ public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
             return Identifier.of(MOD_ID, "textures/skins/npc_squadgame/" + typePath + ".png");
         }
         if ("fred".equals(typePath)) {
-            return Identifier.of(MOD_ID, "textures/entity/reklamzhik_steve.png");
+            return Identifier.of(MOD_ID, "textures/skins/frontman_steve.png");
         }
         return switch (typePath) {
             case "reklamshik_steve" -> Identifier.of(MOD_ID, "textures/entity/reklamzhik_steve.png");

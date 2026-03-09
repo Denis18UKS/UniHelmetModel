@@ -44,17 +44,13 @@ public final class StoryEntityAnimationResolver {
             animation = animation.substring("linked:".length());
         }
 
-        if ("reklamshik_steve".equals(entity)) {
-            String resolved = switch (animation) {
-                case "", "-", "idle" -> "";
-                case "reklamzhik_waves" -> "wave";
-                case "blink" -> "eye_blink";
-                case "zerkalo_razbilos" -> "animation.unknown.new";
-                default -> animation;
-            };
-            return new ResolvedAnimation("linked", resolved);
-        }
-
-        return new ResolvedAnimation("linked", "");
+        String resolved = switch (animation) {
+            case "", "-", "idle" -> "";
+            case "reklamzhik_waves" -> "wave";
+            case "blink" -> "eye_blink";
+            case "zerkalo_razbilos" -> "animation.unknown.new";
+            default -> animation;
+        };
+        return new ResolvedAnimation("linked", resolved);
     }
 }

@@ -28,6 +28,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<String> ANIMATION_SOURCE =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> SKIN_OVERRIDE =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -46,6 +48,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         super.initDataTracker(builder);
         builder.add(FORCED_ANIMATION, "");
         builder.add(ANIMATION_SOURCE, "linked");
+        builder.add(SKIN_OVERRIDE, "");
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
@@ -65,11 +68,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         if (!forcedAnimation.isBlank()) {
             return state.setAndContinue(RawAnimation.begin().thenLoop(forcedAnimation));
         }
-        String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
-        if ("reklamshik_steve".equals(typePath)) {
-            return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
-        }
-        return PlayState.STOP;
+        return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
     }
 
     @Override
@@ -93,6 +92,28 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
 
     public String forcedAnimation() {
         return this.getDataTracker().get(FORCED_ANIMATION);
+    }
+
+    public String skinOverride() {
+        return this.getDataTracker().get(SKIN_OVERRIDE);
+    }
+
+    public void setSkinOverride(String skinOverride) {
+        this.getDataTracker().set(SKIN_OVERRIDE, skinOverride == null ? "" : skinOverride.trim());
+    }
+
+    @Override
+    public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putString("NpcSkinOverride", skinOverride());
+    }
+
+    @Override
+    public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.contains("NpcSkinOverride")) {
+            setSkinOverride(nbt.getString("NpcSkinOverride"));
+        }
     }
 
     @Override

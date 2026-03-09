@@ -17,7 +17,8 @@
     "SamantaRedMobMixin",
     "ScarabeyRendererMixin",
     "SgDollRendererMixin",
-    "StartTransitionHudMixin"
+    "StartTransitionHudMixin",
+    "StorySteveNpcModelMixin"
   ],
   "server": [],
   "injectors": {

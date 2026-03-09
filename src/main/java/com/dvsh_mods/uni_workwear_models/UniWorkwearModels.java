@@ -8,6 +8,7 @@ import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
 import com.dvsh_mods.uni_workwear_models.command.FredReplyCommand;
+import com.dvsh_mods.uni_workwear_models.command.NpcSkinCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
@@ -91,7 +92,7 @@ public class UniWorkwearModels implements ModInitializer {
         ScarabKillSequenceController.init();
         CollectibleAutoPickupManager.init();
 
-        // Регистрация пакетов
+        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
@@ -103,7 +104,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationTogglesPayload.ID, SubmitStoryAnimationTogglesPayload.CODEC);
 
-        // Регистрация пакетов для синхронизации
+        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ РґР»СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSonicRingsPayload.ID, SyncSonicRingsPayload.CODEC);
@@ -116,7 +117,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(OpenStoryDialogEditorPayload.ID, OpenStoryDialogEditorPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenStoryAnimationEditorPayload.ID, OpenStoryAnimationEditorPayload.CODEC);
 
-        // Обработчик пакета суперпрыжка на сервере
+        // РћР±СЂР°Р±РѕС‚С‡РёРє РїР°РєРµС‚Р° СЃСѓРїРµСЂРїСЂС‹Р¶РєР° РЅР° СЃРµСЂРІРµСЂРµ
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
                 var player = context.player();
@@ -127,7 +128,7 @@ public class UniWorkwearModels implements ModInitializer {
                 } else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem) {
                     com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem.activateAbilityFromServer(player);
                 } else {
-                    player.sendMessage(Text.literal("§cПричёска не надета!"), true);
+                    player.sendMessage(Text.literal("В§cРџСЂРёС‡С‘СЃРєР° РЅРµ РЅР°РґРµС‚Р°!"), true);
                 }
             });
         });
@@ -183,17 +184,17 @@ public class UniWorkwearModels implements ModInitializer {
                 context.server().execute(() ->
                         StoryAnimationEditorManager.saveAnimationToggles(context.player(), payload.serializedToggles())));
 
-        // Синхронизация данных при входе игрока
+        // РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРё РІС…РѕРґРµ РёРіСЂРѕРєР°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
 
-            // Синхронизируем роль
+            // РЎРёРЅС…СЂРѕРЅРёР·РёСЂСѓРµРј СЂРѕР»СЊ
             String role = RoleCommand.getPlayerRole(player);
             if (role != null) {
                 ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
             }
 
-            // Синхронизируем скин
+            // РЎРёРЅС…СЂРѕРЅРёР·РёСЂСѓРµРј СЃРєРёРЅ
             String skin = SkinManager.getPlayerSkin(player.getUuid());
             if (skin != null) {
                 ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
@@ -202,7 +203,7 @@ public class UniWorkwearModels implements ModInitializer {
             SonicRingProgressManager.syncPlayer(player);
         });
 
-        // Регистрация команд
+        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РєРѕРјР°РЅРґ
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
@@ -211,10 +212,11 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(SonicRingsCommand::register);
         CommandRegistrationCallback.EVENT.register(FableDirectorCommand::register);
         CommandRegistrationCallback.EVENT.register(FredReplyCommand::register);
+        CommandRegistrationCallback.EVENT.register(NpcSkinCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
 
-        // Регистрация обработчиков событий
+        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РѕР±СЂР°Р±РѕС‚С‡РёРєРѕРІ СЃРѕР±С‹С‚РёР№
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
         ArmorEquipEventHandler.register();
