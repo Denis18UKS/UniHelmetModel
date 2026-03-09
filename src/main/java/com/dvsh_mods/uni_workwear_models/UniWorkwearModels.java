@@ -11,6 +11,7 @@ import com.dvsh_mods.uni_workwear_models.command.FredReplyCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
+import com.dvsh_mods.uni_workwear_models.collect.CollectibleAutoPickupManager;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
 import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
@@ -88,6 +89,7 @@ public class UniWorkwearModels implements ModInitializer {
         StoryTeleportRuntime.init();
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();
+        CollectibleAutoPickupManager.init();
 
         // Регистрация пакетов
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);

@@ -8,12 +8,14 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -71,12 +73,21 @@ public final class RickHairItem extends ArmorItem implements GeoItem {
                 item -> item.isAlive() && item.getStack().isOf(ModItems.REACTIVE)
         ).stream().min((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player))).orElse(null);
 
-        if (nearest == null) {
+        double nearestDistance = Double.MAX_VALUE;
+        if (nearest != null) {
+            nearestDistance = Math.sqrt(nearest.squaredDistanceTo(player));
+        }
+
+        double chestDistance = findNearestReactiveChestDistance(player, serverWorld);
+        if (chestDistance > 0.0D && chestDistance < nearestDistance) {
+            nearestDistance = chestDistance;
+        }
+
+        if (nearestDistance == Double.MAX_VALUE) {
             return;
         }
 
-        double distance = Math.sqrt(nearest.squaredDistanceTo(player));
-        double normalized = Math.max(0.0, Math.min(1.0, 1.0 - (distance / DETECTION_RANGE)));
+        double normalized = Math.max(0.0, Math.min(1.0, 1.0 - (nearestDistance / DETECTION_RANGE)));
 
         float volume = (float) (MIN_VOLUME + (MAX_VOLUME - MIN_VOLUME) * normalized);
         float pitch = (float) (MIN_PITCH + (MAX_PITCH - MIN_PITCH) * normalized);
@@ -91,6 +102,37 @@ public final class RickHairItem extends ArmorItem implements GeoItem {
                 volume,
                 pitch
         );
+    }
+
+    private static double findNearestReactiveChestDistance(net.minecraft.entity.player.PlayerEntity player, ServerWorld world) {
+        BlockPos center = player.getBlockPos();
+        int radius = (int) Math.ceil(DETECTION_RANGE);
+        double nearest = Double.MAX_VALUE;
+
+        for (BlockPos pos : BlockPos.iterate(center.add(-radius, -radius, -radius), center.add(radius, radius, radius))) {
+            var blockEntity = world.getBlockEntity(pos);
+            if (!(blockEntity instanceof Inventory inventory)) {
+                continue;
+            }
+            if (!containsReactive(inventory)) {
+                continue;
+            }
+            double distance = Math.sqrt(pos.getSquaredDistance(player.getPos()));
+            if (distance <= DETECTION_RANGE && distance < nearest) {
+                nearest = distance;
+            }
+        }
+        return nearest == Double.MAX_VALUE ? -1.0D : nearest;
+    }
+
+    private static boolean containsReactive(Inventory inventory) {
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.getStack(i);
+            if (!stack.isEmpty() && stack.isOf(ModItems.REACTIVE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -233,7 +233,8 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                 0.3 + world.random.nextDouble() * 0.2,
                 (world.random.nextDouble() - 0.5) * 0.3
             );
-            coinEntity.setPickupDelay(10);
+            // Collectibles are credited by server logic, not placed into inventory.
+            coinEntity.setPickupDelay(32767);
             
             world.spawnEntity(coinEntity);
         }

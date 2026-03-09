@@ -22,6 +22,9 @@ public final class SonicRingProgressManager {
     private static final float TP_PITCH = -11.10F;
 
     private static final Map<UUID, Integer> PLAYER_RINGS = new HashMap<>();
+    private static final Map<UUID, Integer> MARIO_COINS = new HashMap<>();
+    private static final Map<UUID, Integer> REACTIVE_BALANCE = new HashMap<>();
+    private static final Map<UUID, Integer> GORGONA_DUST = new HashMap<>();
 
     private SonicRingProgressManager() {
     }
@@ -77,7 +80,10 @@ public final class SonicRingProgressManager {
                 getPlayerRings(player),
                 getTotalRings(),
                 PERSONAL_GOAL,
-                getTotalGoal(player.getServer())
+                getTotalGoal(player.getServer()),
+                getMarioCoins(player),
+                getReactiveBalance(player),
+                getGorgonaDust(player)
         ));
     }
 
@@ -89,12 +95,79 @@ public final class SonicRingProgressManager {
 
     public static void resetPlayer(ServerPlayerEntity player) {
         PLAYER_RINGS.put(player.getUuid(), 0);
+        MARIO_COINS.put(player.getUuid(), 0);
+        REACTIVE_BALANCE.put(player.getUuid(), 0);
+        GORGONA_DUST.put(player.getUuid(), 0);
         syncAll(player.getServer());
     }
 
     public static void resetAll(MinecraftServer server) {
         PLAYER_RINGS.clear();
+        MARIO_COINS.clear();
+        REACTIVE_BALANCE.clear();
+        GORGONA_DUST.clear();
         syncAll(server);
+    }
+
+    public static int getMarioCoins(ServerPlayerEntity player) {
+        return MARIO_COINS.getOrDefault(player.getUuid(), 0);
+    }
+
+    public static int getReactiveBalance(ServerPlayerEntity player) {
+        return REACTIVE_BALANCE.getOrDefault(player.getUuid(), 0);
+    }
+
+    public static int getGorgonaDust(ServerPlayerEntity player) {
+        return GORGONA_DUST.getOrDefault(player.getUuid(), 0);
+    }
+
+    public static void addMarioCoin(ServerPlayerEntity player, int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        MARIO_COINS.put(player.getUuid(), getMarioCoins(player) + amount);
+        syncAll(player.getServer());
+    }
+
+    public static void addReactive(ServerPlayerEntity player, int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        REACTIVE_BALANCE.put(player.getUuid(), getReactiveBalance(player) + amount);
+        syncAll(player.getServer());
+    }
+
+    public static void addGorgonaDust(ServerPlayerEntity player, int amount) {
+        if (amount <= 0) {
+            return;
+        }
+        GORGONA_DUST.put(player.getUuid(), getGorgonaDust(player) + amount);
+        syncAll(player.getServer());
+    }
+
+    public static boolean setCounter(ServerPlayerEntity player, String type, int value) {
+        int safe = Math.max(0, value);
+        switch (type) {
+            case "sonic" -> PLAYER_RINGS.put(player.getUuid(), safe);
+            case "mario" -> MARIO_COINS.put(player.getUuid(), safe);
+            case "reactive" -> REACTIVE_BALANCE.put(player.getUuid(), safe);
+            case "gorgona" -> GORGONA_DUST.put(player.getUuid(), safe);
+            default -> {
+                return false;
+            }
+        }
+        syncAll(player.getServer());
+        return true;
+    }
+
+    public static int getCounter(ServerPlayerEntity player, String type) {
+        return switch (type) {
+            case "sonic" -> getPlayerRings(player);
+            case "mario" -> getMarioCoins(player);
+            case "reactive" -> getReactiveBalance(player);
+            case "gorgona" -> getGorgonaDust(player);
+            default -> -1;
+        };
     }
 
     private static void teleportAllToSalon(MinecraftServer server) {

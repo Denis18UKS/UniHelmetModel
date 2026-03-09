@@ -10,6 +10,13 @@ import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
 public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
     @Override
     public Identifier getModelResource(StorySteveNpcEntity animatable) {
+        String typePath = Registries.ENTITY_TYPE.getId(animatable.getType()).getPath();
+        if (typePath.endsWith("_alex")) {
+            return Identifier.of(MOD_ID, "geo/entity/rig_alex.geo.json");
+        }
+        if (typePath.endsWith("_steve")) {
+            return Identifier.of(MOD_ID, "geo/entity/story_steve.geo.json");
+        }
         return Identifier.of(MOD_ID, "geo/entity/story_steve.geo.json");
     }
 

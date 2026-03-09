@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.armor.item;
 
 import com.dvsh_mods.uni_workwear_models.armor.render.GargonaHairArmorRenderer;
 import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
+import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -239,6 +240,9 @@ public final class GorgonaHairItem extends ArmorItem implements GeoItem {
         if (!hasGorgonaHair(player)) return;
         if (!isValidTarget(target, player)) return;
 
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+            SonicRingProgressManager.addGorgonaDust(serverPlayer, 1);
+        }
         applyPetrifyEffect(target);
     }
 

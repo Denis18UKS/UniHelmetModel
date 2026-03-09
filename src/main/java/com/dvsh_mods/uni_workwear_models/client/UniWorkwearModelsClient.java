@@ -76,8 +76,14 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         });
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSonicRingsPayload.ID, (payload, context) -> {
-            context.client().execute(() -> SonicHudState.update(payload.personalRings(), payload.totalRings(),
-                    payload.personalGoal(), payload.totalGoal()));
+            context.client().execute(() -> SonicHudState.update(
+                    payload.personalRings(),
+                    payload.totalRings(),
+                    payload.personalGoal(),
+                    payload.totalGoal(),
+                    payload.marioCoins(),
+                    payload.reactiveBalance(),
+                    payload.gorgonaDust()));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(SyncLoopCurvePayload.ID, (payload, context) -> {
