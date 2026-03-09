@@ -108,6 +108,13 @@ public class StoryDialogLineEditScreen extends Screen {
                 }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
+                Text.literal(parent.previewEntityLabel()),
+                b -> {
+                    parent.cyclePreviewEntity(row);
+                    b.setMessage(Text.literal(parent.previewEntityLabel()));
+                }).dimensions(left, y6, panelWidth, 18).build());
+
+        addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.teleportLabel(row.teleportIndex)),
                 b -> {
                     row.teleportIndex = (row.teleportIndex + 1) % parent.teleportCount();

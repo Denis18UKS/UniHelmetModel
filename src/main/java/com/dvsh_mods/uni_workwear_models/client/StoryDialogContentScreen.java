@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogPreviewPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
 import com.dvsh_mods.uni_workwear_models.story.StoryDialogLine;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
@@ -32,12 +33,15 @@ public class StoryDialogContentScreen extends Screen {
     private final String dialogName;
     private final String dialogTitle;
     private final List<String> animationNames = new ArrayList<>();
+    private final List<String> previewEntities = new ArrayList<>();
     private final List<String> triggerOptions = new ArrayList<>();
     private final List<String> phaseOptions = new ArrayList<>();
     private final List<String> teleportKeys = new ArrayList<>();
     private final List<String> teleportLabels = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private int page;
+    private int previewEntityIndex;
+    private String previewTiming = StoryDialogLine.PHASE_DURING;
 
     public StoryDialogContentScreen(String triggerName, String dialogName, String serializedLines, String animationOptionsRaw, String triggerOptionsRaw, String phaseOptionsRaw) {
         super(Text.literal("Dialog Content"));
@@ -134,14 +138,14 @@ public class StoryDialogContentScreen extends Screen {
     String animationTimingLabel(Row row, String timing) {
         String value = animationValue(row, timing);
         String shortTiming = switch (timing) {
-            case StoryDialogLine.PHASE_BEFORE -> "B";
-            case StoryDialogLine.PHASE_AFTER -> "A";
-            default -> "D";
+            case StoryDialogLine.PHASE_BEFORE -> "До";
+            case StoryDialogLine.PHASE_AFTER -> "После";
+            default -> "Во время";
         };
         if (value.isBlank() || "-".equals(value)) {
-            return shortTiming + ":NONE";
+            return shortTiming + ": NONE";
         }
-        return shortTiming + ":" + truncate(value, 12);
+        return shortTiming + ": " + truncate(value, 12);
     }
 
     void cycleAnimationValue(Row row, String timing) {
@@ -149,6 +153,38 @@ public class StoryDialogContentScreen extends Screen {
         if (count <= 0) return;
         int next = (animationIndex(row, timing) + 1) % count;
         setAnimationIndex(row, timing, next);
+        previewAnimation(row, timing);
+    }
+
+    int previewEntityCount() {
+        return previewEntities.size();
+    }
+
+    String previewEntityLabel() {
+        if (previewEntityIndex < 0 || previewEntityIndex >= previewEntities.size()) {
+            return "Entity:-";
+        }
+        return "Entity:" + truncate(previewEntities.get(previewEntityIndex), 14);
+    }
+
+    void cyclePreviewEntity(Row row) {
+        if (previewEntities.isEmpty()) {
+            return;
+        }
+        previewEntityIndex = (previewEntityIndex + 1) % previewEntities.size();
+        previewAnimation(row, previewTiming);
+    }
+
+    void previewAnimation(Row row, String timing) {
+        previewTiming = timing;
+        if (previewEntities.isEmpty()) {
+            return;
+        }
+        String entity = previewEntities.get(previewEntityIndex);
+        String animation = animationValue(row, timing);
+        if (ClientPlayNetworking.canSend(SubmitStoryDialogPreviewPayload.ID)) {
+            ClientPlayNetworking.send(new SubmitStoryDialogPreviewPayload(entity, animation));
+        }
     }
 
     String selectedTeleport(int index) {
@@ -457,6 +493,8 @@ public class StoryDialogContentScreen extends Screen {
     private void parseAnimationOptions(String raw) {
         animationNames.clear();
         animationNames.add("-");
+        previewEntities.clear();
+        previewEntities.add("-");
         if (raw == null || raw.isBlank()) {
             return;
         }
@@ -465,6 +503,10 @@ public class StoryDialogContentScreen extends Screen {
                 if (token.startsWith("anim=")) {
                     for (String value : parseOptions(token.substring("anim=".length()))) {
                         if (!animationNames.contains(value)) animationNames.add(value);
+                    }
+                } else if (token.startsWith("entity=")) {
+                    for (String value : parseOptions(token.substring("entity=".length()))) {
+                        if (!previewEntities.contains(value)) previewEntities.add(value);
                     }
                 }
             }

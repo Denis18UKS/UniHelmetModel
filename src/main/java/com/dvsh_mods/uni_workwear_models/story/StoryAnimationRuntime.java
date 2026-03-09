@@ -7,6 +7,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -123,6 +124,36 @@ public final class StoryAnimationRuntime {
         StoryDebugState.debug(world, "Dialog animation applied: " + normalizedValue);
     }
 
+    public static void previewEntityAnimation(ServerWorld world, String entityName, String animationName) {
+        String selectedEntity = StoryTrigger.normalize(entityName);
+        if (selectedEntity.isBlank() || "-".equals(selectedEntity)) {
+            return;
+        }
+
+        StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
+        List<String> targets = resolvePreviewTargets(selectedEntity);
+        String normalizedAnimation = StoryTrigger.normalize(animationName);
+        for (String target : targets) {
+            if (normalizedAnimation.isBlank() || "-".equals(normalizedAnimation)) {
+                appliedState.replaceForEntity(target, List.of());
+                continue;
+            }
+            if (!isAnimationEnabled(world, normalizedAnimation)) {
+                continue;
+            }
+            StoryAnimationBinding binding = new StoryAnimationBinding(
+                    "dialog_preview_" + target + "_" + normalizedAnimation,
+                    "dialog_preview",
+                    "-",
+                    target,
+                    normalizedAnimation,
+                    true,
+                    0,
+                    "");
+            appliedState.replaceForEntity(target, List.of(binding));
+        }
+    }
+
     private static void applyCommonAnimation(ServerWorld world, String animationName) {
         String animation = StoryTrigger.normalize(animationName);
         if (animation.isBlank()) {
@@ -180,6 +211,18 @@ public final class StoryAnimationRuntime {
             return state.isEnabled(raw) && state.isEnabled(plain);
         }
         return state.isEnabled(raw) && state.isEnabled("linked:" + raw);
+    }
+
+    private static List<String> resolvePreviewTargets(String selectedEntity) {
+        if ("story_steve".equals(selectedEntity)) {
+            return List.of("reklamshik_steve", "sqgame_circle", "sqgame_square", "sqgame_triangle");
+        }
+        if ("akuma".equals(selectedEntity)) {
+            return List.of("akyma");
+        }
+        LinkedHashSet<String> result = new LinkedHashSet<>();
+        result.add(selectedEntity);
+        return new ArrayList<>(result);
     }
 
     private record PendingAnimation(RegistryKey<World> worldKey, long fireAtTick, StoryAnimationBinding binding) {

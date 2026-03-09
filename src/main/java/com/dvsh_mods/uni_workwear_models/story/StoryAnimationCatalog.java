@@ -5,11 +5,14 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
+import net.minecraft.resource.Resource;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public final class StoryAnimationCatalog {
@@ -101,6 +104,7 @@ public final class StoryAnimationCatalog {
 
     private static List<String> cachedCommon = List.of();
     private static List<String> cachedLinked = List.of();
+    private static List<String> cachedPreviewEntities = List.of();
     private static long lastServerTick = -1L;
 
     private StoryAnimationCatalog() {
@@ -114,6 +118,11 @@ public final class StoryAnimationCatalog {
     public static List<String> linkedAnimationKeys(MinecraftServer server) {
         refreshCaches(server);
         return cachedLinked;
+    }
+
+    public static List<String> previewEntityKeys(MinecraftServer server) {
+        refreshCaches(server);
+        return cachedPreviewEntities;
     }
 
     public static List<String> allAnimationToggleKeys(MinecraftServer server) {
@@ -148,6 +157,8 @@ public final class StoryAnimationCatalog {
         linked = linked.stream().distinct().collect(Collectors.toCollection(ArrayList::new));
         linked.sort(String::compareTo);
         cachedLinked = linked;
+
+        cachedPreviewEntities = parsePreviewEntityKeys(server);
     }
 
     private static List<String> parseAnimationKeys(MinecraftServer server, String path) {
@@ -172,5 +183,29 @@ public final class StoryAnimationCatalog {
         } catch (Exception ignored) {
             return List.of();
         }
+    }
+
+    private static List<String> parsePreviewEntityKeys(MinecraftServer server) {
+        LinkedHashSet<String> values = new LinkedHashSet<>(ENTITY_OPTIONS);
+        try {
+            Map<Identifier, Resource> resources = server.getResourceManager().findResources(
+                    "geo/entity",
+                    id -> UniWorkwearModels.MOD_ID.equals(id.getNamespace()) && id.getPath().endsWith(".geo.json"));
+            for (Identifier id : resources.keySet()) {
+                String path = id.getPath();
+                int slash = path.lastIndexOf('/');
+                String fileName = slash >= 0 ? path.substring(slash + 1) : path;
+                if (!fileName.endsWith(".geo.json")) {
+                    continue;
+                }
+                String base = fileName.substring(0, fileName.length() - ".geo.json".length()).trim().toLowerCase();
+                if (!base.isBlank()) {
+                    values.add(base);
+                }
+            }
+        } catch (Exception ignored) {
+            // Fallback to static ENTITY_OPTIONS only.
+        }
+        return values.stream().sorted().collect(Collectors.toList());
     }
 }

@@ -53,7 +53,11 @@ public final class StoryDialogEditorManager {
                 .distinct()
                 .sorted()
                 .reduce("-", (left, right) -> "-".equals(left) ? right : left + "|" + right);
-        String animationOptions = "anim=" + animOptions + ";;set=" + setOptions;
+        String entityOptions = StoryAnimationCatalog.previewEntityKeys(world.getServer()).stream()
+                .distinct()
+                .sorted()
+                .reduce("-", (left, right) -> "-".equals(left) ? right : left + "|" + right);
+        String animationOptions = "anim=" + animOptions + ";;set=" + setOptions + ";;entity=" + entityOptions;
 
         ServerPlayNetworking.send(player, new OpenStoryDialogEditorPayload(
                 trigger.name(),

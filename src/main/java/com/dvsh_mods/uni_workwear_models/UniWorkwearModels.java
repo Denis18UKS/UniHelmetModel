@@ -26,6 +26,7 @@ import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogPreviewPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationTogglesPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
@@ -96,6 +97,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(StartGamePressedPayload.ID, StartGamePressedPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryTriggerEditorPayload.ID, SubmitStoryTriggerEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryDialogEditorPayload.ID, SubmitStoryDialogEditorPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SubmitStoryDialogPreviewPayload.ID, SubmitStoryDialogPreviewPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationTogglesPayload.ID, SubmitStoryAnimationTogglesPayload.CODEC);
 
@@ -160,6 +162,12 @@ public class UniWorkwearModels implements ModInitializer {
                         payload.dialogName(),
                         payload.serializedLines(),
                         payload.deleteRequested())));
+
+        ServerPlayNetworking.registerGlobalReceiver(SubmitStoryDialogPreviewPayload.ID, (payload, context) ->
+                context.server().execute(() -> StoryAnimationRuntime.previewEntityAnimation(
+                        context.player().getServerWorld(),
+                        payload.entityName(),
+                        payload.animationName())));
 
         ServerPlayNetworking.registerGlobalReceiver(SubmitStoryAnimationEditorPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
