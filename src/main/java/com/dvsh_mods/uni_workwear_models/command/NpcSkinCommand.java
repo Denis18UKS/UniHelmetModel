@@ -19,14 +19,15 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class NpcSkinCommand {
     private static final List<String> SKIN_OPTIONS = new ArrayList<>();
 
     static {
         SKIN_OPTIONS.add("frontman_steve");
-        SKIN_OPTIONS.add("Fred_yizli");
-        SKIN_OPTIONS.add("Fred_bruki_akuma");
+        SKIN_OPTIONS.add("fred_yizli");
+        SKIN_OPTIONS.add("fred_bruki_akuma");
         SKIN_OPTIONS.add("reklamzhik_steve");
         for (int i = 1; i <= 10; i++) {
             SKIN_OPTIONS.add("igrok" + i + "_alex");
@@ -51,7 +52,7 @@ public final class NpcSkinCommand {
                                         .suggests(SKIN_SUGGESTIONS)
                                         .executes(ctx -> {
                                             StorySteveNpcEntity npc = getLookedAtNpc(ctx.getSource());
-                                            String skin = StringArgumentType.getString(ctx, "skin");
+                                            String skin = normalizeSkin(StringArgumentType.getString(ctx, "skin"));
                                             npc.setSkinOverride(skin);
                                             ctx.getSource().sendMessage(Text.literal("[NPC Skin] "
                                                     + npc.getName().getString() + " -> " + skin));
@@ -62,7 +63,7 @@ public final class NpcSkinCommand {
                                                 .suggests(SKIN_SUGGESTIONS)
                                                 .executes(ctx -> {
                                                     Entity entity = EntityArgumentType.getEntity(ctx, "target");
-                                                    String skin = StringArgumentType.getString(ctx, "skin");
+                                                    String skin = normalizeSkin(StringArgumentType.getString(ctx, "skin"));
                                                     StorySteveNpcEntity npc = requireNpc(entity);
                                                     npc.setSkinOverride(skin);
                                                     ctx.getSource().sendMessage(Text.literal("[NPC Skin] "
@@ -117,5 +118,9 @@ public final class NpcSkinCommand {
             throw EntityArgumentType.ENTITY_NOT_FOUND_EXCEPTION.create();
         }
         return npc;
+    }
+
+    private static String normalizeSkin(String skin) {
+        return skin == null ? "" : skin.trim().toLowerCase(Locale.ROOT);
     }
 }

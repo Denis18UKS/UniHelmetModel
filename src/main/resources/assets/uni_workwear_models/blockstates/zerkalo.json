@@ -1,1 +1,16 @@
-{"variants":{"":{"model":"uni_workwear_models:block/zerkalo"}}}
+{
+  "variants": {
+    "half=lower,broken=false": {
+      "model": "uni_workwear_models:block/zerkalo_lower"
+    },
+    "half=lower,broken=true": {
+      "model": "uni_workwear_models:block/zerkalo_lower_broken"
+    },
+    "half=upper,broken=false": {
+      "model": "uni_workwear_models:block/zerkalo_upper"
+    },
+    "half=upper,broken=true": {
+      "model": "uni_workwear_models:block/zerkalo_upper"
+    }
+  }
+}

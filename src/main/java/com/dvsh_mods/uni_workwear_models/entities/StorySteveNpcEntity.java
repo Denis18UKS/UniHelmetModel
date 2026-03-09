@@ -99,7 +99,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     }
 
     public void setSkinOverride(String skinOverride) {
-        this.getDataTracker().set(SKIN_OVERRIDE, skinOverride == null ? "" : skinOverride.trim());
+        String normalized = skinOverride == null ? "" : skinOverride.trim().toLowerCase(java.util.Locale.ROOT);
+        this.getDataTracker().set(SKIN_OVERRIDE, normalized);
     }
 
     @Override

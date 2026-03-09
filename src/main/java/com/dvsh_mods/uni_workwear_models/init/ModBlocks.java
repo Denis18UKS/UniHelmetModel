@@ -4,6 +4,7 @@ import com.dvsh_mods.uni_workwear_models.block.MarioCoinBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicGravityPlateBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicLoopTriggerBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicRingBlock;
+import com.dvsh_mods.uni_workwear_models.block.ZerkaloBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
@@ -72,6 +73,6 @@ public class ModBlocks {
                 new SonicLoopTriggerBlock(AbstractBlock.Settings.create().strength(1.0f).nonOpaque()));
 
         ZERKALO = registerBlockWithItem("zerkalo",
-                new Block(AbstractBlock.Settings.create().strength(0.8f).nonOpaque()));
+                new ZerkaloBlock(AbstractBlock.Settings.create().strength(0.8f).nonOpaque()));
     }
 }
