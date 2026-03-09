@@ -496,6 +496,7 @@ public class StoryDialogContentScreen extends Screen {
         previewEntities.clear();
         previewEntities.add("-");
         if (raw == null || raw.isBlank()) {
+            ensureRequiredAnimations();
             return;
         }
         if (raw.contains("anim=") || raw.contains("set=")) {
@@ -510,10 +511,20 @@ public class StoryDialogContentScreen extends Screen {
                     }
                 }
             }
+            ensureRequiredAnimations();
             return;
         }
         for (String value : parseOptions(raw)) {
             if (!animationNames.contains(value)) animationNames.add(value);
+        }
+        ensureRequiredAnimations();
+    }
+
+    private void ensureRequiredAnimations() {
+        for (String required : List.of("reklamzhik_waves", "give_flyer", "hold_flyers")) {
+            if (!animationNames.contains(required)) {
+                animationNames.add(required);
+            }
         }
     }
 

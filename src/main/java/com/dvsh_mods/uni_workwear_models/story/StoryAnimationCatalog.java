@@ -155,6 +155,10 @@ public final class StoryAnimationCatalog {
                 .filter(alias -> "give_flyer".equals(alias) || "hold_flyers".equals(alias))
                 .collect(Collectors.toList());
         linked.addAll(promoter);
+        // Hard guarantees for dialog editor list (even if resource parsing format changes).
+        linked.add("reklamzhik_waves");
+        linked.add("give_flyer");
+        linked.add("hold_flyers");
         if (linked.isEmpty()) {
             // Keep the editor usable even if rig_human.animation.json is invalid/missing at runtime.
             linked = new ArrayList<>(ANIMATIONS);
