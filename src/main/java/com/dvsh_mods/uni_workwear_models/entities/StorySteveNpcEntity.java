@@ -562,7 +562,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             if (doorState.getBlock() instanceof DoorBlock) {
                 boolean open = doorState.get(DoorBlock.OPEN);
                 if (!open) {
-                    DoorBlock.setOpen(world, doorState, doorPos, true);
+                    ((DoorBlock) doorState.getBlock()).setOpen(this, world, doorState, doorPos, true);
                     lastDoorPos = doorPos.toImmutable();
                     lastDoorTick = world.getTime();
                 } else if (lastDoorPos != null && doorPos.equals(lastDoorPos)) {
@@ -574,7 +574,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         if (lastDoorPos != null && world.getTime() - lastDoorTick > 40L) {
             BlockState doorState = world.getBlockState(lastDoorPos);
             if (doorState.getBlock() instanceof DoorBlock && doorState.get(DoorBlock.OPEN)) {
-                DoorBlock.setOpen(world, doorState, lastDoorPos, false);
+                ((DoorBlock) doorState.getBlock()).setOpen(this, world, doorState, lastDoorPos, false);
             }
             lastDoorPos = null;
         }
