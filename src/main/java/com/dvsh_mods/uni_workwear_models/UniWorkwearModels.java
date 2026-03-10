@@ -8,6 +8,7 @@ import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
 import com.dvsh_mods.uni_workwear_models.command.FredReplyCommand;
+import com.dvsh_mods.uni_workwear_models.command.NpcItemTransformCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcSkinCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
@@ -213,6 +214,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(FableDirectorCommand::register);
         CommandRegistrationCallback.EVENT.register(FredReplyCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcSkinCommand::register);
+        CommandRegistrationCallback.EVENT.register(NpcItemTransformCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
 

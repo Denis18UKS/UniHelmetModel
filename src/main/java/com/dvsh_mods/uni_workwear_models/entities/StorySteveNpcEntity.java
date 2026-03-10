@@ -34,6 +34,30 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<String> SKIN_OVERRIDE =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<Float> ITEM_POS_X =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_POS_Y =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_POS_Z =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_ROT_X =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_ROT_Y =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_ROT_Z =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_SCALE_X =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_SCALE_Y =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Float> ITEM_SCALE_Z =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Boolean> ITEM_MIRROR_X =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> ITEM_MIRROR_Y =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> ITEM_MIRROR_Z =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -53,6 +77,18 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         builder.add(FORCED_ANIMATION, "");
         builder.add(ANIMATION_SOURCE, "linked");
         builder.add(SKIN_OVERRIDE, "");
+        builder.add(ITEM_POS_X, 0.0F);
+        builder.add(ITEM_POS_Y, 0.0F);
+        builder.add(ITEM_POS_Z, 0.0F);
+        builder.add(ITEM_ROT_X, 0.0F);
+        builder.add(ITEM_ROT_Y, 0.0F);
+        builder.add(ITEM_ROT_Z, 0.0F);
+        builder.add(ITEM_SCALE_X, 1.0F);
+        builder.add(ITEM_SCALE_Y, 1.0F);
+        builder.add(ITEM_SCALE_Z, 1.0F);
+        builder.add(ITEM_MIRROR_X, false);
+        builder.add(ITEM_MIRROR_Y, false);
+        builder.add(ITEM_MIRROR_Z, false);
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
@@ -138,10 +174,66 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         this.getDataTracker().set(SKIN_OVERRIDE, normalized);
     }
 
+    public float itemPosX() { return this.getDataTracker().get(ITEM_POS_X); }
+    public float itemPosY() { return this.getDataTracker().get(ITEM_POS_Y); }
+    public float itemPosZ() { return this.getDataTracker().get(ITEM_POS_Z); }
+    public float itemRotX() { return this.getDataTracker().get(ITEM_ROT_X); }
+    public float itemRotY() { return this.getDataTracker().get(ITEM_ROT_Y); }
+    public float itemRotZ() { return this.getDataTracker().get(ITEM_ROT_Z); }
+    public float itemScaleX() { return this.getDataTracker().get(ITEM_SCALE_X); }
+    public float itemScaleY() { return this.getDataTracker().get(ITEM_SCALE_Y); }
+    public float itemScaleZ() { return this.getDataTracker().get(ITEM_SCALE_Z); }
+    public boolean itemMirrorX() { return this.getDataTracker().get(ITEM_MIRROR_X); }
+    public boolean itemMirrorY() { return this.getDataTracker().get(ITEM_MIRROR_Y); }
+    public boolean itemMirrorZ() { return this.getDataTracker().get(ITEM_MIRROR_Z); }
+
+    public void setItemPos(float x, float y, float z) {
+        this.getDataTracker().set(ITEM_POS_X, x);
+        this.getDataTracker().set(ITEM_POS_Y, y);
+        this.getDataTracker().set(ITEM_POS_Z, z);
+    }
+
+    public void setItemRot(float x, float y, float z) {
+        this.getDataTracker().set(ITEM_ROT_X, x);
+        this.getDataTracker().set(ITEM_ROT_Y, y);
+        this.getDataTracker().set(ITEM_ROT_Z, z);
+    }
+
+    public void setItemScale(float x, float y, float z) {
+        this.getDataTracker().set(ITEM_SCALE_X, x);
+        this.getDataTracker().set(ITEM_SCALE_Y, y);
+        this.getDataTracker().set(ITEM_SCALE_Z, z);
+    }
+
+    public void setItemMirror(boolean x, boolean y, boolean z) {
+        this.getDataTracker().set(ITEM_MIRROR_X, x);
+        this.getDataTracker().set(ITEM_MIRROR_Y, y);
+        this.getDataTracker().set(ITEM_MIRROR_Z, z);
+    }
+
+    public void resetItemTransform() {
+        setItemPos(0.0F, 0.0F, 0.0F);
+        setItemRot(0.0F, 0.0F, 0.0F);
+        setItemScale(1.0F, 1.0F, 1.0F);
+        setItemMirror(false, false, false);
+    }
+
     @Override
     public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("NpcSkinOverride", skinOverride());
+        nbt.putFloat("NpcItemPosX", itemPosX());
+        nbt.putFloat("NpcItemPosY", itemPosY());
+        nbt.putFloat("NpcItemPosZ", itemPosZ());
+        nbt.putFloat("NpcItemRotX", itemRotX());
+        nbt.putFloat("NpcItemRotY", itemRotY());
+        nbt.putFloat("NpcItemRotZ", itemRotZ());
+        nbt.putFloat("NpcItemScaleX", itemScaleX());
+        nbt.putFloat("NpcItemScaleY", itemScaleY());
+        nbt.putFloat("NpcItemScaleZ", itemScaleZ());
+        nbt.putBoolean("NpcItemMirrorX", itemMirrorX());
+        nbt.putBoolean("NpcItemMirrorY", itemMirrorY());
+        nbt.putBoolean("NpcItemMirrorZ", itemMirrorZ());
     }
 
     @Override
@@ -149,6 +241,26 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("NpcSkinOverride")) {
             setSkinOverride(nbt.getString("NpcSkinOverride"));
+        }
+        if (nbt.contains("NpcItemPosX")) {
+            setItemPos(nbt.getFloat("NpcItemPosX"),
+                    nbt.getFloat("NpcItemPosY"),
+                    nbt.getFloat("NpcItemPosZ"));
+        }
+        if (nbt.contains("NpcItemRotX")) {
+            setItemRot(nbt.getFloat("NpcItemRotX"),
+                    nbt.getFloat("NpcItemRotY"),
+                    nbt.getFloat("NpcItemRotZ"));
+        }
+        if (nbt.contains("NpcItemScaleX")) {
+            setItemScale(nbt.getFloat("NpcItemScaleX"),
+                    nbt.getFloat("NpcItemScaleY"),
+                    nbt.getFloat("NpcItemScaleZ"));
+        }
+        if (nbt.contains("NpcItemMirrorX")) {
+            setItemMirror(nbt.getBoolean("NpcItemMirrorX"),
+                    nbt.getBoolean("NpcItemMirrorY"),
+                    nbt.getBoolean("NpcItemMirrorZ"));
         }
     }
 
