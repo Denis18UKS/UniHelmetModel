@@ -11,8 +11,12 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -84,6 +88,37 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
                 this.getDataTracker().set(ANIMATION_SOURCE, resolved.source());
             }
         }
+    }
+
+    @Override
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (!player.getAbilities().creativeMode) {
+            return super.interactMob(player, hand);
+        }
+
+        if (this.getWorld().isClient) {
+            return ActionResult.SUCCESS;
+        }
+
+        ItemStack playerStack = player.getStackInHand(hand);
+        ItemStack npcStack = this.getMainHandStack();
+
+        if (playerStack.isEmpty()) {
+            if (npcStack.isEmpty()) {
+                return ActionResult.PASS;
+            }
+            player.setStackInHand(hand, npcStack.copy());
+            this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            return ActionResult.SUCCESS;
+        }
+
+        ItemStack give = playerStack.copy();
+        give.setCount(1);
+        this.equipStack(EquipmentSlot.MAINHAND, give);
+        if (!npcStack.isEmpty()) {
+            player.getInventory().offerOrDrop(npcStack.copy());
+        }
+        return ActionResult.SUCCESS;
     }
 
     public String animationSource() {
