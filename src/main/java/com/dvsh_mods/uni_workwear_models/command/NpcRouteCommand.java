@@ -155,6 +155,34 @@ public final class NpcRouteCommand {
                             + " enabled=" + npc.isRouteEnabled()));
                     return 1;
                 }));
+        builder.then(CommandManager.literal("stopanim")
+                .then(CommandManager.literal("set")
+                        .then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+                                .executes(ctx -> {
+                                    StorySteveNpcEntity npc = resolver.resolve(ctx);
+                                    BlockPos pos = BlockPosArgumentType.getBlockPos(ctx, "pos");
+                                    npc.setStopAnimPoint(pos);
+                                    ctx.getSource().sendMessage(Text.literal("[NPC Route] "
+                                            + npcId(npc) + " stopanim set = " + pos.toShortString()));
+                                    return 1;
+                                })))
+                .then(CommandManager.literal("clear")
+                        .executes(ctx -> {
+                            StorySteveNpcEntity npc = resolver.resolve(ctx);
+                            npc.clearStopAnimPoint();
+                            ctx.getSource().sendMessage(Text.literal("[NPC Route] "
+                                    + npcId(npc) + " stopanim cleared"));
+                            return 1;
+                        }))
+                .then(CommandManager.literal("status")
+                        .executes(ctx -> {
+                            StorySteveNpcEntity npc = resolver.resolve(ctx);
+                            String point = npc.stopAnimPoint() == null ? "-" : npc.stopAnimPoint().toShortString();
+                            ctx.getSource().sendMessage(Text.literal("[NPC Route] " + npcId(npc)
+                                    + " stopanim enabled=" + npc.isStopAnimEnabled()
+                                    + " point=" + point));
+                            return 1;
+                        })));
         return builder;
     }
 

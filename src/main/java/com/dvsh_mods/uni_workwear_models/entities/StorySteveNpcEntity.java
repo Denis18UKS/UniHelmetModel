@@ -11,6 +11,9 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -74,6 +77,11 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private int routeIndex = 0;
     private boolean routeForward = true;
     private boolean useCustomRoute = false;
+    private boolean doorEnabled = false;
+    private boolean stopAnimEnabled = false;
+    private BlockPos stopAnimPoint = null;
+    private BlockPos lastDoorPos = null;
+    private long lastDoorTick = 0L;
 
     public StorySteveNpcEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -139,6 +147,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             }
             tickRoute(serverWorld);
             tickLookAt(serverWorld);
+            tickDoorInteraction(serverWorld);
         }
     }
 
@@ -268,6 +277,13 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         nbt.putInt("NpcRouteIndex", routeIndex);
         nbt.putBoolean("NpcRouteForward", routeForward);
         nbt.putBoolean("NpcRouteCustom", useCustomRoute);
+        nbt.putBoolean("NpcDoorEnabled", doorEnabled);
+        nbt.putBoolean("NpcStopAnimEnabled", stopAnimEnabled);
+        if (stopAnimPoint != null) {
+            nbt.putInt("NpcStopAnimX", stopAnimPoint.getX());
+            nbt.putInt("NpcStopAnimY", stopAnimPoint.getY());
+            nbt.putInt("NpcStopAnimZ", stopAnimPoint.getZ());
+        }
         net.minecraft.nbt.NbtList routeList = new net.minecraft.nbt.NbtList();
         for (BlockPos point : customRoutePoints) {
             net.minecraft.nbt.NbtCompound pointNbt = new net.minecraft.nbt.NbtCompound();
@@ -328,6 +344,17 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         }
         if (nbt.contains("NpcRouteCustom")) {
             useCustomRoute = nbt.getBoolean("NpcRouteCustom");
+        }
+        if (nbt.contains("NpcDoorEnabled")) {
+            doorEnabled = nbt.getBoolean("NpcDoorEnabled");
+        }
+        if (nbt.contains("NpcStopAnimEnabled")) {
+            stopAnimEnabled = nbt.getBoolean("NpcStopAnimEnabled");
+        }
+        if (nbt.contains("NpcStopAnimX") && nbt.contains("NpcStopAnimY") && nbt.contains("NpcStopAnimZ")) {
+            stopAnimPoint = new BlockPos(nbt.getInt("NpcStopAnimX"), nbt.getInt("NpcStopAnimY"), nbt.getInt("NpcStopAnimZ"));
+        } else {
+            stopAnimPoint = null;
         }
         customRoutePoints.clear();
         if (nbt.contains("NpcRoutePoints")) {
@@ -397,6 +424,32 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         return routeMode;
     }
 
+    public boolean isDoorEnabled() {
+        return doorEnabled;
+    }
+
+    public void setDoorEnabled(boolean enabled) {
+        this.doorEnabled = enabled;
+    }
+
+    public boolean isStopAnimEnabled() {
+        return stopAnimEnabled;
+    }
+
+    public BlockPos stopAnimPoint() {
+        return stopAnimPoint;
+    }
+
+    public void setStopAnimPoint(BlockPos point) {
+        this.stopAnimPoint = point == null ? null : point.toImmutable();
+        this.stopAnimEnabled = this.stopAnimPoint != null;
+    }
+
+    public void clearStopAnimPoint() {
+        this.stopAnimPoint = null;
+        this.stopAnimEnabled = false;
+    }
+
     private void tickRoute(ServerWorld world) {
         if (!routeEnabled) {
             return;
@@ -413,6 +466,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         Vec3d targetPos = Vec3d.ofCenter(target);
         double distSq = this.getPos().squaredDistanceTo(targetPos);
         if (distSq <= 1.0D) {
+            maybeStopAnimation(world, target);
             advanceRouteIndex(points.size());
             target = points.get(routeIndex);
             targetPos = Vec3d.ofCenter(target);
@@ -479,6 +533,51 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             return List.of();
         }
         return trigger.routePoints();
+    }
+
+    private void maybeStopAnimation(ServerWorld world, BlockPos target) {
+        if (!stopAnimEnabled || stopAnimPoint == null) {
+            return;
+        }
+        if (!target.equals(stopAnimPoint)) {
+            return;
+        }
+        String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
+        com.dvsh_mods.uni_workwear_models.story.StoryAppliedAnimationState.get(world)
+                .replaceForEntity(typePath, java.util.List.of());
+        this.getDataTracker().set(FORCED_ANIMATION, "");
+    }
+
+    private void tickDoorInteraction(ServerWorld world) {
+        if (!doorEnabled) {
+            return;
+        }
+        Vec3d velocity = this.getVelocity();
+        Vec3d dir = velocity.lengthSquared() > 0.0025D ? velocity.normalize() : this.getRotationVec(1.0F);
+        BlockPos frontPos = BlockPos.ofFloored(this.getPos().add(dir.multiply(0.8D)));
+        BlockState state = world.getBlockState(frontPos);
+        if (state.getBlock() instanceof DoorBlock) {
+            BlockPos doorPos = state.get(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? frontPos.down() : frontPos;
+            BlockState doorState = world.getBlockState(doorPos);
+            if (doorState.getBlock() instanceof DoorBlock) {
+                boolean open = doorState.get(DoorBlock.OPEN);
+                if (!open) {
+                    DoorBlock.setOpen(world, doorState, doorPos, true);
+                    lastDoorPos = doorPos.toImmutable();
+                    lastDoorTick = world.getTime();
+                } else if (lastDoorPos != null && doorPos.equals(lastDoorPos)) {
+                    lastDoorTick = world.getTime();
+                }
+            }
+        }
+
+        if (lastDoorPos != null && world.getTime() - lastDoorTick > 40L) {
+            BlockState doorState = world.getBlockState(lastDoorPos);
+            if (doorState.getBlock() instanceof DoorBlock && doorState.get(DoorBlock.OPEN)) {
+                DoorBlock.setOpen(world, doorState, lastDoorPos, false);
+            }
+            lastDoorPos = null;
+        }
     }
 
     private static String normalizeRouteName(String raw) {
