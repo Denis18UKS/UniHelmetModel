@@ -2,8 +2,6 @@ package com.dvsh_mods.uni_workwear_models.entities;
 
 import com.dvsh_mods.uni_workwear_models.story.StoryEntityAnimationResolver;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.DataTracker;
@@ -63,6 +61,10 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> ITEM_MIRROR_Z =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> LOOK_ENABLED =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Float> LOOK_RANGE =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final List<BlockPos> customRoutePoints = new ArrayList<>();
@@ -79,8 +81,6 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.add(2, new LookAroundGoal(this));
     }
 
     @Override
@@ -101,6 +101,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         builder.add(ITEM_MIRROR_X, false);
         builder.add(ITEM_MIRROR_Y, false);
         builder.add(ITEM_MIRROR_Z, false);
+        builder.add(LOOK_ENABLED, false);
+        builder.add(LOOK_RANGE, 8.0F);
     }
 
     public static DefaultAttributeContainer.Builder createMobAttributes() {
@@ -136,6 +138,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
                 this.getDataTracker().set(ANIMATION_SOURCE, resolved.source());
             }
             tickRoute(serverWorld);
+            tickLookAt(serverWorld);
         }
     }
 
@@ -199,6 +202,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     public boolean itemMirrorX() { return this.getDataTracker().get(ITEM_MIRROR_X); }
     public boolean itemMirrorY() { return this.getDataTracker().get(ITEM_MIRROR_Y); }
     public boolean itemMirrorZ() { return this.getDataTracker().get(ITEM_MIRROR_Z); }
+    public boolean isLookEnabled() { return this.getDataTracker().get(LOOK_ENABLED); }
+    public float lookRange() { return this.getDataTracker().get(LOOK_RANGE); }
 
     public void setItemPos(float x, float y, float z) {
         this.getDataTracker().set(ITEM_POS_X, x);
@@ -231,6 +236,14 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         setItemMirror(false, false, false);
     }
 
+    public void setLookEnabled(boolean enabled) {
+        this.getDataTracker().set(LOOK_ENABLED, enabled);
+    }
+
+    public void setLookRange(float range) {
+        this.getDataTracker().set(LOOK_RANGE, Math.max(1.0F, range));
+    }
+
     @Override
     public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
@@ -247,6 +260,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         nbt.putBoolean("NpcItemMirrorX", itemMirrorX());
         nbt.putBoolean("NpcItemMirrorY", itemMirrorY());
         nbt.putBoolean("NpcItemMirrorZ", itemMirrorZ());
+        nbt.putBoolean("NpcLookEnabled", isLookEnabled());
+        nbt.putFloat("NpcLookRange", lookRange());
         nbt.putString("NpcRouteName", routeName);
         nbt.putBoolean("NpcRouteEnabled", routeEnabled);
         nbt.putString("NpcRouteMode", routeMode);
@@ -289,6 +304,12 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             setItemMirror(nbt.getBoolean("NpcItemMirrorX"),
                     nbt.getBoolean("NpcItemMirrorY"),
                     nbt.getBoolean("NpcItemMirrorZ"));
+        }
+        if (nbt.contains("NpcLookEnabled")) {
+            setLookEnabled(nbt.getBoolean("NpcLookEnabled"));
+        }
+        if (nbt.contains("NpcLookRange")) {
+            setLookRange(nbt.getFloat("NpcLookRange"));
         }
         if (nbt.contains("NpcRouteName")) {
             routeName = normalizeRouteName(nbt.getString("NpcRouteName"));
@@ -398,6 +419,17 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         }
         if (this.getNavigation() != null && this.getNavigation().isIdle()) {
             this.getNavigation().startMovingTo(targetPos.x, targetPos.y, targetPos.z, 1.0D);
+        }
+    }
+
+    private void tickLookAt(ServerWorld world) {
+        if (!isLookEnabled()) {
+            return;
+        }
+        float range = lookRange();
+        PlayerEntity player = world.getClosestPlayer(this, range);
+        if (player != null) {
+            this.getLookControl().lookAt(player, 30.0F, 30.0F);
         }
     }
 
