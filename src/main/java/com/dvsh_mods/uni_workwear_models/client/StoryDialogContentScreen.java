@@ -234,7 +234,7 @@ public class StoryDialogContentScreen extends Screen {
     private String serialize() {
         List<String> tokens = new ArrayList<>();
         for (Row row : rows) {
-            if (row.speaker.isBlank() && row.message.isBlank()) continue;
+            if (isRowEmpty(row)) continue;
             tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
                     secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
                     escape(encodeAnimationSpec(row)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
@@ -421,6 +421,14 @@ public class StoryDialogContentScreen extends Screen {
         return "-".equals(value) ? "" : value;
     }
 
+    void setAnimationByName(Row row, String timing, String value) {
+        setAnimationIndex(row, timing, findAnimationIndex(value));
+    }
+
+    List<String> animationOptions() {
+        return new ArrayList<>(animationNames);
+    }
+
     static String normalizePhaseAction(String value) {
         return StoryDialogLine.normalizePhaseAction(value);
     }
@@ -528,6 +536,30 @@ public class StoryDialogContentScreen extends Screen {
             return "-";
         }
         return StoryTrigger.normalize(value);
+    }
+
+    private boolean isRowEmpty(Row row) {
+        if (!row.speaker.isBlank() || !row.message.isBlank()) {
+            return false;
+        }
+        if (row.commands != null && !row.commands.isBlank()) {
+            return false;
+        }
+        if (!animationValue(row, StoryDialogLine.PHASE_BEFORE).isBlank()
+                || !animationValue(row, StoryDialogLine.PHASE_DURING).isBlank()
+                || !animationValue(row, StoryDialogLine.PHASE_AFTER).isBlank()) {
+            return false;
+        }
+        if (!"-".equals(selectedTeleport(row.teleportIndex))) {
+            return false;
+        }
+        if (!"-".equals(selectedTriggerLink(row.triggerLinkIndex))) {
+            return false;
+        }
+        if (!StoryDialogLine.PHASE_NONE.equals(row.phaseAction) && !selectedPhase(row.phaseIndex).isBlank()) {
+            return false;
+        }
+        return true;
     }
 
     private String parsePhaseAnimation(String rawSpec, String timing) {

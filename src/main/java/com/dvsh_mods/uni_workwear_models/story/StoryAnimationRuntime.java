@@ -88,24 +88,25 @@ public final class StoryAnimationRuntime {
         }
 
         StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
-        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
-            List<StoryAnimationBinding> entityBindings = bindings.stream()
-                    .filter(binding -> binding.enabled() && binding.targetEntity().equals(entityName))
-                    .filter(binding -> isAnimationEnabled(world, binding.animationName()))
-                    .map(binding -> new StoryAnimationBinding(
-                            "applied_" + appliedGroup + "_" + entityName + "_" + binding.animationName(),
-                            appliedGroup,
-                            binding.triggerName(),
-                            binding.targetEntity(),
-                            binding.animationName(),
-                            true,
-                            binding.delaySeconds(),
-                            binding.command()))
-                    .toList();
-            if (!entityBindings.isEmpty()) {
-                appliedState.replaceForEntity(entityName, entityBindings);
-            }
-        }
+        bindings.stream()
+                .filter(binding -> binding.enabled() && isAnimationEnabled(world, binding.animationName()))
+                .collect(java.util.stream.Collectors.groupingBy(StoryAnimationBinding::targetEntity))
+                .forEach((entityName, entityBindings) -> {
+                    List<StoryAnimationBinding> applied = entityBindings.stream()
+                            .map(binding -> new StoryAnimationBinding(
+                                    "applied_" + appliedGroup + "_" + entityName + "_" + binding.animationName(),
+                                    appliedGroup,
+                                    binding.triggerName(),
+                                    binding.targetEntity(),
+                                    binding.animationName(),
+                                    true,
+                                    binding.delaySeconds(),
+                                    binding.command()))
+                            .toList();
+                    if (!applied.isEmpty()) {
+                        appliedState.replaceForEntity(entityName, applied);
+                    }
+                });
         for (StoryAnimationBinding binding : bindings) {
             if (binding.enabled() && isAnimationEnabled(world, binding.animationName())) {
                 executeBindingCommand(world, binding);
@@ -163,7 +164,7 @@ public final class StoryAnimationRuntime {
             return;
         }
         StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
-        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
+        for (String entityName : StoryAnimationCatalog.previewEntityKeys(world.getServer())) {
             StoryAnimationBinding binding = new StoryAnimationBinding(
                     "applied_common_" + entityName + "_" + animation,
                     "common",
@@ -186,7 +187,7 @@ public final class StoryAnimationRuntime {
             return;
         }
         StoryAppliedAnimationState appliedState = StoryAppliedAnimationState.get(world);
-        for (String entityName : StoryAnimationCatalog.ENTITY_OPTIONS) {
+        for (String entityName : StoryAnimationCatalog.previewEntityKeys(world.getServer())) {
             StoryAnimationBinding binding = new StoryAnimationBinding(
                     "applied_direct_" + entityName + "_" + animation,
                     "direct",

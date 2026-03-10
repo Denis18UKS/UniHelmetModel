@@ -220,7 +220,9 @@ public final class CutsceneDirector {
         }
         applyDialogAnimation(world, step.animationGroup(), StoryDialogLine.PHASE_BEFORE);
         applyPhaseIfNeeded(world, step, StoryDialogLine.PHASE_BEFORE);
-        send(world, step.speaker(), step.color(), step.message());
+        if (!step.message().isBlank()) {
+            send(world, step.speaker(), step.color(), step.message());
+        }
         if (StoryDialogLine.COMMAND_DURING.equals(step.commandTiming())) {
             executeCommands(world, step.commands());
         }

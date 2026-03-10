@@ -19,6 +19,8 @@ public final class StoryAnimationEditorManager {
     public static void open(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
         refreshTriggerNames(world);
+        List<String> entityOptions = buildEntityOptions(world);
+        List<String> animationOptions = buildAnimationOptions(world);
         String nearestTrigger = StoryTriggerState.get(world).all().stream()
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .map(StoryTrigger::name)
@@ -29,14 +31,27 @@ public final class StoryAnimationEditorManager {
                 .collect(Collectors.toList());
 
         String groupName = sameTrigger.stream().findFirst().map(StoryAnimationBinding::groupName).orElse("");
-        String serializedRows = serializeBindings(groupName.isBlank() ? sameTrigger : StoryAnimationBindingState.get(world).byGroup(groupName), world);
+        String serializedRows = serializeBindings(
+                groupName.isBlank() ? sameTrigger : StoryAnimationBindingState.get(world).byGroup(groupName),
+                world,
+                entityOptions,
+                animationOptions);
         String groupEntries = serializeGroupEntries(world, groupName);
         String options = StoryTriggerState.get(world).all().stream()
                 .map(StoryTrigger::name)
                 .collect(Collectors.joining("|"));
         String animationToggleEntries = serializeAnimationToggleEntries(world);
+        String entityOptionsRaw = String.join("|", entityOptions);
+        String animationOptionsRaw = String.join("|", animationOptions);
 
-        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(groupName, serializedRows, options, groupEntries, animationToggleEntries));
+        ServerPlayNetworking.send(player, new OpenStoryAnimationEditorPayload(
+                groupName,
+                serializedRows,
+                options,
+                groupEntries,
+                animationToggleEntries,
+                entityOptionsRaw,
+                animationOptionsRaw));
     }
 
     public static boolean save(ServerPlayerEntity player, String groupName, String serializedRows) {
@@ -46,7 +61,9 @@ public final class StoryAnimationEditorManager {
         }
 
         refreshTriggerNames(player.getServerWorld());
-        List<RowData> rows = deserializeRows(serializedRows);
+        List<String> entityOptions = buildEntityOptions(player.getServerWorld());
+        List<String> animationOptions = buildAnimationOptions(player.getServerWorld());
+        List<RowData> rows = deserializeRows(serializedRows, entityOptions, animationOptions);
         if (rows.isEmpty()) {
             player.sendMessage(Text.literal("§c[AnimationTool] Нужна хотя бы одна связь"), true);
             return false;
@@ -96,22 +113,27 @@ public final class StoryAnimationEditorManager {
         player.sendMessage(Text.literal("§a[AnimationTool] Переключатели анимаций сохранены"), true);
     }
 
-    private static String serializeBindings(Collection<StoryAnimationBinding> bindings, ServerWorld world) {
+    private static String serializeBindings(Collection<StoryAnimationBinding> bindings, ServerWorld world,
+                                            List<String> entityOptions, List<String> animationOptions) {
         if (bindings == null || bindings.isEmpty()) {
             return "";
         }
         List<String> triggerNames = StoryTriggerState.get(world).all().stream().map(StoryTrigger::name).toList();
+        if (triggerNames.isEmpty()) {
+            triggerNames = List.of("-");
+        }
         List<String> rows = new ArrayList<>();
         for (StoryAnimationBinding binding : bindings) {
             int triggerIndex = findIndex(triggerNames, binding.triggerName());
-            int entityIndex = findIndex(StoryAnimationCatalog.ENTITY_OPTIONS, binding.targetEntity());
-            int animationIndex = findIndex(StoryAnimationCatalog.ANIMATIONS, binding.animationName());
-            rows.add(triggerIndex + "|" + entityIndex + "|" + animationIndex + "|" + (binding.enabled() ? "1" : "0") + "|" + binding.delaySeconds() + "|" + escape(binding.command()));
+            int entityIndex = findIndex(entityOptions, binding.targetEntity());
+            int animationIndex = findIndex(animationOptions, binding.animationName());
+            rows.add(triggerNames.get(triggerIndex) + "|" + entityOptions.get(entityIndex) + "|" + animationOptions.get(animationIndex)
+                    + "|" + (binding.enabled() ? "1" : "0") + "|" + binding.delaySeconds() + "|" + escape(binding.command()));
         }
         return String.join(";;", rows);
     }
 
-    private static List<RowData> deserializeRows(String raw) {
+    private static List<RowData> deserializeRows(String raw, List<String> entityOptions, List<String> animationOptions) {
         List<RowData> rows = new ArrayList<>();
         if (raw == null || raw.isBlank()) {
             return rows;
@@ -122,12 +144,15 @@ public final class StoryAnimationEditorManager {
                 continue;
             }
             int triggerIndex = parseIndex(parts[0], StoryTriggerStateNames.CURRENT.size());
-            int entityIndex = parseIndex(parts[1], StoryAnimationCatalog.ENTITY_OPTIONS.size());
-            int animationIndex = parseIndex(parts[2], StoryAnimationCatalog.ANIMATIONS.size());
+            int entityIndex = parseIndex(parts[1], entityOptions.size());
+            int animationIndex = parseIndex(parts[2], animationOptions.size());
+            String triggerName = triggerIndex >= 0 ? StoryTriggerStateNames.CURRENT.get(triggerIndex) : parts[0];
+            String entityName = entityIndex >= 0 ? entityOptions.get(entityIndex) : parts[1];
+            String animationName = animationIndex >= 0 ? animationOptions.get(animationIndex) : parts[2];
             rows.add(new RowData(
-                    StoryTriggerStateNames.CURRENT.get(triggerIndex),
-                    StoryAnimationCatalog.ENTITY_OPTIONS.get(entityIndex),
-                    StoryAnimationCatalog.ANIMATIONS.get(animationIndex),
+                    normalizeValue(triggerName, "-"),
+                    normalizeValue(entityName, "reklamshik_steve"),
+                    normalizeValue(animationName, "idle"),
                     "1".equals(parts[3]),
                     parts.length >= 5 ? parseDelay(parts[4]) : 0,
                     parts.length == 6 ? unescape(parts[5]) : ""
@@ -139,9 +164,9 @@ public final class StoryAnimationEditorManager {
     private static int parseIndex(String raw, int size) {
         try {
             int index = Integer.parseInt(raw);
-            return index >= 0 && index < size ? index : 0;
+            return index >= 0 && index < size ? index : -1;
         } catch (NumberFormatException ex) {
-            return 0;
+            return -1;
         }
     }
 
@@ -169,7 +194,11 @@ public final class StoryAnimationEditorManager {
         }
         List<String> tokens = new ArrayList<>();
         for (String group : groupNames) {
-            String rows = serializeBindings(StoryAnimationBindingState.get(world).byGroup(group), world);
+            String rows = serializeBindings(
+                    StoryAnimationBindingState.get(world).byGroup(group),
+                    world,
+                    buildEntityOptions(world),
+                    buildAnimationOptions(world));
             tokens.add(escape(group) + "|" + escape(rows));
         }
         return String.join(";;", tokens);
@@ -229,5 +258,26 @@ public final class StoryAnimationEditorManager {
         if (StoryTriggerStateNames.CURRENT.isEmpty()) {
             StoryTriggerStateNames.CURRENT = List.of("-");
         }
+    }
+
+    private static List<String> buildEntityOptions(ServerWorld world) {
+        List<String> entities = new ArrayList<>(StoryAnimationCatalog.previewEntityKeys(world.getServer()));
+        if (entities.isEmpty()) {
+            entities.add("reklamshik_steve");
+        }
+        return entities;
+    }
+
+    private static List<String> buildAnimationOptions(ServerWorld world) {
+        List<String> animations = new ArrayList<>(StoryAnimationCatalog.linkedAnimationKeys(world.getServer()));
+        if (animations.isEmpty()) {
+            animations.add("idle");
+        }
+        return animations;
+    }
+
+    private static String normalizeValue(String value, String fallback) {
+        String normalized = StoryTrigger.normalize(value);
+        return normalized.isBlank() ? fallback : normalized;
     }
 }

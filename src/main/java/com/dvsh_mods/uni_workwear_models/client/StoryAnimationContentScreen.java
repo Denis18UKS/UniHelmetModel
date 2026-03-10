@@ -1,7 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryAnimationCatalog;
+import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -17,14 +17,21 @@ public class StoryAnimationContentScreen extends Screen {
     private static final int MAX_ROWS = 4;
 
     private final List<String> triggers = new ArrayList<>();
+    private final List<String> entities = new ArrayList<>();
+    private final List<String> animations = new ArrayList<>();
     private final List<Row> rows = new ArrayList<>();
     private final String groupName;
 
-    public StoryAnimationContentScreen(String groupName, String serializedRows, String triggerOptions) {
+    public StoryAnimationContentScreen(String groupName, String serializedRows, String triggerOptions,
+                                       String entityOptions, String animationOptions) {
         super(Text.literal("Animation Content"));
         this.groupName = groupName == null ? "" : groupName;
         this.triggers.addAll(parseOptions(triggerOptions));
         if (this.triggers.isEmpty()) this.triggers.add("-");
+        this.entities.addAll(parseOptions(entityOptions));
+        if (this.entities.isEmpty()) this.entities.add("-");
+        this.animations.addAll(parseOptions(animationOptions));
+        if (this.animations.isEmpty()) this.animations.add("-");
         deserializeRows(serializedRows);
         if (rows.isEmpty()) rows.add(new Row(0, 0, 0, true, "0", ""));
     }
@@ -99,19 +106,19 @@ public class StoryAnimationContentScreen extends Screen {
     }
 
     int entityCount() {
-        return StoryAnimationCatalog.ENTITY_OPTIONS.size();
+        return entities.size();
     }
 
     String entityLabel(int index) {
-        return StoryAnimationCatalog.ENTITY_OPTIONS.get(index);
+        return entities.get(index);
     }
 
     int animationCount() {
-        return StoryAnimationCatalog.ANIMATIONS.size();
+        return animations.size();
     }
 
     String animationLabel(int index) {
-        return StoryAnimationCatalog.ANIMATIONS.get(index);
+        return animations.get(index);
     }
 
     private void submit(boolean applyAfterSave) {
@@ -124,7 +131,10 @@ public class StoryAnimationContentScreen extends Screen {
     private String serializeRows() {
         List<String> parts = new ArrayList<>();
         for (Row row : rows) {
-            parts.add(row.triggerIndex + "|" + row.entityIndex + "|" + row.animationIndex + "|" + (row.enabled ? "1" : "0") + "|" + sanitizeDelay(row.delaySeconds) + "|" + escape(row.command));
+            String trigger = triggerLabel(row.triggerIndex);
+            String entity = entityLabel(row.entityIndex);
+            String animation = animationLabel(row.animationIndex);
+            parts.add(trigger + "|" + entity + "|" + animation + "|" + (row.enabled ? "1" : "0") + "|" + sanitizeDelay(row.delaySeconds) + "|" + escape(row.command));
         }
         return String.join(";;", parts);
     }
@@ -136,9 +146,9 @@ public class StoryAnimationContentScreen extends Screen {
             String[] parts = token.split("\\|", 6);
             if (parts.length != 4 && parts.length != 5 && parts.length != 6) continue;
             rows.add(new Row(
-                    parseIndex(parts[0], triggers.size()),
-                    parseIndex(parts[1], StoryAnimationCatalog.ENTITY_OPTIONS.size()),
-                    parseIndex(parts[2], StoryAnimationCatalog.ANIMATIONS.size()),
+                    parseIndexOrName(parts[0], triggers),
+                    parseIndexOrName(parts[1], entities),
+                    parseIndexOrName(parts[2], animations),
                     "1".equals(parts[3]),
                     parts.length >= 5 ? sanitizeDelay(parts[4]) : "0",
                     parts.length == 6 ? unescape(parts[5]) : ""
@@ -153,6 +163,33 @@ public class StoryAnimationContentScreen extends Screen {
         } catch (NumberFormatException ex) {
             return 0;
         }
+    }
+
+    private static int parseIndexOrName(String raw, List<String> options) {
+        if (raw == null || raw.isBlank()) {
+            return 0;
+        }
+        int numeric = parseIndex(raw, options.size());
+        if (isNumeric(raw)) {
+            return numeric;
+        }
+        String normalized = StoryTrigger.normalize(raw);
+        for (int i = 0; i < options.size(); i++) {
+            if (StoryTrigger.normalize(options.get(i)).equals(normalized)) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    private static boolean isNumeric(String raw) {
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return !raw.isEmpty();
     }
 
     static String sanitizeDelay(String raw) {

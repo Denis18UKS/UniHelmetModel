@@ -11,7 +11,9 @@ public record OpenStoryAnimationEditorPayload(
         String serializedRows,
         String triggerOptions,
         String groupEntries,
-        String animationToggleEntries
+        String animationToggleEntries,
+        String entityOptions,
+        String animationOptions
 ) implements CustomPayload {
     public static final Id<OpenStoryAnimationEditorPayload> ID =
             new Id<>(Identifier.of(UniWorkwearModels.MOD_ID, "open_story_animation_editor"));
@@ -20,7 +22,7 @@ public record OpenStoryAnimationEditorPayload(
             PacketCodec.of(OpenStoryAnimationEditorPayload::write, OpenStoryAnimationEditorPayload::new);
 
     public OpenStoryAnimationEditorPayload(RegistryByteBuf buf) {
-        this(buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString());
+        this(buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString(), buf.readString());
     }
 
     public void write(RegistryByteBuf buf) {
@@ -29,6 +31,8 @@ public record OpenStoryAnimationEditorPayload(
         buf.writeString(triggerOptions);
         buf.writeString(groupEntries);
         buf.writeString(animationToggleEntries);
+        buf.writeString(entityOptions);
+        buf.writeString(animationOptions);
     }
 
     @Override

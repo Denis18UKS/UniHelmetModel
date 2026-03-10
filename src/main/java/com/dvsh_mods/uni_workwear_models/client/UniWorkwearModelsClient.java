@@ -157,7 +157,9 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                             payload.serializedRows(),
                             payload.triggerOptions(),
                             payload.groupEntries(),
-                            payload.animationToggleEntries())));
+                            payload.animationToggleEntries(),
+                            payload.entityOptions(),
+                            payload.animationOptions())));
         });
 
         KeyBindings.register();

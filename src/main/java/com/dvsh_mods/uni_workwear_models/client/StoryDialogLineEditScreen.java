@@ -15,6 +15,9 @@ public class StoryDialogLineEditScreen extends Screen {
     private TextFieldWidget messageField;
     private TextFieldWidget delayField;
     private TextFieldWidget commandsField;
+    private ButtonWidget animBeforeButton;
+    private ButtonWidget animDuringButton;
+    private ButtonWidget animAfterButton;
 
     public StoryDialogLineEditScreen(StoryDialogContentScreen parent, int index) {
         super(Text.literal("Dialog Row Edit"));
@@ -31,6 +34,11 @@ public class StoryDialogLineEditScreen extends Screen {
         int top = this.height / 2 - 132;
         int gap = 4;
         int half = (panelWidth - gap) / 2;
+        int searchWidth = 68;
+        int searchGap = 4;
+        int leftAnimWidth = Math.max(40, half - searchWidth - searchGap);
+        int rightHalf = panelWidth - half - gap;
+        int rightAnimWidth = Math.max(40, rightHalf - searchWidth - searchGap);
         int y1 = top;
         int y2 = y1 + 22;
         int y3 = y2 + 22;
@@ -86,26 +94,38 @@ public class StoryDialogLineEditScreen extends Screen {
                     b.setMessage(Text.literal(StoryDialogContentScreen.modeLabel(row)));
                 }).dimensions(left, y4, half, 18).build()).active = index != 0;
 
-        addDrawableChild(ButtonWidget.builder(
+        animBeforeButton = addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.animationTimingLabel(row, "before")),
                 b -> {
                     parent.cycleAnimationValue(row, "before");
-                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "before")));
-                }).dimensions(left + half + gap, y4, panelWidth - half - gap, 18).build());
-
+                    updateAnimationLabels();
+                }).dimensions(left + half + gap, y4, rightAnimWidth, 18).build());
         addDrawableChild(ButtonWidget.builder(
+                Text.literal("Search A."),
+                b -> openAnimationSearch("before"))
+                .dimensions(left + half + gap + rightAnimWidth + searchGap, y4, searchWidth, 18).build());
+
+        animDuringButton = addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.animationTimingLabel(row, "during")),
                 b -> {
                     parent.cycleAnimationValue(row, "during");
-                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "during")));
-                }).dimensions(left, y5, half, 18).build());
-
+                    updateAnimationLabels();
+                }).dimensions(left, y5, leftAnimWidth, 18).build());
         addDrawableChild(ButtonWidget.builder(
+                Text.literal("Search A."),
+                b -> openAnimationSearch("during"))
+                .dimensions(left + leftAnimWidth + searchGap, y5, searchWidth, 18).build());
+
+        animAfterButton = addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.animationTimingLabel(row, "after")),
                 b -> {
                     parent.cycleAnimationValue(row, "after");
-                    b.setMessage(Text.literal(parent.animationTimingLabel(row, "after")));
-                }).dimensions(left + half + gap, y5, panelWidth - half - gap, 18).build());
+                    updateAnimationLabels();
+                }).dimensions(left + half + gap, y5, rightAnimWidth, 18).build());
+        addDrawableChild(ButtonWidget.builder(
+                Text.literal("Search A."),
+                b -> openAnimationSearch("after"))
+                .dimensions(left + half + gap + rightAnimWidth + searchGap, y5, searchWidth, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.previewEntityLabel()),
@@ -175,6 +195,24 @@ public class StoryDialogLineEditScreen extends Screen {
     public void close() {
         if (client != null) {
             client.setScreen(parent);
+        }
+    }
+
+    private void openAnimationSearch(String timing) {
+        if (client != null) {
+            client.setScreen(new StoryDialogAnimationSearchScreen(this, parent, row, timing));
+        }
+    }
+
+    void updateAnimationLabels() {
+        if (animBeforeButton != null) {
+            animBeforeButton.setMessage(Text.literal(parent.animationTimingLabel(row, "before")));
+        }
+        if (animDuringButton != null) {
+            animDuringButton.setMessage(Text.literal(parent.animationTimingLabel(row, "during")));
+        }
+        if (animAfterButton != null) {
+            animAfterButton.setMessage(Text.literal(parent.animationTimingLabel(row, "after")));
         }
     }
 

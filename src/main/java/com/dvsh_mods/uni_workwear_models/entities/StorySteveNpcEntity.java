@@ -17,6 +17,8 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -26,6 +28,9 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private static final TrackedData<String> FORCED_ANIMATION =
@@ -60,6 +65,13 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final List<BlockPos> customRoutePoints = new ArrayList<>();
+    private String routeName = "";
+    private boolean routeEnabled = false;
+    private String routeMode = "loop";
+    private int routeIndex = 0;
+    private boolean routeForward = true;
+    private boolean useCustomRoute = false;
 
     public StorySteveNpcEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -123,6 +135,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             if (!resolved.source().equals(this.getDataTracker().get(ANIMATION_SOURCE))) {
                 this.getDataTracker().set(ANIMATION_SOURCE, resolved.source());
             }
+            tickRoute(serverWorld);
         }
     }
 
@@ -234,6 +247,21 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         nbt.putBoolean("NpcItemMirrorX", itemMirrorX());
         nbt.putBoolean("NpcItemMirrorY", itemMirrorY());
         nbt.putBoolean("NpcItemMirrorZ", itemMirrorZ());
+        nbt.putString("NpcRouteName", routeName);
+        nbt.putBoolean("NpcRouteEnabled", routeEnabled);
+        nbt.putString("NpcRouteMode", routeMode);
+        nbt.putInt("NpcRouteIndex", routeIndex);
+        nbt.putBoolean("NpcRouteForward", routeForward);
+        nbt.putBoolean("NpcRouteCustom", useCustomRoute);
+        net.minecraft.nbt.NbtList routeList = new net.minecraft.nbt.NbtList();
+        for (BlockPos point : customRoutePoints) {
+            net.minecraft.nbt.NbtCompound pointNbt = new net.minecraft.nbt.NbtCompound();
+            pointNbt.putInt("x", point.getX());
+            pointNbt.putInt("y", point.getY());
+            pointNbt.putInt("z", point.getZ());
+            routeList.add(pointNbt);
+        }
+        nbt.put("NpcRoutePoints", routeList);
     }
 
     @Override
@@ -262,10 +290,177 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
                     nbt.getBoolean("NpcItemMirrorY"),
                     nbt.getBoolean("NpcItemMirrorZ"));
         }
+        if (nbt.contains("NpcRouteName")) {
+            routeName = normalizeRouteName(nbt.getString("NpcRouteName"));
+        }
+        if (nbt.contains("NpcRouteEnabled")) {
+            routeEnabled = nbt.getBoolean("NpcRouteEnabled");
+        }
+        if (nbt.contains("NpcRouteMode")) {
+            routeMode = normalizeRouteMode(nbt.getString("NpcRouteMode"));
+        }
+        if (nbt.contains("NpcRouteIndex")) {
+            routeIndex = Math.max(0, nbt.getInt("NpcRouteIndex"));
+        }
+        if (nbt.contains("NpcRouteForward")) {
+            routeForward = nbt.getBoolean("NpcRouteForward");
+        }
+        if (nbt.contains("NpcRouteCustom")) {
+            useCustomRoute = nbt.getBoolean("NpcRouteCustom");
+        }
+        customRoutePoints.clear();
+        if (nbt.contains("NpcRoutePoints")) {
+            net.minecraft.nbt.NbtList list = nbt.getList("NpcRoutePoints", net.minecraft.nbt.NbtElement.COMPOUND_TYPE);
+            for (int i = 0; i < list.size(); i++) {
+                net.minecraft.nbt.NbtCompound pointNbt = list.getCompound(i);
+                customRoutePoints.add(new BlockPos(pointNbt.getInt("x"), pointNbt.getInt("y"), pointNbt.getInt("z")));
+            }
+        }
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+
+    public void setRouteName(String name) {
+        this.routeName = normalizeRouteName(name);
+        this.useCustomRoute = false;
+        this.routeIndex = 0;
+        this.routeForward = true;
+    }
+
+    public void setCustomRoute(List<BlockPos> points) {
+        this.customRoutePoints.clear();
+        if (points != null) {
+            for (BlockPos point : points) {
+                if (point != null) {
+                    this.customRoutePoints.add(point.toImmutable());
+                }
+            }
+        }
+        this.useCustomRoute = !this.customRoutePoints.isEmpty();
+        this.routeIndex = 0;
+        this.routeForward = true;
+    }
+
+    public void clearRoute() {
+        this.routeName = "";
+        this.customRoutePoints.clear();
+        this.useCustomRoute = false;
+        this.routeIndex = 0;
+        this.routeForward = true;
+        setRouteEnabled(false);
+    }
+
+    public void setRouteEnabled(boolean enabled) {
+        this.routeEnabled = enabled;
+        if (!enabled && this.getNavigation() != null) {
+            this.getNavigation().stop();
+        }
+    }
+
+    public boolean isRouteEnabled() {
+        return routeEnabled;
+    }
+
+    public String routeName() {
+        return routeName;
+    }
+
+    public void setRouteMode(String mode) {
+        this.routeMode = normalizeRouteMode(mode);
+    }
+
+    public String routeMode() {
+        return routeMode;
+    }
+
+    private void tickRoute(ServerWorld world) {
+        if (!routeEnabled) {
+            return;
+        }
+        List<BlockPos> points = resolveRoutePoints(world);
+        if (points.isEmpty()) {
+            return;
+        }
+        if (routeIndex < 0 || routeIndex >= points.size()) {
+            routeIndex = 0;
+            routeForward = true;
+        }
+        BlockPos target = points.get(routeIndex);
+        Vec3d targetPos = Vec3d.ofCenter(target);
+        double distSq = this.getPos().squaredDistanceTo(targetPos);
+        if (distSq <= 1.0D) {
+            advanceRouteIndex(points.size());
+            target = points.get(routeIndex);
+            targetPos = Vec3d.ofCenter(target);
+        }
+        if (this.getNavigation() != null && this.getNavigation().isIdle()) {
+            this.getNavigation().startMovingTo(targetPos.x, targetPos.y, targetPos.z, 1.0D);
+        }
+    }
+
+    private void advanceRouteIndex(int size) {
+        if (size <= 1) {
+            routeIndex = 0;
+            routeForward = true;
+            return;
+        }
+        if (isPingPong()) {
+            if (routeForward) {
+                if (routeIndex >= size - 1) {
+                    routeForward = false;
+                    routeIndex = size - 2;
+                } else {
+                    routeIndex++;
+                }
+            } else {
+                if (routeIndex <= 0) {
+                    routeForward = true;
+                    routeIndex = 1;
+                } else {
+                    routeIndex--;
+                }
+            }
+            return;
+        }
+        routeIndex++;
+        if (routeIndex >= size) {
+            routeIndex = 0;
+        }
+    }
+
+    private boolean isPingPong() {
+        return "pingpong".equalsIgnoreCase(routeMode) || "ping-pong".equalsIgnoreCase(routeMode);
+    }
+
+    private List<BlockPos> resolveRoutePoints(ServerWorld world) {
+        if (useCustomRoute && !customRoutePoints.isEmpty()) {
+            return customRoutePoints;
+        }
+        if (routeName == null || routeName.isBlank()) {
+            return List.of();
+        }
+        var trigger = com.dvsh_mods.uni_workwear_models.story.StoryTriggerState.get(world).get(routeName);
+        if (trigger == null || trigger.mode() != com.dvsh_mods.uni_workwear_models.story.StoryTriggerMode.ROUTE) {
+            return List.of();
+        }
+        return trigger.routePoints();
+    }
+
+    private static String normalizeRouteName(String raw) {
+        return raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String normalizeRouteMode(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "loop";
+        }
+        String normalized = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if ("pingpong".equals(normalized) || "ping-pong".equals(normalized)) {
+            return "pingpong";
+        }
+        return "loop";
     }
 }

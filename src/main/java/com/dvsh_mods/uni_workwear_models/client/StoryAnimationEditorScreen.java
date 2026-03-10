@@ -16,15 +16,20 @@ public class StoryAnimationEditorScreen extends Screen {
     private final String currentSerializedRows;
     private final String triggerOptions;
     private final String animationToggleEntries;
+    private final String entityOptions;
+    private final String animationOptions;
     private final List<Entry> entries = new ArrayList<>();
     private int page;
 
-    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions, String groupEntries, String animationToggleEntries) {
+    public StoryAnimationEditorScreen(String groupName, String serializedRows, String triggerOptions, String groupEntries,
+                                      String animationToggleEntries, String entityOptions, String animationOptions) {
         super(Text.literal("Animation Groups"));
         this.currentGroupName = groupName == null ? "" : groupName;
         this.currentSerializedRows = serializedRows == null ? "" : serializedRows;
         this.triggerOptions = triggerOptions == null ? "" : triggerOptions;
         this.animationToggleEntries = animationToggleEntries == null ? "" : animationToggleEntries;
+        this.entityOptions = entityOptions == null ? "" : entityOptions;
+        this.animationOptions = animationOptions == null ? "" : animationOptions;
         parseEntries(groupEntries);
         if (entries.isEmpty()) {
             entries.add(new Entry(this.currentGroupName.isBlank() ? "anim_group" : this.currentGroupName, this.currentSerializedRows));
@@ -122,7 +127,7 @@ public class StoryAnimationEditorScreen extends Screen {
         Entry entry = entries.get(index);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client != null) {
-            client.setScreen(new StoryAnimationContentScreen(entry.name, entry.serialized, triggerOptions));
+            client.setScreen(new StoryAnimationContentScreen(entry.name, entry.serialized, triggerOptions, entityOptions, animationOptions));
         }
     }
 
