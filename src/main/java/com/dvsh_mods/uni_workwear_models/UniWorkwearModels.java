@@ -18,6 +18,7 @@ import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcSummonCommand;
 import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
 import com.dvsh_mods.uni_workwear_models.command.CameraCommand;
+import com.dvsh_mods.uni_workwear_models.command.MarioPackCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
@@ -53,6 +54,7 @@ import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
+import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
@@ -75,6 +77,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Identifier;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.text.Text;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -87,6 +93,14 @@ public class UniWorkwearModels implements ModInitializer {
 
     @Override
     public void onInitialize() {
+
+        FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(container -> {
+            ResourceManagerHelper.registerBuiltinResourcePack(
+                    Identifier.of(MOD_ID, "mario_pack"),
+                    container,
+                    Text.literal("Mario Pack"),
+                    ResourcePackActivationType.NORMAL);
+        });
 
         ModArmors.init();
         ModBlocks.init();
@@ -135,6 +149,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(OpenStoryAnimationEditorPayload.ID, OpenStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenCameraAdjustPayload.ID, OpenCameraAdjustPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CameraViewModePayload.ID, CameraViewModePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(MarioPackPayload.ID, MarioPackPayload.CODEC);
 
         // РћР±СЂР°Р±РѕС‚С‡РёРє РїР°РєРµС‚Р° СЃСѓРїРµСЂРїСЂС‹Р¶РєР° РЅР° СЃРµСЂРІРµСЂРµ
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
@@ -265,6 +280,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(NpcSummonCommand::register);
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
         CommandRegistrationCallback.EVENT.register(CameraCommand::register);
+        CommandRegistrationCallback.EVENT.register(MarioPackCommand::register);
         CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);

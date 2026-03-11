@@ -31,11 +31,15 @@ import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
+import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
+import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -118,6 +122,20 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 if (payload.blackTicks() > 0) {
                     StartTransitionClientState.start(payload.blackTicks(), payload.forceHudHidden());
                 }
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(MarioPackPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                MinecraftClient client = context.client();
+                ResourcePackManager manager = client.getResourcePackManager();
+                String packId = UniWorkwearModels.MOD_ID + ":mario_pack";
+                if (payload.enable()) {
+                    manager.enable(packId);
+                } else {
+                    manager.disable(packId);
+                }
+                client.reloadResources();
             });
         });
 
