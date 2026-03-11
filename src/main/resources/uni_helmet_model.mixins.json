@@ -18,6 +18,7 @@
     "SamantaRedMobMixin",
     "ScarabeyRendererMixin",
     "SgDollRendererMixin",
+    "ScreenBlurMixin",
     "StartTransitionHudMixin",
     "StorySteveNpcModelMixin"
   ],

@@ -127,10 +127,9 @@ public class StoryDialogColorPickerScreen extends Screen {
         int gridTop = top + 24;
         int hueLeft = gridLeft + GRID_SIZE + 6;
 
+        super.render(context, mouseX, mouseY, delta);
         drawInfoPanel(context, left, top, leftPanelWidth);
         drawPropertyPanel(context, gridLeft, gridTop, hueLeft);
-
-        super.render(context, mouseX, mouseY, delta);
         hexField.render(context, mouseX, mouseY, delta);
     }
 
