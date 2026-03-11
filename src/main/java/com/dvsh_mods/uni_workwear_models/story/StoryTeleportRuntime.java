@@ -40,6 +40,16 @@ public final class StoryTeleportRuntime {
         QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS, point));
     }
 
+    public static void startWithFadeCoords(ServerWorld world, double x, double y, double z, float yaw, float pitch) {
+        if (world == null) {
+            return;
+        }
+        world.getPlayers().forEach(player ->
+                ServerPlayNetworking.send(player, new StartTransitionPayload(FADE_TOTAL_TICKS, false, true)));
+        QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS,
+                new StoryTeleportCatalog.TeleportPoint("__direct__", "Direct", x, y, z, yaw, pitch)));
+    }
+
     private static void onTick(MinecraftServer server) {
         if (QUEUE.isEmpty()) {
             return;
@@ -56,7 +66,7 @@ public final class StoryTeleportRuntime {
                 continue;
             }
             StoryTeleportCatalog.TeleportPoint point = pending.point();
-            StoryUtils.teleportAll(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            StoryUtils.teleportAllImmediate(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
             iterator.remove();
         }
     }

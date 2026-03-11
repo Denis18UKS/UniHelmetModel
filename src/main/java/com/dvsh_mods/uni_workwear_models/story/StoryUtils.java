@@ -31,6 +31,10 @@ public class StoryUtils {
     }
 
     public static void teleportAll(ServerWorld world, double x, double y, double z, float yaw, float pitch) {
+        StoryTeleportRuntime.startWithFadeCoords(world, x, y, z, yaw, pitch);
+    }
+
+    public static void teleportAllImmediate(ServerWorld world, double x, double y, double z, float yaw, float pitch) {
         for (ServerPlayerEntity player : world.getPlayers()) {
             player.teleport(world, x, y, z, yaw, pitch);
         }

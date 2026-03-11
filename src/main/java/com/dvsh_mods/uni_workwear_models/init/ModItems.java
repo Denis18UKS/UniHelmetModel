@@ -6,6 +6,7 @@ import com.dvsh_mods.uni_workwear_models.item.ChairTriggerToolItem;
 import com.dvsh_mods.uni_workwear_models.item.StoryAnimationToolItem;
 import com.dvsh_mods.uni_workwear_models.item.StoryDialogToolItem;
 import com.dvsh_mods.uni_workwear_models.item.StoryMarkerToolItem;
+import com.dvsh_mods.uni_workwear_models.item.CutsceneCameraToolItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -34,6 +35,7 @@ public class ModItems {
     public static Item CHAIR_TRIGGER_TOOL;
     public static Item STORY_DIALOG_TOOL;
     public static Item STORY_ANIMATION_TOOL;
+    public static Item CUTSCENE_CAMERA_TOOL;
     public static final Map<String, Item> NPC_STORY_SPAWN_EGGS = new LinkedHashMap<>();
 
     private static Item.Settings defaultSettings() {
@@ -86,5 +88,6 @@ public class ModItems {
         CHAIR_TRIGGER_TOOL = registerItem("chair_trigger_tool", new ChairTriggerToolItem(defaultSettings().maxCount(1)));
         STORY_DIALOG_TOOL = registerItem("story_dialog_tool", new StoryDialogToolItem(defaultSettings().maxCount(1)));
         STORY_ANIMATION_TOOL = registerItem("story_animation_tool", new StoryAnimationToolItem(defaultSettings().maxCount(1)));
+        CUTSCENE_CAMERA_TOOL = registerItem("cutscene_camera_tool", new CutsceneCameraToolItem(defaultSettings().maxCount(1)));
     }
 }

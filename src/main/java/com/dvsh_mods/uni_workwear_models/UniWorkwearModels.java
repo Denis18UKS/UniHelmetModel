@@ -17,6 +17,7 @@ import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcSummonCommand;
 import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
+import com.dvsh_mods.uni_workwear_models.command.CameraCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
@@ -208,12 +209,18 @@ public class UniWorkwearModels implements ModInitializer {
                     if (!stand.getCommandTags().contains("uni_cutscene_camera")) {
                         return;
                     }
+                    float newYaw = stand.getYaw() + payload.dyaw();
+                    float newPitch = stand.getPitch() + payload.dpitch();
                     stand.refreshPositionAndAngles(
                             stand.getX() + payload.dx(),
                             stand.getY() + payload.dy(),
                             stand.getZ() + payload.dz(),
-                            stand.getYaw() + payload.dyaw(),
-                            stand.getPitch() + payload.dpitch());
+                            newYaw,
+                            newPitch);
+                    stand.setYaw(newYaw);
+                    stand.setPitch(newPitch);
+                    stand.setHeadYaw(newYaw);
+                    stand.setBodyYaw(newYaw);
                 }));
 
         // РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРё РІС…РѕРґРµ РёРіСЂРѕРєР°
@@ -253,6 +260,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(NpcEggIdCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcSummonCommand::register);
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
+        CommandRegistrationCallback.EVENT.register(CameraCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
 

@@ -34,6 +34,7 @@
                                 entries.add(ModItems.CHAIR_TRIGGER_TOOL);
                                 entries.add(ModItems.STORY_DIALOG_TOOL);
                                 entries.add(ModItems.STORY_ANIMATION_TOOL);
+                                entries.add(ModItems.CUTSCENE_CAMERA_TOOL);
                             }).build()
             );
         }
