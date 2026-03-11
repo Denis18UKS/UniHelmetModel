@@ -14,8 +14,7 @@ import com.dvsh_mods.uni_workwear_models.command.NpcSkinCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcRouteCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcDoorCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
-import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
+import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
@@ -41,8 +40,6 @@ import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPaylo
 import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationTogglesPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
 import com.dvsh_mods.uni_workwear_models.network.SubmitCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitCameraAdjustPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
@@ -65,7 +62,6 @@ import com.dvsh_mods.uni_workwear_models.story.ScarabKillSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
-import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
@@ -103,7 +99,6 @@ public class UniWorkwearModels implements ModInitializer {
         StoryAnimationRuntime.init();
         StoryTeleportRuntime.init();
         StoryCutsceneRuntime.init();
-        StoryCutsceneRuntime.init();
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();
         CollectibleAutoPickupManager.init();
@@ -120,7 +115,6 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationTogglesPayload.ID, SubmitStoryAnimationTogglesPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitCameraAdjustPayload.ID, SubmitCameraAdjustPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(SubmitCameraAdjustPayload.ID, SubmitCameraAdjustPayload.CODEC);
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ РґР»СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -134,7 +128,6 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(OpenStoryTriggerEditorPayload.ID, OpenStoryTriggerEditorPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenStoryDialogEditorPayload.ID, OpenStoryDialogEditorPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenStoryAnimationEditorPayload.ID, OpenStoryAnimationEditorPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(OpenCameraAdjustPayload.ID, OpenCameraAdjustPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenCameraAdjustPayload.ID, OpenCameraAdjustPayload.CODEC);
 
         // РћР±СЂР°Р±РѕС‚С‡РёРє РїР°РєРµС‚Р° СЃСѓРїРµСЂРїСЂС‹Р¶РєР° РЅР° СЃРµСЂРІРµСЂРµ
@@ -222,24 +215,6 @@ public class UniWorkwearModels implements ModInitializer {
                             stand.getPitch() + payload.dpitch());
                 }));
 
-        ServerPlayNetworking.registerGlobalReceiver(SubmitCameraAdjustPayload.ID, (payload, context) ->
-                context.server().execute(() -> {
-                    var player = context.player();
-                    var entity = player.getWorld().getEntityById(payload.entityId());
-                    if (!(entity instanceof net.minecraft.entity.decoration.ArmorStandEntity stand)) {
-                        return;
-                    }
-                    if (!stand.getCommandTags().contains("uni_cutscene_camera")) {
-                        return;
-                    }
-                    stand.refreshPositionAndAngles(
-                            stand.getX() + payload.dx(),
-                            stand.getY() + payload.dy(),
-                            stand.getZ() + payload.dz(),
-                            stand.getYaw() + payload.dyaw(),
-                            stand.getPitch() + payload.dpitch());
-                }));
-
         // РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРё РІС…РѕРґРµ РёРіСЂРѕРєР°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
@@ -274,8 +249,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(NpcLookCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcDoorCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcIdCommand::register);
-        CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
-        CommandRegistrationCallback.EVENT.register(NpcIdCommand::register);
+        CommandRegistrationCallback.EVENT.register(NpcEggIdCommand::register);
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
