@@ -265,6 +265,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(NpcSummonCommand::register);
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
         CommandRegistrationCallback.EVENT.register(CameraCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
 

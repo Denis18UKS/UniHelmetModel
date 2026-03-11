@@ -29,8 +29,21 @@ public final class StoryDialogRuntime {
         CutsceneDirector.clear();
         int addedSteps = 0;
         for (StoryDialogLine line : dialog.lines()) {
-            if (line.speaker().isBlank() || line.message().isBlank()) {
-                StoryDebugState.debug(world, "Пустая реплика в диалоге " + dialog.name());
+            boolean hasMessage = !line.message().isBlank();
+            boolean hasSpeaker = !line.speaker().isBlank();
+            boolean hasCommands = line.commands() != null && !line.commands().isBlank();
+            boolean hasTeleport = !line.teleportKey().isBlank() && !"-".equals(line.teleportKey());
+            boolean hasTrigger = !line.triggerLink().isBlank() && !"-".equals(line.triggerLink());
+            boolean hasPhase = !StoryDialogLine.PHASE_NONE.equals(line.phaseAction()) && !line.phaseName().isBlank();
+            boolean hasAnimation = !line.animationGroup().isBlank() && !"-".equals(line.animationGroup());
+            boolean hasActions = hasCommands || hasTeleport || hasTrigger || hasPhase || hasAnimation;
+
+            if (!hasMessage && !hasActions) {
+                StoryDebugState.debug(world, "Empty dialog line in " + dialog.name());
+                continue;
+            }
+            if (hasMessage && !hasSpeaker) {
+                StoryDebugState.debug(world, "Missing speaker for dialog line in " + dialog.name());
                 continue;
             }
             if (!line.chatGate().isBlank() && !"-".equals(line.chatGate())) {
