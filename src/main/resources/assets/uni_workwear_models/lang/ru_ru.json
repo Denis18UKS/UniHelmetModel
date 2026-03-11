@@ -1,10 +1,10 @@
-{
+﻿{
   "itemGroup.uni_workwear_models.uni_workwear_models": "Прически",
   "itemGroup.uni_workwear_models.blocks": "Блоки Uni",
   "item.uni_workwear_models.sonic_hair": "Прическа Соника",
   "item.uni_workwear_models.gorgona_hair": "Прическа Горгоны",
   "item.uni_workwear_models.samanta_hair": "Прическа Саманты",
-  "item.uni_workwear_models.gerty_hair": "Прическа Герти Гирлзз",
+  "item.uni_workwear_models.gerty_hair": "Прическа Герти Гирлз",
   "item.uni_workwear_models.super_mario_hair": "Прическа Супер Марио",
   "item.uni_workwear_models.ladybag_hair": "Прическа Ледибаг",
   "item.uni_workwear_models.catnoir_hair": "Прическа Кота Нуара",
@@ -16,13 +16,14 @@
   "item.uni_workwear_models.oskolok": "Осколок зеркала",
   "item.uni_workwear_models.reactive": "Реактив",
   "item.uni_workwear_models.sg_doll_spawn_egg": "Яйцо призыва SG Doll",
-  "item.uni_workwear_models.fred_spawn_egg": "Яйцо призыва Fred",
+  "item.uni_workwear_models.fred_spawn_egg": "Яйцо призыва Фреда",
   "item.uni_workwear_models.sonic_gravity_paint": "Гравитационная краска Соника",
   "item.uni_workwear_models.sonic_curve_stick": "Изогнутая палка Соника",
   "item.uni_workwear_models.story_marker_tool": "Инструмент маркеров сюжета",
   "item.uni_workwear_models.chair_trigger_tool": "Инструмент для триггеров",
   "item.uni_workwear_models.story_dialog_tool": "Инструмент для диалогов",
   "item.uni_workwear_models.story_animation_tool": "Инструмент для анимаций",
+  "item.uni_workwear_models.cutscene_camera_tool": "Инструмент камеры катсцен",
   "block.uni_workwear_models.sonic_loop_trigger": "Триггер петли Соника",
   "block.uni_workwear_models.zerkalo": "Зеркало",
   "key.uni_workwear_models.super_jump": "Способность",
@@ -69,5 +70,4 @@
   "subtitle.uni_workwear_models.sonic_wo": "Голос Соника",
   "subtitle.uni_workwear_models.sonic_wohoo": "Соник кричит уху",
   "subtitle.uni_workwear_models.sonic_too_slow": "Соник: слишком медленно"
-  "item.uni_workwear_models.cutscene_camera_tool": "���������� ������ �������"
 }

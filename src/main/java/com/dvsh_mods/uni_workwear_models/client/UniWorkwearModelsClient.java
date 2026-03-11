@@ -12,6 +12,7 @@ import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
+import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
@@ -166,6 +167,16 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(OpenCameraAdjustPayload.ID, (payload, context) -> {
             context.client().execute(() -> context.client().setScreen(
                     new StoryCameraAdjustScreen(payload.entityId())));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(CameraViewModePayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (payload.active()) {
+                    CameraHudClientState.enterCameraView();
+                } else {
+                    CameraHudClientState.exitCameraView();
+                }
+            });
         });
 
         KeyBindings.register();

@@ -1,6 +1,8 @@
 package com.dvsh_mods.uni_workwear_models.command;
 
+import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
+import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneState;
 import com.mojang.brigadier.CommandDispatcher;
@@ -141,7 +143,9 @@ public final class CutsceneCommand {
                                         .executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                             ArmorStandEntity cam = getLookedAtCamera(player);
+                                            CameraViewState.enter(player);
                                             player.setCameraEntity(cam);
+                                            ServerPlayNetworking.send(player, new CameraViewModePayload(true));
                                             ctx.getSource().sendMessage(Text.literal("[Cutscene] camera view ON"));
                                             return 1;
                                         }))
@@ -149,6 +153,8 @@ public final class CutsceneCommand {
                                         .executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                             player.setCameraEntity(player);
+                                            CameraViewState.exit(player);
+                                            ServerPlayNetworking.send(player, new CameraViewModePayload(false));
                                             ctx.getSource().sendMessage(Text.literal("[Cutscene] camera view OFF"));
                                             return 1;
                                         }))

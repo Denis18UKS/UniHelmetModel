@@ -1,6 +1,8 @@
 package com.dvsh_mods.uni_workwear_models.command;
 
+import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
+import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -82,7 +84,9 @@ public final class CameraCommand {
                                         ctx.getSource().sendMessage(Text.literal("[Camera] not found"));
                                         return 0;
                                     }
+                                    CameraViewState.enter(player);
                                     player.setCameraEntity(cam);
+                                    ServerPlayNetworking.send(player, new CameraViewModePayload(true));
                                     ctx.getSource().sendMessage(Text.literal("[Camera] view ON"));
                                     return 1;
                                 }))
@@ -90,6 +94,8 @@ public final class CameraCommand {
                                 .executes(ctx -> {
                                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                     player.setCameraEntity(player);
+                                    CameraViewState.exit(player);
+                                    ServerPlayNetworking.send(player, new CameraViewModePayload(false));
                                     ctx.getSource().sendMessage(Text.literal("[Camera] view OFF"));
                                     return 1;
                                 }))
