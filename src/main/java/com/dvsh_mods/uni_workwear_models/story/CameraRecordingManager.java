@@ -1,0 +1,144 @@
+package com.dvsh_mods.uni_workwear_models.story;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+public final class CameraRecordingManager {
+    private static final Map<UUID, RecordingSession> ACTIVE = new ConcurrentHashMap<>();
+    private static boolean initialized = false;
+
+    private CameraRecordingManager() {}
+
+    public static void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+        ServerTickEvents.END_SERVER_TICK.register(CameraRecordingManager::tick);
+    }
+
+    public static boolean isRecording(ServerPlayerEntity player) {
+        return ACTIVE.containsKey(player.getUuid());
+    }
+
+    public static String start(ServerPlayerEntity player, ArmorStandEntity camera) {
+        if (player == null || camera == null) {
+            return null;
+        }
+        if (isRecording(player)) {
+            return null;
+        }
+        ServerWorld world = player.getServerWorld();
+        String name = nextRecordingName(world);
+        RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name, new ArrayList<>());
+        ACTIVE.put(player.getUuid(), session);
+        return name;
+    }
+
+    public static RecordingSession stop(ServerPlayerEntity player) {
+        if (player == null) {
+            return null;
+        }
+        return ACTIVE.remove(player.getUuid());
+    }
+
+    public static List<String> listRecordings(ServerWorld world) {
+        return StoryCutsceneState.get(world).names();
+    }
+
+    public static boolean save(ServerWorld world, RecordingSession session) {
+        if (world == null || session == null || session.points().isEmpty()) {
+            return false;
+        }
+        StoryCutsceneState state = StoryCutsceneState.get(world);
+        state.create(session.name());
+        state.clearPoints(session.name());
+        for (StoryCutsceneState.CutscenePoint point : session.points()) {
+            state.addPoint(session.name(), point);
+        }
+        return true;
+    }
+
+    public static boolean play(ServerWorld world, String name) {
+        if (world == null) {
+            return false;
+        }
+        StoryCutsceneState.Cutscene cutscene = StoryCutsceneState.get(world).get(name);
+        if (cutscene == null || cutscene.points().isEmpty()) {
+            return false;
+        }
+        return StoryCutsceneRuntime.play(world, cutscene);
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (ACTIVE.isEmpty()) {
+            return;
+        }
+        for (var entry : ACTIVE.entrySet()) {
+            UUID playerId = entry.getKey();
+            RecordingSession session = entry.getValue();
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player == null) {
+                continue;
+            }
+            ServerWorld world = server.getWorld(session.worldKey());
+            if (world == null) {
+                continue;
+            }
+            ArmorStandEntity camera = findCamera(world, session.cameraId());
+            if (camera == null) {
+                continue;
+            }
+            Vec3d pos = camera.getPos();
+            session.points().add(new StoryCutsceneState.CutscenePoint(
+                    pos.x, pos.y, pos.z, camera.getYaw(), camera.getPitch(), 1));
+        }
+    }
+
+    private static ArmorStandEntity findCamera(ServerWorld world, UUID cameraId) {
+        if (world == null || cameraId == null) {
+            return null;
+        }
+        for (Entity entity : world.iterateEntities()) {
+            if (entity instanceof ArmorStandEntity stand && stand.getUuid().equals(cameraId)) {
+                return stand;
+            }
+        }
+        return null;
+    }
+
+    private static String nextRecordingName(ServerWorld world) {
+        List<String> names = StoryCutsceneState.get(world).names();
+        int max = 0;
+        for (String name : names) {
+            if (name.startsWith("recording_")) {
+                try {
+                    int value = Integer.parseInt(name.substring("recording_".length()));
+                    if (value > max) {
+                        max = value;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return "recording_" + (max + 1);
+    }
+
+    public record RecordingSession(net.minecraft.registry.RegistryKey<World> worldKey,
+                                   UUID cameraId,
+                                   String name,
+                                   List<StoryCutsceneState.CutscenePoint> points) {
+    }
+}

@@ -56,6 +56,7 @@ import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
+import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
@@ -102,6 +103,7 @@ public class UniWorkwearModels implements ModInitializer {
         StoryAnimationRuntime.init();
         StoryTeleportRuntime.init();
         StoryCutsceneRuntime.init();
+        CameraRecordingManager.init();
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();
         CollectibleAutoPickupManager.init();

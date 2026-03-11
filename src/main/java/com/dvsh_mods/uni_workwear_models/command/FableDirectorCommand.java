@@ -11,6 +11,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryTriggerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.ColorArgumentType;
@@ -22,6 +23,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class FableDirectorCommand {
 
@@ -73,8 +75,9 @@ public class FableDirectorCommand {
                                         .executes(ctx -> editTrigger(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "name")))))
                         .then(CommandManager.literal("toggle")
-                                .then(CommandManager.argument("name", StringArgumentType.word())
-                                        .executes(ctx -> toggleTriggerVisibility(ctx.getSource(),
+                                .then(CommandManager.argument("name", StringArgumentType.greedyString())
+                                        .suggests(suggestTriggerNames())
+                                        .executes(ctx -> toggleTriggerEnabled(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "name")))))
                         .then(CommandManager.literal("visuals")
                                 .then(CommandManager.literal("on").executes(ctx -> setTriggerVisuals(ctx.getSource(), true)))
@@ -218,16 +221,41 @@ public class FableDirectorCommand {
         return 1;
     }
 
-    private static int toggleTriggerVisibility(ServerCommandSource source, String name) {
-        StoryTrigger trigger = StoryTriggerState.get(source.getWorld()).get(name);
+    private static int toggleTriggerEnabled(ServerCommandSource source, String name) {
+        StoryTrigger trigger = findTriggerByName(source, name);
         if (trigger == null) {
             source.sendError(Text.literal("§c[Trigger] Не найден: " + name));
             return 0;
         }
-        trigger.setVisible(!trigger.visible());
+        trigger.setEnabled(!trigger.enabled());
         StoryTriggerState.get(source.getWorld()).put(trigger);
-        source.sendFeedback(() -> Text.literal("§a[Trigger] Видимость §f" + name + " §a= " + trigger.visible()), false);
+        source.sendFeedback(() -> Text.literal("§a[Trigger] Включен = " + trigger.enabled() + " | " + trigger.name()), false);
         return 1;
+    }
+
+    private static StoryTrigger findTriggerByName(ServerCommandSource source, String rawName) {
+        StoryTriggerState state = StoryTriggerState.get(source.getWorld());
+        String normalized = StoryTrigger.normalize(rawName);
+        StoryTrigger trigger = state.get(normalized);
+        if (trigger != null) {
+            return trigger;
+        }
+        for (StoryTrigger candidate : state.all()) {
+            if (candidate.name().equalsIgnoreCase(rawName.trim())) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    private static SuggestionProvider<ServerCommandSource> suggestTriggerNames() {
+        return (context, builder) -> {
+            var state = StoryTriggerState.get(context.getSource().getWorld());
+            for (StoryTrigger trigger : state.all()) {
+                builder.suggest(trigger.name());
+            }
+            return CompletableFuture.completedFuture(builder.build());
+        };
     }
 
     private static int setTriggerVisuals(ServerCommandSource source, boolean enabled) {

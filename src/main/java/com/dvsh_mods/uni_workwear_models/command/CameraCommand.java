@@ -2,10 +2,13 @@ package com.dvsh_mods.uni_workwear_models.command;
 
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
+import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
 import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.entity.Entity;
@@ -14,6 +17,7 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.Box;
@@ -111,6 +115,76 @@ public final class CameraCommand {
                                     ctx.getSource().sendMessage(Text.literal("[Camera] edit"));
                                     return 1;
                                 }))
+                        .then(CommandManager.literal("record")
+                                .then(CommandManager.literal("start")
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                                            ArmorStandEntity cam = resolveCamera(player);
+                                            if (cam == null) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] not found"));
+                                                return 0;
+                                            }
+                                            if (CameraRecordingManager.isRecording(player)) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] already recording"));
+                                                return 0;
+                                            }
+                                            String name = CameraRecordingManager.start(player, cam);
+                                            if (name == null) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] failed to start"));
+                                                return 0;
+                                            }
+                                            ctx.getSource().sendMessage(Text.literal("[Camera] recording started: " + name));
+                                            return 1;
+                                        }))
+                                .then(CommandManager.literal("end")
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                                            var session = CameraRecordingManager.stop(player);
+                                            if (session == null) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] not recording"));
+                                                return 0;
+                                            }
+                                            boolean saved = CameraRecordingManager.save(player.getServerWorld(), session);
+                                            if (!saved) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] record empty"));
+                                                return 0;
+                                            }
+                                            ctx.getSource().sendMessage(Text.literal("[Camera] recording saved: " + session.name()
+                                                    + " points=" + session.points().size()));
+                                            return 1;
+                                        }))
+                                .then(CommandManager.literal("load")
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                                            var list = CameraRecordingManager.listRecordings(player.getServerWorld());
+                                            if (list.isEmpty()) {
+                                                ctx.getSource().sendMessage(Text.literal("[Camera] no recordings"));
+                                                return 0;
+                                            }
+                                            ctx.getSource().sendMessage(Text.literal("[Camera] recordings:"));
+                                            for (String name : list) {
+                                                Text line = Text.literal(" - " + name)
+                                                        .styled(style -> style.withClickEvent(
+                                                                new ClickEvent(ClickEvent.Action.RUN_COMMAND,
+                                                                        "/camera record test " + name)));
+                                                ctx.getSource().sendMessage(line);
+                                            }
+                                            return 1;
+                                        }))
+                                .then(CommandManager.literal("test")
+                                        .then(CommandManager.argument("name", StringArgumentType.greedyString())
+                                                .suggests(suggestRecordings())
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+                                                    String name = StringArgumentType.getString(ctx, "name");
+                                                    boolean ok = CameraRecordingManager.play(player.getServerWorld(), name);
+                                                    if (!ok) {
+                                                        ctx.getSource().sendMessage(Text.literal("[Camera] record not found"));
+                                                        return 0;
+                                                    }
+                                                    ctx.getSource().sendMessage(Text.literal("[Camera] test: " + name));
+                                                    return 1;
+                                                }))))
         );
     }
 
@@ -136,6 +210,19 @@ public final class CameraCommand {
             }
         }
         return getLookedAtCamera(player);
+    }
+
+    private static SuggestionProvider<ServerCommandSource> suggestRecordings() {
+        return (context, builder) -> {
+            ServerPlayerEntity player = context.getSource().getPlayer();
+            if (player == null) {
+                return builder.buildFuture();
+            }
+            for (String name : CameraRecordingManager.listRecordings(player.getServerWorld())) {
+                builder.suggest(name);
+            }
+            return builder.buildFuture();
+        };
     }
 
     private static ArmorStandEntity getLookedAtCamera(ServerPlayerEntity player) {
