@@ -5,6 +5,7 @@ import com.dvsh_mods.uni_workwear_models.block.SonicGravityPlateBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicLoopTriggerBlock;
 import com.dvsh_mods.uni_workwear_models.block.SonicRingBlock;
 import com.dvsh_mods.uni_workwear_models.block.ZerkaloBlock;
+import com.dvsh_mods.uni_workwear_models.block.ZerkaloShardsBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
@@ -23,6 +24,7 @@ public class ModBlocks {
     public static Block SONIC_GRAVITY_PLATE;
     public static Block SONIC_LOOP_TRIGGER;
     public static Block ZERKALO;
+    public static Block ZERKALO_SHARDS;
 
     private static Item.Settings defaultItemSettings() {
         return new Item.Settings();
@@ -74,5 +76,8 @@ public class ModBlocks {
 
         ZERKALO = registerBlockWithItem("zerkalo",
                 new ZerkaloBlock(AbstractBlock.Settings.create().strength(0.8f).nonOpaque()));
+
+        ZERKALO_SHARDS = registerBlock("zerkalo_shards",
+                new ZerkaloShardsBlock(AbstractBlock.Settings.create().noCollision().breakInstantly().nonOpaque()));
     }
 }

@@ -1,7 +1,6 @@
-{
+﻿{
   "textures": {
-    "glass": "uni_workwear_models:block/zerkalo",
-    "shard": "uni_workwear_models:item/oskolok"
+    "glass": "uni_workwear_models:block/zerkalo_broken"
   },
   "elements": [
     {
@@ -38,54 +37,6 @@
         "east": { "texture": "#glass" },
         "up": { "texture": "#glass" },
         "down": { "texture": "#glass" }
-      }
-    },
-    {
-      "from": [2, 0, 7],
-      "to": [5, 1.5, 9],
-      "faces": {
-        "north": { "texture": "#shard" },
-        "south": { "texture": "#shard" },
-        "west": { "texture": "#shard" },
-        "east": { "texture": "#shard" },
-        "up": { "texture": "#shard" },
-        "down": { "texture": "#shard" }
-      }
-    },
-    {
-      "from": [6, 0, 7],
-      "to": [9, 2, 9],
-      "faces": {
-        "north": { "texture": "#shard" },
-        "south": { "texture": "#shard" },
-        "west": { "texture": "#shard" },
-        "east": { "texture": "#shard" },
-        "up": { "texture": "#shard" },
-        "down": { "texture": "#shard" }
-      }
-    },
-    {
-      "from": [10, 0, 7],
-      "to": [14, 1.2, 9],
-      "faces": {
-        "north": { "texture": "#shard" },
-        "south": { "texture": "#shard" },
-        "west": { "texture": "#shard" },
-        "east": { "texture": "#shard" },
-        "up": { "texture": "#shard" },
-        "down": { "texture": "#shard" }
-      }
-    },
-    {
-      "from": [4, 0, 7],
-      "to": [12, 0.8, 9],
-      "faces": {
-        "north": { "texture": "#shard" },
-        "south": { "texture": "#shard" },
-        "west": { "texture": "#shard" },
-        "east": { "texture": "#shard" },
-        "up": { "texture": "#shard" },
-        "down": { "texture": "#shard" }
       }
     }
   ]
