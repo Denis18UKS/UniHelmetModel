@@ -1,0 +1,13 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "the_silence:block/smiletexture",
+    "up": "the_silence:block/smiletexture",
+    "north": "the_silence:block/texturasmle",
+    "east": "the_silence:block/texturasmle",
+    "south": "the_silence:block/texturasmle",
+    "west": "the_silence:block/texturasmle",
+    "particle": "the_silence:block/smiletexture"
+  },
+  "render_type": "solid"
+}

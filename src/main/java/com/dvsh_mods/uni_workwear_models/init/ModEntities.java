@@ -5,6 +5,7 @@ import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
 import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
 import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
 import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
+import com.dvsh_mods.uni_workwear_models.entities.HorrorEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
@@ -35,6 +36,7 @@ public class ModEntities {
     public static EntityType<StorySteveNpcEntity> SQGAME_TRIANGLE;
 
     public static EntityType<StorySteveNpcEntity> FRED;
+    public static final Map<String, EntityType<HorrorEntity>> HORROR_TYPES = new LinkedHashMap<>();
 
     private static final String[] EXTRA_STORY_NPCS = {
             "fred",
@@ -51,6 +53,22 @@ public class ModEntities {
     };
 
     private static final Map<String, EntityType<StorySteveNpcEntity>> STORY_NPC_TYPES = new LinkedHashMap<>();
+
+    private static final String[] HORROR_IDS = {
+            "apollyon",
+            "the_damned",
+            "the_infector",
+            "the_rake",
+            "cooooosareall",
+            "manthingnueva",
+            "modelodefinitivo1",
+            "nooone",
+            "nuevoturbio",
+            "the_silence",
+            "thecosa",
+            "vhstele0",
+            "psycho"
+    };
 
     public static void init() {
         initEntities();
@@ -102,6 +120,11 @@ public class ModEntities {
         STORY_NPC_TYPES.put("sqgame_circle", SQGAME_CIRCLE);
         STORY_NPC_TYPES.put("sqgame_square", SQGAME_SQUARE);
         STORY_NPC_TYPES.put("sqgame_triangle", SQGAME_TRIANGLE);
+
+        for (String id : HORROR_IDS) {
+            EntityType<HorrorEntity> type = registerHorror(id);
+            HORROR_TYPES.put(id, type);
+        }
     }
 
     private static void registerAttributes() {
@@ -114,6 +137,9 @@ public class ModEntities {
 
         for (EntityType<StorySteveNpcEntity> type : STORY_NPC_TYPES.values()) {
             FabricDefaultAttributeRegistry.register(type, StorySteveNpcEntity.createMobAttributes());
+        }
+        for (EntityType<HorrorEntity> type : HORROR_TYPES.values()) {
+            FabricDefaultAttributeRegistry.register(type, HorrorEntity.createMobAttributes());
         }
     }
 
@@ -138,6 +164,15 @@ public class ModEntities {
     private static EntityType<StorySteveNpcEntity> registerStorySteveNpc(String id) {
         return registerEntity(id,
                 FabricEntityTypeBuilder.<StorySteveNpcEntity>create(SpawnGroup.CREATURE, StorySteveNpcEntity::new)
+                        .dimensions(EntityDimensions.changing(0.6f, 1.95f))
+                        .trackRangeBlocks(64)
+                        .trackedUpdateRate(1)
+                        .build());
+    }
+
+    private static EntityType<HorrorEntity> registerHorror(String id) {
+        return registerEntity(id,
+                FabricEntityTypeBuilder.<HorrorEntity>create(SpawnGroup.MONSTER, HorrorEntity::new)
                         .dimensions(EntityDimensions.changing(0.6f, 1.95f))
                         .trackRangeBlocks(64)
                         .trackedUpdateRate(1)

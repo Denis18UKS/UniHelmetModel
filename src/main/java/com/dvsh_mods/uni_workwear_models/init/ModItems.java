@@ -37,6 +37,7 @@ public class ModItems {
     public static Item STORY_ANIMATION_TOOL;
     public static Item CUTSCENE_CAMERA_TOOL;
     public static final Map<String, Item> NPC_STORY_SPAWN_EGGS = new LinkedHashMap<>();
+    public static final Map<String, Item> HORROR_SPAWN_EGGS = new LinkedHashMap<>();
 
     private static Item.Settings defaultSettings() {
         return new Item.Settings();
@@ -57,6 +58,9 @@ public class ModItems {
                     entries.add(SG_DOLL_SPAWN_EGG);
                     entries.add(FRED_SPAWN_EGG);
                     for (Item egg : NPC_STORY_SPAWN_EGGS.values()) {
+                        entries.add(egg);
+                    }
+                    for (Item egg : HORROR_SPAWN_EGGS.values()) {
                         entries.add(egg);
                     }
                 });
@@ -81,6 +85,12 @@ public class ModItems {
             Item egg = registerItem(id + "_spawn_egg",
                     new SpawnEggItem(entry.getValue(), 0x202020, id.endsWith("_alex") ? 0xE0A060 : 0x4EA8E0, defaultSettings()));
             NPC_STORY_SPAWN_EGGS.put(id, egg);
+        }
+        for (var entry : ModEntities.HORROR_TYPES.entrySet()) {
+            String id = entry.getKey();
+            Item egg = registerItem(id + "_spawn_egg",
+                    new SpawnEggItem(entry.getValue(), 0x202020, 0xB00020, defaultSettings()));
+            HORROR_SPAWN_EGGS.put(id, egg);
         }
         SONIC_GRAVITY_PAINT = registerItem("sonic_gravity_paint", new SonicGravityPaintItem(defaultSettings().maxCount(1)));
         SONIC_CURVE_STICK = registerItem("sonic_curve_stick", new SonicCurveStickItem(defaultSettings().maxCount(1)));

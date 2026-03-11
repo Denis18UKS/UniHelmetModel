@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "the_silence:block/bloque_sonrisa"
+    },
+    "facing=east": {
+      "model": "the_silence:block/bloque_sonrisa",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "the_silence:block/bloque_sonrisa",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "the_silence:block/bloque_sonrisa",
+      "y": 270
+    }
+  }
+}

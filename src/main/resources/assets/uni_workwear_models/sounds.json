@@ -1,80 +1,1029 @@
 {
-    "gorgona_hiss": {
-        "subtitle": "subtitle.uni_workwear_models.gorgona_hiss",
-        "sounds": [
-            "uni_workwear_models:gorgona_hiss"
-        ]
-    },
-    "super_mario_jump": {
-        "subtitle": "subtitle.uni_workwear_models.super_mario_jump",
-        "sounds": [
-            "uni_workwear_models:super_mario_jump"
-        ]
-    },
-    "super_mario_bros_mushroom": {
-        "subtitle": "subtitle.uni_workwear_models.super_mario_bros_mushroom",
-        "sounds": [
-            "uni_workwear_models:super_mario_bros_mushroom"
-        ]
-    },
-    "flight_up": {
-        "subtitle": "subtitle.uni_workwear_models.flight_up",
-        "sounds": [
-            "uni_workwear_models:flight_up"
-        ]
-    },
-    "fall": {
-        "subtitle": "subtitle.uni_workwear_models.fall",
-        "sounds": [
-            "uni_workwear_models:fall"
-        ]
-    },
-    "screamer": {
-        "subtitle": "subtitle.uni_workwear_models.screamer",
-        "sounds": [
-            "uni_workwear_models:screamer"
-        ]
-    },
-    "sg_doll_song": {
-        "subtitle": "subtitle.uni_workwear_models.sg_doll_song",
-        "sounds": [
-            "uni_workwear_models:sg_doll_song"
-        ]
-    },
-    "sonar_reactive": {
-        "subtitle": "subtitle.uni_workwear_models.sonar_reactive",
-        "sounds": [
-            "uni_workwear_models:sonar_reactive"
-        ]
-    },
-    "sonic_run_loop": {
-        "subtitle": "subtitle.uni_workwear_models.sonic_run_loop",
-        "sounds": [
-            "uni_workwear_models:sonic_run_loop"
-        ]
-    },
-    "sonic_jump": {
-        "subtitle": "subtitle.uni_workwear_models.sonic_jump",
-        "sounds": [
-            "uni_workwear_models:sonic_jump"
-        ]
-    },
-    "sonic_wo": {
-        "subtitle": "subtitle.uni_workwear_models.sonic_wo",
-        "sounds": [
-            "uni_workwear_models:sonic_wo"
-        ]
-    },
-    "sonic_wohoo": {
-        "subtitle": "subtitle.uni_workwear_models.sonic_wohoo",
-        "sounds": [
-            "uni_workwear_models:sonic_wohoo"
-        ]
-    },
-    "sonic_too_slow": {
-        "subtitle": "subtitle.uni_workwear_models.sonic_too_slow",
-        "sounds": [
-            "uni_workwear_models:sonic_too_slow"
-        ]
-    }
+    "gorgona_hiss":  {
+                         "subtitle":  "subtitle.uni_workwear_models.gorgona_hiss",
+                         "sounds":  [
+                                        "uni_workwear_models:gorgona_hiss"
+                                    ]
+                     },
+    "super_mario_jump":  {
+                             "subtitle":  "subtitle.uni_workwear_models.super_mario_jump",
+                             "sounds":  [
+                                            "uni_workwear_models:super_mario_jump"
+                                        ]
+                         },
+    "super_mario_bros_mushroom":  {
+                                      "subtitle":  "subtitle.uni_workwear_models.super_mario_bros_mushroom",
+                                      "sounds":  [
+                                                     "uni_workwear_models:super_mario_bros_mushroom"
+                                                 ]
+                                  },
+    "flight_up":  {
+                      "subtitle":  "subtitle.uni_workwear_models.flight_up",
+                      "sounds":  [
+                                     "uni_workwear_models:flight_up"
+                                 ]
+                  },
+    "fall":  {
+                 "subtitle":  "subtitle.uni_workwear_models.fall",
+                 "sounds":  [
+                                "uni_workwear_models:fall"
+                            ]
+             },
+    "screamer":  {
+                     "subtitle":  "subtitle.uni_workwear_models.screamer",
+                     "sounds":  [
+                                    "uni_workwear_models:screamer"
+                                ]
+                 },
+    "sg_doll_song":  {
+                         "subtitle":  "subtitle.uni_workwear_models.sg_doll_song",
+                         "sounds":  [
+                                        "uni_workwear_models:sg_doll_song"
+                                    ]
+                     },
+    "sonar_reactive":  {
+                           "subtitle":  "subtitle.uni_workwear_models.sonar_reactive",
+                           "sounds":  [
+                                          "uni_workwear_models:sonar_reactive"
+                                      ]
+                       },
+    "sonic_run_loop":  {
+                           "subtitle":  "subtitle.uni_workwear_models.sonic_run_loop",
+                           "sounds":  [
+                                          "uni_workwear_models:sonic_run_loop"
+                                      ]
+                       },
+    "sonic_jump":  {
+                       "subtitle":  "subtitle.uni_workwear_models.sonic_jump",
+                       "sounds":  [
+                                      "uni_workwear_models:sonic_jump"
+                                  ]
+                   },
+    "sonic_wo":  {
+                     "subtitle":  "subtitle.uni_workwear_models.sonic_wo",
+                     "sounds":  [
+                                    "uni_workwear_models:sonic_wo"
+                                ]
+                 },
+    "sonic_wohoo":  {
+                        "subtitle":  "subtitle.uni_workwear_models.sonic_wohoo",
+                        "sounds":  [
+                                       "uni_workwear_models:sonic_wohoo"
+                                   ]
+                    },
+    "sonic_too_slow":  {
+                           "subtitle":  "subtitle.uni_workwear_models.sonic_too_slow",
+                           "sounds":  [
+                                          "uni_workwear_models:sonic_too_slow"
+                                      ]
+                       },
+    "spawn_noise":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:distant_bellow",
+                                           "stream":  false
+                                       },
+                                       {
+                                           "name":  "uni_workwear_models:distant_call",
+                                           "stream":  false
+                                       },
+                                       {
+                                           "name":  "uni_workwear_models:distant_grunt",
+                                           "stream":  false
+                                       },
+                                       {
+                                           "name":  "uni_workwear_models:distant_roar",
+                                           "stream":  false
+                                       },
+                                       {
+                                           "name":  "uni_workwear_models:distant_rumble",
+                                           "stream":  false
+                                       },
+                                       {
+                                           "name":  "uni_workwear_models:distant_scream",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "step_sound":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:step_1",
+                                          "stream":  false
+                                      },
+                                      {
+                                          "name":  "uni_workwear_models:step_2",
+                                          "stream":  false
+                                      },
+                                      {
+                                          "name":  "uni_workwear_models:step_3",
+                                          "stream":  false
+                                      },
+                                      {
+                                          "name":  "uni_workwear_models:step_4",
+                                          "stream":  false
+                                      },
+                                      {
+                                          "name":  "uni_workwear_models:step_5",
+                                          "stream":  false
+                                      },
+                                      {
+                                          "name":  "uni_workwear_models:step_6",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "damage_noise":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:damage_1",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damage_2",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damage_3",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damage_4",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "damned_death":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:condemned_to_die",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "petrified_begin":  {
+                            "sounds":  [
+                                           {
+                                               "name":  "uni_workwear_models:spotted",
+                                               "stream":  false
+                                           }
+                                       ]
+                        },
+    "living_sound":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:damned_shriek_1",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damned_shriek_2",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damned_shriek_3",
+                                            "stream":  false
+                                        },
+                                        {
+                                            "name":  "uni_workwear_models:damned_shriek_4",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "jumpscare_sound":  {
+                            "sounds":  [
+                                           {
+                                               "name":  "uni_workwear_models:jumpscare",
+                                               "stream":  false
+                                           }
+                                       ]
+                        },
+    "hallucination_sound":  {
+                                "sounds":  [
+                                               {
+                                                   "name":  "uni_workwear_models:hallucination",
+                                                   "stream":  false
+                                               }
+                                           ]
+                            },
+    "player_death":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:player_death",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "quieter_spawn":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:distant_call_quiet",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:distant_bellow_quiet",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:distant_scream_quiet",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:distant_rumble_quiet",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:distant_roar_quiet",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:distant_grunt_quiet",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "shallow_breathing":  {
+                              "sounds":  [
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing1",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing2",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing3",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing4",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing5",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing6",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing7",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing8",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:shallowbreathing9",
+                                                 "stream":  false
+                                             }
+                                         ]
+                          },
+    "villager_dialogue":  {
+                              "sounds":  [
+                                             {
+                                                 "name":  "uni_workwear_models:dialogue1",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:dialogue2",
+                                                 "stream":  false
+                                             },
+                                             {
+                                                 "name":  "uni_workwear_models:dialogue3",
+                                                 "stream":  false
+                                             }
+                                         ]
+                          },
+    "infector_hurt":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:infectorhurt1",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:infectorhurt2",
+                                             "stream":  false
+                                         },
+                                         {
+                                             "name":  "uni_workwear_models:infectorhurt3",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "gutteral_roar":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:gutteral_roar",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "deep_laugh":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:deep_laugh",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "light_suspense":  {
+                           "sounds":  [
+                                          {
+                                              "name":  "uni_workwear_models:light_suspense",
+                                              "stream":  false
+                                          }
+                                      ]
+                       },
+    "gateway_pursuit":  {
+                            "sounds":  [
+                                           {
+                                               "name":  "uni_workwear_models:gateway_pursuit",
+                                               "stream":  true
+                                           }
+                                       ]
+                        },
+    "intense_rise":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:intense_rise",
+                                            "stream":  true
+                                        }
+                                    ]
+                     },
+    "cutscene_rise":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:cutscene_rise",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "chase_music":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:chase_music",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "cavenoise_1":  {
+                        "sounds":  [
+                                       "uni_workwear_models:cavenoise_1"
+                                   ]
+                    },
+    "cavenoise_2":  {
+                        "sounds":  [
+                                       "uni_workwear_models:cavenoise_2"
+                                   ]
+                    },
+    "cavenoise_3":  {
+                        "sounds":  [
+                                       "uni_workwear_models:cavenoise_3"
+                                   ]
+                    },
+    "cavenoise_4":  {
+                        "sounds":  [
+                                       "uni_workwear_models:cavenoise_4"
+                                   ]
+                    },
+    "chase_step_1":  {
+                         "sounds":  [
+                                        "uni_workwear_models:chase_step_1"
+                                    ]
+                     },
+    "chase_step_2":  {
+                         "sounds":  [
+                                        "uni_workwear_models:chase_step_2"
+                                    ]
+                     },
+    "chase_step_3":  {
+                         "sounds":  [
+                                        "uni_workwear_models:chase_step_3"
+                                    ]
+                     },
+    "chase_step_4":  {
+                         "sounds":  [
+                                        "uni_workwear_models:chase_step_4"
+                                    ]
+                     },
+    "chase_1":  {
+                    "sounds":  [
+                                   "uni_workwear_models:chase_1"
+                               ]
+                },
+    "chase_2":  {
+                    "sounds":  [
+                                   "uni_workwear_models:chase_2"
+                               ]
+                },
+    "chase_3":  {
+                    "sounds":  [
+                                   "uni_workwear_models:chase_3"
+                               ]
+                },
+    "chase_4":  {
+                    "sounds":  [
+                                   "uni_workwear_models:chase_4"
+                               ]
+                },
+    "flee_1":  {
+                   "sounds":  [
+                                  "uni_workwear_models:flee_1"
+                              ]
+               },
+    "flee_2":  {
+                   "sounds":  [
+                                  "uni_workwear_models:flee_2"
+                              ]
+               },
+    "disappear":  {
+                      "sounds":  [
+                                     "uni_workwear_models:disappear"
+                                 ]
+                  },
+    "spotted":  {
+                    "sounds":  [
+                                   "uni_workwear_models:spotted"
+                               ]
+                },
+    "dweller_death":  {
+                          "sounds":  [
+                                         "uni_workwear_models:dweller_death"
+                                     ]
+                      },
+    "dweller_hurt_1":  {
+                           "sounds":  [
+                                          "uni_workwear_models:dweller_hurt_1"
+                                      ]
+                       },
+    "dweller_hurt_2":  {
+                           "sounds":  [
+                                          "uni_workwear_models:dweller_hurt_2"
+                                      ]
+                       },
+    "dweller_hurt_3":  {
+                           "sounds":  [
+                                          "uni_workwear_models:dweller_hurt_3"
+                                      ]
+                       },
+    "dweller_hurt_4":  {
+                           "sounds":  [
+                                          "uni_workwear_models:dweller_hurt_4"
+                                      ]
+                       },
+    "meurte":  {
+                   "sounds":  [
+                                  {
+                                      "name":  "uni_workwear_models:muerteentidad",
+                                      "stream":  false
+                                  }
+                              ]
+               },
+    "deep_cave":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:deep_cave",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "risa":  {
+                 "sounds":  [
+                                {
+                                    "name":  "uni_workwear_models:risa",
+                                    "stream":  false
+                                }
+                            ]
+             },
+    "persecucion2":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:puppet-combo",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "risa1":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:risa1",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "pasos":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:pasosbichi",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "respiracion":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:respiracionarreglada",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "latidos":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:latidoarreglad",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "vhsmonster":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:cintamonsterlista",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "vhsecos":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:cintaecos",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "audionuevopresentacion":  {
+                                   "sounds":  [
+                                                  {
+                                                      "name":  "uni_workwear_models:audonuevo",
+                                                      "stream":  false
+                                                  }
+                                              ]
+                               },
+    "turbioaudio":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:swede.wav_tuberipper.com",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "susto":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:01-impacts-one",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "rechinidos":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:metal-screeching",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "roarscreamer":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:ghost-roar",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "risarisita":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:efecto_10",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "brevexdsustete":  {
+                           "sounds":  [
+                                          {
+                                              "name":  "uni_workwear_models:efecto-2",
+                                              "stream":  false
+                                          }
+                                      ]
+                       },
+    "casetesonido":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:cassette_insert_sound_effect_hd_tuberipper.cc",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "audioreproducion2":  {
+                              "sounds":  [
+                                             {
+                                                 "name":  "uni_workwear_models:audioreproducion2",
+                                                 "stream":  false
+                                             }
+                                         ]
+                          },
+    "sshh":  {
+                 "sounds":  [
+                                {
+                                    "name":  "uni_workwear_models:shhh_-_sound_effect_tuberipper.cc",
+                                    "stream":  false
+                                }
+                            ]
+             },
+    "data-transmission-sound":  {
+                                    "sounds":  [
+                                                   {
+                                                       "name":  "uni_workwear_models:data-transmission-sound-from-14664-72309",
+                                                       "stream":  false
+                                                   }
+                                               ]
+                                },
+    "laser-weld":  {
+                       "sounds":  [
+                                      {
+                                          "name":  "uni_workwear_models:laser-weld-103309",
+                                          "stream":  false
+                                      }
+                                  ]
+                   },
+    "radio-confusion-":  {
+                             "sounds":  [
+                                            {
+                                                "name":  "uni_workwear_models:radio-confusion-194602",
+                                                "stream":  false
+                                            }
+                                        ]
+                         },
+    "rustling-leaves":  {
+                            "sounds":  [
+                                           {
+                                               "name":  "uni_workwear_models:rustling-leaves-6875",
+                                               "stream":  false
+                                           }
+                                       ]
+                        },
+    "sound-interference":  {
+                               "sounds":  [
+                                              {
+                                                  "name":  "uni_workwear_models:sound-interference-14530",
+                                                  "stream":  false
+                                              }
+                                          ]
+                           },
+    "spooky-music-box-radio":  {
+                                   "sounds":  [
+                                                  {
+                                                      "name":  "uni_workwear_models:spooky-music-box-radio-broadcast-32650",
+                                                      "stream":  false
+                                                  }
+                                              ]
+                               },
+    "static-electicity-193505":  {
+                                     "sounds":  [
+                                                    {
+                                                        "name":  "uni_workwear_models:static-electicity-193505",
+                                                        "stream":  false
+                                                    }
+                                                ]
+                                 },
+    "tv-glitch":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:tv-glitch-6245",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "spookylargo":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:spooky_largo",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "record-32043":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:record-32043",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "mic-noise":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:mic-noise-91713",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "spooky-largo30":  {
+                           "sounds":  [
+                                          {
+                                              "name":  "uni_workwear_models:spooky_largo30",
+                                              "stream":  false
+                                          }
+                                      ]
+                       },
+    "eerie-music-box":  {
+                            "sounds":  [
+                                           {
+                                               "name":  "uni_workwear_models:eerie-music-box-30200",
+                                               "stream":  false
+                                           }
+                                       ]
+                        },
+    "breath":  {
+                   "sounds":  [
+                                  {
+                                      "name":  "uni_workwear_models:breath",
+                                      "stream":  false
+                                  }
+                              ]
+               },
+    "grass":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:grass1",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "wood-pisadas":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:woodpisadas",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "creepersonido":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:fuse",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "cuevaturbio":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:cave1",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "audioreproducion3":  {
+                              "sounds":  [
+                                             {
+                                                 "name":  "uni_workwear_models:audioreproducionparche",
+                                                 "stream":  false
+                                             }
+                                         ]
+                          },
+    "start":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:saw_start",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "razgol":  {
+                   "sounds":  [
+                                  {
+                                      "name":  "uni_workwear_models:saw_razgooool",
+                                      "stream":  false
+                                  }
+                              ]
+               },
+    "loop":  {
+                 "sounds":  [
+                                {
+                                    "name":  "uni_workwear_models:saw_zaloop_chase",
+                                    "stream":  false
+                                }
+                            ]
+             },
+    "end":  {
+                "sounds":  [
+                               {
+                                   "name":  "uni_workwear_models:saw_end_yappi",
+                                   "stream":  false
+                               }
+                           ]
+            },
+    "punch_1":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:punch_1",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "punch_3":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:punch_3",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "loop2":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:saw_zaloop_chase_1",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "heartbeat_1":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:i_wanna_you_to_know",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "heartbeat_2":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:that_i_am_ready_to_go",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "heartbeat_3":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:heartbeat_my_heartbeat",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "heartbeat_4":  {
+                        "sounds":  [
+                                       {
+                                           "name":  "uni_workwear_models:heartbeat_my_heartbeat_1",
+                                           "stream":  false
+                                       }
+                                   ]
+                    },
+    "ambience1":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:its_near1",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "ambience2":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:its_near2",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "ambience3":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:its_near3",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "chainsaw_hit":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:chainsaw_hit1",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "knife_finisher":  {
+                           "sounds":  [
+                                          {
+                                              "name":  "uni_workwear_models:knife_finisher",
+                                              "stream":  false
+                                          }
+                                      ]
+                       },
+    "whisp":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:whisp",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "psst":  {
+                 "sounds":  [
+                                {
+                                    "name":  "uni_workwear_models:pss",
+                                    "stream":  false
+                                }
+                            ]
+             },
+    "laugh_1":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:laugh",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "chainsaw_kill":  {
+                          "sounds":  [
+                                         {
+                                             "name":  "uni_workwear_models:chainsaw_finisher",
+                                             "stream":  false
+                                         }
+                                     ]
+                      },
+    "chainsaw_chase_theme":  {
+                                 "sounds":  [
+                                                {
+                                                    "name":  "uni_workwear_models:chainsaw_chase_theme",
+                                                    "stream":  true
+                                                }
+                                            ]
+                             },
+    "barehanded_chase_theme":  {
+                                   "sounds":  [
+                                                  {
+                                                      "name":  "uni_workwear_models:barehanded_chase_theme",
+                                                      "stream":  false
+                                                  }
+                                              ]
+                               },
+    "parry":  {
+                  "sounds":  [
+                                 {
+                                     "name":  "uni_workwear_models:parry",
+                                     "stream":  false
+                                 }
+                             ]
+              },
+    "axe_hit":  {
+                    "sounds":  [
+                                   {
+                                       "name":  "uni_workwear_models:axe_hit",
+                                       "stream":  false
+                                   }
+                               ]
+                },
+    "axe_parry":  {
+                      "sounds":  [
+                                     {
+                                         "name":  "uni_workwear_models:shield_axe_parry",
+                                         "stream":  false
+                                     }
+                                 ]
+                  },
+    "axe_finisher":  {
+                         "sounds":  [
+                                        {
+                                            "name":  "uni_workwear_models:axe_finish",
+                                            "stream":  false
+                                        }
+                                    ]
+                     },
+    "cave_ambience_01":  {
+                             "sounds":  [
+                                            {
+                                                "name":  "uni_workwear_models:cave_ambience_01",
+                                                "stream":  false
+                                            }
+                                        ]
+                         },
+    "cave_ambience_02":  {
+                             "sounds":  [
+                                            {
+                                                "name":  "uni_workwear_models:cave_ambience_02",
+                                                "stream":  false
+                                            }
+                                        ]
+                         },
+    "cave_ambience_03":  {
+                             "sounds":  [
+                                            {
+                                                "name":  "uni_workwear_models:cave_ambience_03",
+                                                "stream":  false
+                                            }
+                                        ]
+                         },
+    "cave_ambience_04":  {
+                             "sounds":  [
+                                            {
+                                                "name":  "uni_workwear_models:cave_ambience_04",
+                                                "stream":  false
+                                            }
+                                        ]
+                         }
 }

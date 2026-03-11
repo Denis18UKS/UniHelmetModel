@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.client;
 
 import com.dvsh_mods.uni_workwear_models.client.render.AkumaRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.EgyptNpcRenderer;
+import com.dvsh_mods.uni_workwear_models.client.render.HorrorRenderer;
 import com.dvsh_mods.uni_workwear_models.client.render.StorySteveNpcRenderer;
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
@@ -52,6 +53,9 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, EgyptNpcRenderer::new);
+        for (var entry : ModEntities.HORROR_TYPES.entrySet()) {
+            EntityRendererRegistry.register(entry.getValue(), HorrorRenderer::new);
+        }
         for (var entry : ModEntities.getStoryNpcEntries()) {
             EntityRendererRegistry.register(entry.getValue(), StorySteveNpcRenderer::new);
         }

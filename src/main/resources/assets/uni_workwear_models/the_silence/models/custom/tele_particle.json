@@ -1,0 +1,7 @@
+
+{
+  "parent": "the_silence:displaysettings/vhsteleitem0.geo",
+  "textures": {
+    "particle": "the_silence:block/otravezxd"
+  }
+}

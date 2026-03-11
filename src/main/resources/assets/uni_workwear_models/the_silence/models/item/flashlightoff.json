@@ -1,0 +1,7 @@
+{
+  "parent": "the_silence:custom/flashlight_off",
+  "textures": {
+    "0": "the_silence:block/flashlight_off",
+    "particle": "the_silence:item/flashlight_off"
+  }
+}
