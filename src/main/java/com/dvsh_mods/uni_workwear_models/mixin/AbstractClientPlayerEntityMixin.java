@@ -32,12 +32,13 @@ public class AbstractClientPlayerEntityMixin {
             return;
         }
 
+        var model = SkinManager.getSkinModel(player.getUuid(), playerRole, original.model());
         cir.setReturnValue(new SkinTextures(
                 customTexture,
                 original.textureUrl(),
                 original.capeTexture(),
                 original.elytraTexture(),
-                original.model(),
+                model,
                 original.secure()
         ));
     }

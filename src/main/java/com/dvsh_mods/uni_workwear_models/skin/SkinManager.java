@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.skin;
 
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 
 import java.util.HashMap;
@@ -79,6 +80,23 @@ public class SkinManager {
         
         System.out.println("SkinManager: неизвестная роль: " + playerRole);
         return null;
+    }
+
+    /**
+     * Возвращает модель скина (STEVE/SLIM).
+     */
+    public static SkinTextures.Model getSkinModel(UUID playerUuid, String playerRole, SkinTextures.Model fallback) {
+        String skinName = playerSkins.get(playerUuid);
+        if (skinName == null) {
+            return fallback;
+        }
+        if ("Unikrol".equals(playerRole)) {
+            return SkinTextures.Model.SLIM;
+        }
+        if (skinName.contains("alex") || skinName.endsWith("_alex")) {
+            return SkinTextures.Model.SLIM;
+        }
+        return fallback;
     }
     
     /**
