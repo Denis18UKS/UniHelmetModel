@@ -15,6 +15,7 @@ import com.dvsh_mods.uni_workwear_models.command.NpcRouteCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcDoorCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
+import com.dvsh_mods.uni_workwear_models.command.NpcSummonCommand;
 import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
@@ -250,6 +251,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(NpcDoorCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcIdCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcEggIdCommand::register);
+        CommandRegistrationCallback.EVENT.register(NpcSummonCommand::register);
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
