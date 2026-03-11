@@ -19,13 +19,55 @@ import java.util.List;
 public class StoryDialogContentScreen extends Screen {
     static final StoryDialogEditorScreen.PaletteColor[] PALETTE = new StoryDialogEditorScreen.PaletteColor[]{
             new StoryDialogEditorScreen.PaletteColor("White", 0xFFFFFF),
+            new StoryDialogEditorScreen.PaletteColor("Black", 0x000000),
+            new StoryDialogEditorScreen.PaletteColor("LightGray", 0xD3D3D3),
+            new StoryDialogEditorScreen.PaletteColor("Gray", 0x9E9E9E),
+            new StoryDialogEditorScreen.PaletteColor("DarkGray", 0x5A5A5A),
+            new StoryDialogEditorScreen.PaletteColor("Silver", 0xC0C0C0),
+            new StoryDialogEditorScreen.PaletteColor("Charcoal", 0x2E2E2E),
             new StoryDialogEditorScreen.PaletteColor("Fred", StoryUtils.COLOR_FRED),
             new StoryDialogEditorScreen.PaletteColor("Gold", StoryUtils.COLOR_ADMAN),
-            new StoryDialogEditorScreen.PaletteColor("Gray", StoryUtils.COLOR_RESIDENT),
-            new StoryDialogEditorScreen.PaletteColor("Pink", 0xFF8CC8),
+            new StoryDialogEditorScreen.PaletteColor("Resident", StoryUtils.COLOR_RESIDENT),
+            new StoryDialogEditorScreen.PaletteColor("Red", 0xFF4B4B),
+            new StoryDialogEditorScreen.PaletteColor("DarkRed", 0xB71C1C),
+            new StoryDialogEditorScreen.PaletteColor("Maroon", 0x7B1E1E),
+            new StoryDialogEditorScreen.PaletteColor("Orange", 0xFF9800),
+            new StoryDialogEditorScreen.PaletteColor("DeepOrange", 0xFF5722),
+            new StoryDialogEditorScreen.PaletteColor("Amber", 0xFFC107),
+            new StoryDialogEditorScreen.PaletteColor("Yellow", 0xFFEB3B),
+            new StoryDialogEditorScreen.PaletteColor("Lemon", 0xFFF176),
+            new StoryDialogEditorScreen.PaletteColor("Lime", 0xCDDC39),
             new StoryDialogEditorScreen.PaletteColor("Green", 0x7CFF7C),
-            new StoryDialogEditorScreen.PaletteColor("Red", 0xFF6B6B),
-            new StoryDialogEditorScreen.PaletteColor("Purple", 0xC792FF)
+            new StoryDialogEditorScreen.PaletteColor("DarkGreen", 0x1B5E20),
+            new StoryDialogEditorScreen.PaletteColor("Emerald", 0x2ECC71),
+            new StoryDialogEditorScreen.PaletteColor("Olive", 0x808000),
+            new StoryDialogEditorScreen.PaletteColor("Teal", 0x009688),
+            new StoryDialogEditorScreen.PaletteColor("Cyan", 0x00BCD4),
+            new StoryDialogEditorScreen.PaletteColor("Ice", 0xD8F0FF),
+            new StoryDialogEditorScreen.PaletteColor("LightBlue", 0x7EC8FF),
+            new StoryDialogEditorScreen.PaletteColor("Sky", 0x87CEEB),
+            new StoryDialogEditorScreen.PaletteColor("Blue", 0x2196F3),
+            new StoryDialogEditorScreen.PaletteColor("DeepBlue", 0x1565C0),
+            new StoryDialogEditorScreen.PaletteColor("Steel", 0x4682B4),
+            new StoryDialogEditorScreen.PaletteColor("Navy", 0x0D2B45),
+            new StoryDialogEditorScreen.PaletteColor("Indigo", 0x3F51B5),
+            new StoryDialogEditorScreen.PaletteColor("Purple", 0x9C27B0),
+            new StoryDialogEditorScreen.PaletteColor("Violet", 0x8F7BFF),
+            new StoryDialogEditorScreen.PaletteColor("Lavender", 0xE6E6FA),
+            new StoryDialogEditorScreen.PaletteColor("Magenta", 0xFF00FF),
+            new StoryDialogEditorScreen.PaletteColor("Pink", 0xFF8CC8),
+            new StoryDialogEditorScreen.PaletteColor("HotPink", 0xFF5FA2),
+            new StoryDialogEditorScreen.PaletteColor("Rose", 0xFFB6C1),
+            new StoryDialogEditorScreen.PaletteColor("Peach", 0xFFBFA0),
+            new StoryDialogEditorScreen.PaletteColor("Coral", 0xFF7F50),
+            new StoryDialogEditorScreen.PaletteColor("Beige", 0xF5F5DC),
+            new StoryDialogEditorScreen.PaletteColor("Sand", 0xC2B280),
+            new StoryDialogEditorScreen.PaletteColor("Tan", 0xD2B48C),
+            new StoryDialogEditorScreen.PaletteColor("Brown", 0x8D6E63),
+            new StoryDialogEditorScreen.PaletteColor("Chocolate", 0x6F4E37),
+            new StoryDialogEditorScreen.PaletteColor("Copper", 0xB87333),
+            new StoryDialogEditorScreen.PaletteColor("Mint", 0x98FF98),
+            new StoryDialogEditorScreen.PaletteColor("Slate", 0x708090)
     };
     private static final int LINES_PER_PAGE = 8;
 
@@ -62,7 +104,7 @@ public class StoryDialogContentScreen extends Screen {
         }
         deserialize(serializedLines);
         if (rows.isEmpty()) {
-            rows.add(new Row("", "", true, 1, 0, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, 1));
+            rows.add(new Row("", "", true, 1, 0, 0xFFFFFF, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, 1));
         }
         normalizeOrders();
     }
@@ -100,7 +142,7 @@ public class StoryDialogContentScreen extends Screen {
             }
         }).dimensions(left + 24, top + 188, 22, 18).build()).active = page < maxPage();
         addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> {
-            rows.add(new Row("", "", false, 0, 0, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, rows.size() + 1));
+            rows.add(new Row("", "", false, 0, 0, 0xFFFFFF, 0, 0, 0, 0, "-", 0, "", "during", "after", StoryDialogLine.PHASE_NONE, 0, StoryDialogLine.PHASE_AFTER, rows.size() + 1));
             normalizeOrders();
             page = maxPage();
             init();
@@ -236,7 +278,7 @@ public class StoryDialogContentScreen extends Screen {
         for (Row row : rows) {
             if (isRowEmpty(row)) continue;
             tokens.add(escape(row.speaker) + "|" + escape(row.message) + "|" + (row.auto ? "1" : "0") + "|" +
-                    secondsToTicks(row.delaySeconds) + "|" + PALETTE[row.colorIndex].color() + "|" +
+                    secondsToTicks(row.delaySeconds) + "|" + (row.colorValue & 0xFFFFFF) + "|" +
                     escape(encodeAnimationSpec(row)) + "|" + escape(selectedTeleport(row.teleportIndex)) + "|" +
                     escape(row.chatGate) + "|" + escape(selectedTriggerLink(row.triggerLinkIndex)) + "|" +
                     escape(row.commands) + "|" + escape(row.commandTiming) + "|" + escape(row.delayTiming) + "|" +
@@ -272,6 +314,7 @@ public class StoryDialogContentScreen extends Screen {
                     "1".equals(parts[2]),
                     ticksToSeconds(parseInt(parts[3], 20)),
                     closestPaletteIndex(color),
+                    color,
                     findAnimationIndex(beforeAnim),
                     findAnimationIndex(duringAnim),
                     findAnimationIndex(afterAnim),
@@ -481,7 +524,7 @@ public class StoryDialogContentScreen extends Screen {
         return Math.max(0, ticks) / 20;
     }
 
-    private static int closestPaletteIndex(int color) {
+    static int closestPaletteIndex(int color) {
         int normalized = color & 0xFFFFFF;
         for (int i = 0; i < PALETTE.length; i++) {
             if (PALETTE[i].color() == normalized) return i;
@@ -637,6 +680,7 @@ public class StoryDialogContentScreen extends Screen {
         boolean auto;
         int delaySeconds;
         int colorIndex;
+        int colorValue;
         int animBeforeIndex;
         int animDuringIndex;
         int animAfterIndex;
@@ -651,12 +695,13 @@ public class StoryDialogContentScreen extends Screen {
         String phaseTiming;
         int order;
 
-        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int animBeforeIndex, int animDuringIndex, int animAfterIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, String phaseAction, int phaseIndex, String phaseTiming, int order) {
+        Row(String speaker, String message, boolean auto, int delaySeconds, int colorIndex, int colorValue, int animBeforeIndex, int animDuringIndex, int animAfterIndex, int teleportIndex, String chatGate, int triggerLinkIndex, String commands, String commandTiming, String delayTiming, String phaseAction, int phaseIndex, String phaseTiming, int order) {
             this.speaker = speaker;
             this.message = message;
             this.auto = auto;
             this.delaySeconds = delaySeconds;
             this.colorIndex = colorIndex;
+            this.colorValue = colorValue & 0xFFFFFF;
             this.animBeforeIndex = Math.max(0, animBeforeIndex);
             this.animDuringIndex = Math.max(0, animDuringIndex);
             this.animAfterIndex = Math.max(0, animAfterIndex);

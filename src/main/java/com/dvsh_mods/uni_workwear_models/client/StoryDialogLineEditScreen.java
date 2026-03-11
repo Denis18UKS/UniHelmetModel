@@ -18,6 +18,7 @@ public class StoryDialogLineEditScreen extends Screen {
     private ButtonWidget animBeforeButton;
     private ButtonWidget animDuringButton;
     private ButtonWidget animAfterButton;
+    private ButtonWidget colorButton;
 
     public StoryDialogLineEditScreen(StoryDialogContentScreen parent, int index) {
         super(Text.literal("Dialog Row Edit"));
@@ -72,12 +73,10 @@ public class StoryDialogLineEditScreen extends Screen {
                     b.setMessage(Text.literal(StoryDialogContentScreen.delayTimingLabel(row.delayTiming)));
                 }).dimensions(left + 62, y3, 76, 18).build());
 
-        addDrawableChild(ButtonWidget.builder(
-                Text.literal(StoryDialogContentScreen.PALETTE[row.colorIndex].label()),
-                b -> {
-                    row.colorIndex = (row.colorIndex + 1) % StoryDialogContentScreen.PALETTE.length;
-                    b.setMessage(Text.literal(StoryDialogContentScreen.PALETTE[row.colorIndex].label()));
-                }).dimensions(left + 142, y3, 70, 18).build());
+        colorButton = addDrawableChild(ButtonWidget.builder(
+                Text.literal("P"),
+                b -> openColorSearch())
+                .dimensions(left + 142, y3, 30, 18).build());
 
         addDrawableChild(ButtonWidget.builder(
                 Text.literal(parent.triggerLinkLabel(row.triggerLinkIndex)),
@@ -204,6 +203,12 @@ public class StoryDialogLineEditScreen extends Screen {
         }
     }
 
+    private void openColorSearch() {
+        if (client != null) {
+            client.setScreen(new StoryDialogColorPickerScreen(this, row));
+        }
+    }
+
     void updateAnimationLabels() {
         if (animBeforeButton != null) {
             animBeforeButton.setMessage(Text.literal(parent.animationTimingLabel(row, "before")));
@@ -213,6 +218,12 @@ public class StoryDialogLineEditScreen extends Screen {
         }
         if (animAfterButton != null) {
             animAfterButton.setMessage(Text.literal(parent.animationTimingLabel(row, "after")));
+        }
+    }
+
+    void updateColorLabel() {
+        if (colorButton != null) {
+            colorButton.setMessage(Text.literal("P"));
         }
     }
 
