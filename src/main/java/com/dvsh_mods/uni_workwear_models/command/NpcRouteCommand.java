@@ -43,6 +43,9 @@ public final class NpcRouteCommand {
     private static final SuggestionProvider<ServerCommandSource> LOOK_ID_SUGGESTIONS = (ctx, builder) -> {
         try {
             StorySteveNpcEntity npc = getLookedAtNpc(ctx.getSource());
+            if (!npc.customId().isBlank()) {
+                builder.suggest(npc.customId());
+            }
             builder.suggest(npc.getUuidAsString());
         } catch (CommandSyntaxException ignored) {
         }
@@ -215,12 +218,18 @@ public final class NpcRouteCommand {
         try {
             id = UUID.fromString(raw);
         } catch (IllegalArgumentException e) {
-            throw EntityArgumentType.ENTITY_NOT_FOUND_EXCEPTION.create();
+            id = null;
         }
         var world = ctx.getSource().getWorld();
         for (Entity entity : world.iterateEntities()) {
-            if (entity instanceof StorySteveNpcEntity npc && entity.getUuid().equals(id)) {
-                return npc;
+            if (entity instanceof StorySteveNpcEntity npc) {
+                if (id != null && entity.getUuid().equals(id)) {
+                    return npc;
+                }
+                if (id == null && !npc.customId().isBlank()
+                        && npc.customId().equalsIgnoreCase(raw)) {
+                    return npc;
+                }
             }
         }
         throw EntityArgumentType.ENTITY_NOT_FOUND_EXCEPTION.create();

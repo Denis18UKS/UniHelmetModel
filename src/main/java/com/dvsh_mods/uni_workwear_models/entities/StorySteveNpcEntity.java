@@ -40,6 +40,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<String> SKIN_OVERRIDE =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> CUSTOM_ID =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Float> ITEM_POS_X =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Float> ITEM_POS_Y =
@@ -97,6 +99,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         builder.add(FORCED_ANIMATION, "");
         builder.add(ANIMATION_SOURCE, "linked");
         builder.add(SKIN_OVERRIDE, "");
+        builder.add(CUSTOM_ID, "");
         builder.add(ITEM_POS_X, 0.0F);
         builder.add(ITEM_POS_Y, 0.0F);
         builder.add(ITEM_POS_Z, 0.0F);
@@ -199,6 +202,15 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         this.getDataTracker().set(SKIN_OVERRIDE, normalized);
     }
 
+    public String customId() {
+        return this.getDataTracker().get(CUSTOM_ID);
+    }
+
+    public void setCustomId(String id) {
+        String normalized = normalizeCustomId(id);
+        this.getDataTracker().set(CUSTOM_ID, normalized);
+    }
+
     public float itemPosX() { return this.getDataTracker().get(ITEM_POS_X); }
     public float itemPosY() { return this.getDataTracker().get(ITEM_POS_Y); }
     public float itemPosZ() { return this.getDataTracker().get(ITEM_POS_Z); }
@@ -257,6 +269,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("NpcSkinOverride", skinOverride());
+        nbt.putString("NpcCustomId", customId());
         nbt.putFloat("NpcItemPosX", itemPosX());
         nbt.putFloat("NpcItemPosY", itemPosY());
         nbt.putFloat("NpcItemPosZ", itemPosZ());
@@ -300,6 +313,9 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("NpcSkinOverride")) {
             setSkinOverride(nbt.getString("NpcSkinOverride"));
+        }
+        if (nbt.contains("NpcCustomId")) {
+            setCustomId(nbt.getString("NpcCustomId"));
         }
         if (nbt.contains("NpcItemPosX")) {
             setItemPos(nbt.getFloat("NpcItemPosX"),
@@ -581,6 +597,10 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     }
 
     private static String normalizeRouteName(String raw) {
+        return raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static String normalizeCustomId(String raw) {
         return raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
     }
 

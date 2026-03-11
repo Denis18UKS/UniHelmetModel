@@ -16,6 +16,7 @@ import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
+import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
 import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
@@ -160,6 +161,11 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                             payload.animationToggleEntries(),
                             payload.entityOptions(),
                             payload.animationOptions())));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(OpenCameraAdjustPayload.ID, (payload, context) -> {
+            context.client().execute(() -> context.client().setScreen(
+                    new StoryCameraAdjustScreen(payload.entityId())));
         });
 
         KeyBindings.register();
