@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.armor.item;
 
 import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager; // ДОБАВЬТЕ ЭТОТ ИМПОРТ
 import com.dvsh_mods.uni_workwear_models.armor.render.SuperMarioHairArmorRenderer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -38,7 +39,11 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
@@ -50,6 +55,8 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     
     private static final long COOLDOWN_TICKS = 400; // 20 секунд * 20 тиков = 400 тиков
     private static final double SUPER_JUMP_VELOCITY = 1.2; // Высота ~5 блоков
+    private static final Map<UUID, Long> PENDING_JUMPS = new HashMap<>();
+    private static boolean tickRegistered = false;
     
     // Для отслеживания последнего отправленного сообщения (чтобы не спамить)
     private static final int MESSAGE_COOLDOWN = 10; // Отправлять сообщение каждые 10 тиков (0.5 секунды)
@@ -151,44 +158,52 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     // Метод для вызова с сервера по нажатию клавиши G
     public static void performSuperJumpFromServer(ServerPlayerEntity player) {
         if (player == null) return;
-        
+        registerTick();
+
+        if (player.hasVehicle()) {
+            player.stopRiding();
+            long when = player.getWorld().getTime() + 20L;
+            PENDING_JUMPS.put(player.getUuid(), when);
+            return;
+        }
+
+        performSuperJumpNow(player);
+    }
+
+    private static void performSuperJumpNow(ServerPlayerEntity player) {
         ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
         if (!(helmet.getItem() instanceof SuperMarioHairItem item)) return;
-        
+
+        if (player.hasVehicle()) {
+            player.stopRiding();
+        }
+
         NbtCompound nbt = item.getOrCreateNbt(helmet);
-        
         long currentTime = player.getWorld().getTime();
-        
-        // Проверяем кулдаун
+
         if (nbt.contains(LAST_JUMP_TIME_KEY)) {
             long lastJumpTime = nbt.getLong(LAST_JUMP_TIME_KEY);
             long ticksPassed = currentTime - lastJumpTime;
-            
             if (ticksPassed < COOLDOWN_TICKS) {
                 double secondsLeft = (COOLDOWN_TICKS - ticksPassed) / 20.0;
-                player.sendMessage(Text.literal("§c❄ Суперпрыжок перезаряжается! Осталось: §e" + String.format("%.1f", secondsLeft) + " §cсек"), true);
+                player.sendMessage(Text.literal("Cooldown active: " + String.format("%.1f", secondsLeft) + "s"), true);
                 return;
             }
         }
-        
-        // Сбрасываем текущую дистанцию падения перед прыжком
+
         player.fallDistance = 0;
-        
-        // Сохраняем время прыжка и активируем суперпрыжок
         nbt.putLong(LAST_JUMP_TIME_KEY, currentTime);
         nbt.putBoolean(SUPER_JUMP_ACTIVE_KEY, true);
         item.setNbt(helmet, nbt);
-        
-        // Применяем вертикальную скорость
+
         Vec3d motion = player.getVelocity();
         player.setVelocity(motion.x, SUPER_JUMP_VELOCITY, motion.z);
         player.velocityModified = true;
-        
-        // Визуальные эффекты
+
         World world = player.getWorld();
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ENTITY_ENDER_DRAGON_FLAP, SoundCategory.PLAYERS, 1.0F, 1.2F);
-        
+
         if (world instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(
                 ParticleTypes.CLOUD,
@@ -196,11 +211,35 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                 30, 0.5, 0.1, 0.5, 0.1
             );
         }
-        
-        player.sendMessage(Text.literal("§a✨ СУПЕРПРЫЖОК! ✨"), true);
+
+        player.sendMessage(Text.literal("SUPER JUMP!"), true);
     }
 
-    // Выпадение монеток при смерти моба
+    private static void registerTick() {
+        if (tickRegistered) {
+            return;
+        }
+        tickRegistered = true;
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (PENDING_JUMPS.isEmpty()) {
+                return;
+            }
+            long now = server.getOverworld().getTime();
+            Iterator<Map.Entry<UUID, Long>> iterator = PENDING_JUMPS.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<UUID, Long> entry = iterator.next();
+                if (now < entry.getValue()) {
+                    continue;
+                }
+                ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
+                if (player != null) {
+                    performSuperJumpNow(player);
+                }
+                iterator.remove();
+            }
+        });
+    }
+
     public static void onMobDeath(LivingEntity entity, DamageSource source) {
         if (entity == null || entity.getWorld().isClient) return;
         
