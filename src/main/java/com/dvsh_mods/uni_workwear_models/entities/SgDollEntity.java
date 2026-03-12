@@ -104,6 +104,10 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
         freezeInPlace();
         tickScanAreaVisualization(world);
 
+        if (!SgDollStoryController.isGameEnabled()) {
+            return;
+        }
+
         phaseTicks--;
         if (phaseTicks <= 0) {
             scanning = !scanning;

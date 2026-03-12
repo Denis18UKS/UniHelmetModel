@@ -45,6 +45,7 @@ public final class SgDollStoryController {
     private static int step = 0;
     private static boolean firstImmuneMoveDone = false;
     private static boolean redBanterDone = false;
+    private static boolean gameEnabled = false;
 
     private SgDollStoryController() {}
 
@@ -110,11 +111,22 @@ public final class SgDollStoryController {
     }
 
     public static String getStatus() {
-        return stage.name() + " step=" + step;
+        return stage.name() + " step=" + step + " game=" + (gameEnabled ? "ON" : "OFF");
     }
 
     public static boolean isActive() {
         return stage != Stage.NONE;
+    }
+
+    public static void setGameEnabled(ServerWorld world, boolean enabled) {
+        gameEnabled = enabled;
+        if (world != null) {
+            sendSystem(world, "Режим игры: " + (gameEnabled ? "ON" : "OFF"));
+        }
+    }
+
+    public static boolean isGameEnabled() {
+        return gameEnabled;
     }
 
     private static void sendNextFrom(ServerWorld world, List<Line> lines, String doneMessage) {

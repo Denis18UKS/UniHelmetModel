@@ -73,6 +73,7 @@ public class FlightCommand {
     private static boolean applyFlight(ServerPlayerEntity player, boolean enabled) {
         boolean changed = false;
         if (enabled) {
+            player.addCommandTag("uni_force_flight");
             if (!player.getAbilities().allowFlying) {
                 player.getAbilities().allowFlying = true;
                 changed = true;
@@ -82,6 +83,7 @@ public class FlightCommand {
                 changed = true;
             }
         } else {
+            player.removeCommandTag("uni_force_flight");
             if (!player.isCreative() && !player.isSpectator()) {
                 if (player.getAbilities().allowFlying) {
                     player.getAbilities().allowFlying = false;

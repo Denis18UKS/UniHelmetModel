@@ -25,9 +25,11 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.util.shape.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -49,8 +51,6 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
     private static final String ATTACK_TIMER_KEY = "AttackTimer";
     private static final int ATTACK_DURATION = 20;
     private static final String WAS_FLYING_KEY = "WasFlying";
-    private static final String SOUND_COOLDOWN_KEY = "SoundCooldown";
-    private static final int SOUND_COOLDOWN_MAX = 40;
     private static final String WAS_ON_GROUND_KEY = "WasOnGround";
 
     public float animationPosition = 0f;
@@ -110,16 +110,6 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
                 setNbt(stack, nbt);
             }
 
-            if (nbt.contains(SOUND_COOLDOWN_KEY)) {
-                int cooldown = nbt.getInt(SOUND_COOLDOWN_KEY) - 1;
-                if (cooldown <= 0) {
-                    nbt.remove(SOUND_COOLDOWN_KEY);
-                } else {
-                    nbt.putInt(SOUND_COOLDOWN_KEY, cooldown);
-                }
-                setNbt(stack, nbt);
-            }
-
             if (world.isClient) {
                 calculateAnimationPhysics(livingEntity);
             }
@@ -165,22 +155,24 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
         double radius = 5.0;
 
         world.playSound(null, center.x, center.y, center.z,
-                SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 2.0f, 0.7f);
+                SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 2.0f, 0.9f);
 
         world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER,
-                center.x, center.y + 1, center.z, 1, 0, 0, 0, 0);
+                center.x, center.y + 1, center.z, 2, 0, 0, 0, 0);
+        world.spawnParticles(ParticleTypes.EXPLOSION,
+                center.x, center.y + 1, center.z, 4, 0.4, 0.4, 0.4, 0.02);
+        world.spawnParticles(ParticleTypes.LARGE_SMOKE,
+                center.x, center.y + 1, center.z, 8, 0.5, 0.4, 0.5, 0.02);
 
         for (int i = 0; i < 360; i += 8) {
             double angle = Math.toRadians(i);
             double x = center.x + radius * Math.cos(angle);
             double z = center.z + radius * Math.sin(angle);
 
-            world.spawnParticles(new DustParticleEffect(new Vector3f(1.0f, 0.8f, 0.2f), 2.0f),
-                    x, center.y + 0.5, z, 3, 0.1, 0.3, 0.1, 0.05);
-            world.spawnParticles(ParticleTypes.CLOUD,
-                    x, center.y + 1.0, z, 2, 0.1, 0.2, 0.1, 0.02);
-            world.spawnParticles(ParticleTypes.FLAME,
-                    x, center.y + 0.3, z, 1, 0.1, 0.1, 0.1, 0.01);
+            world.spawnParticles(new DustParticleEffect(new Vector3f(0.8f, 0.2f, 1.0f), 2.0f),
+                    x, center.y + 0.5, z, 3, 0.15, 0.25, 0.15, 0.03);
+            world.spawnParticles(new DustParticleEffect(new Vector3f(0.2f, 0.9f, 1.0f), 1.6f),
+                    x, center.y + 0.8, z, 2, 0.12, 0.2, 0.12, 0.02);
         }
 
         for (int i = 0; i < 30; i++) {
@@ -201,7 +193,7 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
         int targetCount = targets.size();
 
         for (LivingEntity target : targets) {
-            if (!(target instanceof PlayerEntity)) {
+            if (!(target instanceof PlayerEntity playerTarget && (playerTarget.isCreative() || playerTarget.isSpectator()))) {
                 target.damage(player.getDamageSources().playerAttack(player), Float.MAX_VALUE);
             }
 
@@ -252,30 +244,33 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
                     boolean isNowFlying = player.getAbilities().flying;
                     boolean wasOnGround = nbt.contains(WAS_ON_GROUND_KEY) && nbt.getBoolean(WAS_ON_GROUND_KEY);
                     boolean isNowOnGround = player.isOnGround();
-                    int soundCooldown = nbt.contains(SOUND_COOLDOWN_KEY) ? nbt.getInt(SOUND_COOLDOWN_KEY) : 0;
-
                     if (!player.getAbilities().allowFlying) {
                         player.getAbilities().allowFlying = true;
                         player.sendAbilitiesUpdate();
                     }
-
-                    if (!wasFlying && isNowFlying && soundCooldown <= 0 && ModSounds.FLIGHT_UP != null) {
-                        player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
-                                ModSounds.FLIGHT_UP, SoundCategory.PLAYERS, 1.0f, 1.0f);
-                        nbt.putInt(SOUND_COOLDOWN_KEY, SOUND_COOLDOWN_MAX);
+                    if (player.getCommandTags().contains("uni_force_flight")
+                            && !player.getAbilities().flying
+                            && !player.isOnGround()) {
+                        player.getAbilities().flying = true;
+                        player.sendAbilitiesUpdate();
                     }
 
-                    if (!wasOnGround && isNowOnGround && !isNowFlying && soundCooldown <= 0 && ModSounds.FALL != null) {
+                    if (!wasFlying && isNowFlying && ModSounds.FLIGHT_UP != null) {
+                        player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
+                                ModSounds.FLIGHT_UP, SoundCategory.PLAYERS, 1.0f, 1.0f);
+                    }
+
+                    if (!wasOnGround && isNowOnGround && !isNowFlying && ModSounds.FALL != null) {
                         player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                                 ModSounds.FALL, SoundCategory.PLAYERS, 1.0f, 1.0f);
-                        nbt.putInt(SOUND_COOLDOWN_KEY, SOUND_COOLDOWN_MAX);
                     }
 
                     nbt.putBoolean(WAS_FLYING_KEY, isNowFlying);
                     nbt.putBoolean(WAS_ON_GROUND_KEY, isNowOnGround);
                     item.setNbt(helmetStack, nbt);
                 } else {
-                    if (!player.isCreative() && !player.isSpectator()) {
+                    if (!player.isCreative() && !player.isSpectator()
+                            && !player.getCommandTags().contains("uni_force_flight")) {
                         player.getAbilities().allowFlying = false;
                         player.getAbilities().flying = false;
                         player.sendAbilitiesUpdate();
@@ -305,10 +300,42 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
                 if (isAttacking) {
                     return state.setAndContinue(RawAnimation.begin().thenPlay("gerty_fight"));
                 }
+                if (entity instanceof PlayerEntity player) {
+                    if (isGroundedForAnimation(player) || !player.getAbilities().flying) {
+                        return PlayState.STOP;
+                    }
+                }
             }
         }
 
         return state.setAndContinue(RawAnimation.begin().thenLoop("gerty_around"));
+    }
+
+    private static boolean isGroundedForAnimation(PlayerEntity player) {
+        if (player.isOnGround()) {
+            return true;
+        }
+
+        World world = player.getWorld();
+        Vec3d pos = player.getPos();
+        var belowPos = player.getBlockPos().down();
+
+        var belowState = world.getBlockState(belowPos);
+        if (belowState.isAir()) {
+            return false;
+        }
+
+        VoxelShape shape = belowState.getCollisionShape(world, belowPos);
+        if (shape.isEmpty()) {
+            return false;
+        }
+
+        double maxY = shape.getMax(Direction.Axis.Y);
+        double blockTopY = belowPos.getY() + maxY;
+        double feetY = player.getBoundingBox().minY;
+        double epsilon = 0.02;
+
+        return Math.abs(feetY - blockTopY) <= epsilon && pos.y >= blockTopY - epsilon;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.dvsh_mods.uni_workwear_models.armor.event.ArmorEquipEventHandler;
 import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
 import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
 import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
+import com.dvsh_mods.uni_workwear_models.command.RingTrailCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
@@ -23,6 +24,7 @@ import com.dvsh_mods.uni_workwear_models.command.MarioPackCommand;
 import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
+import com.dvsh_mods.uni_workwear_models.command.SgStartCommand;
 import com.dvsh_mods.uni_workwear_models.collect.CollectibleAutoPickupManager;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
@@ -56,8 +58,10 @@ import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
+import com.dvsh_mods.uni_workwear_models.network.RingCourseStatePayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
+import com.dvsh_mods.uni_workwear_models.ring.GertyRingCourseManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
@@ -123,6 +127,7 @@ public class UniWorkwearModels implements ModInitializer {
         ScarabKillSequenceController.init();
         CollectibleAutoPickupManager.init();
         SonicRingProgressManager.init();
+        GertyRingCourseManager.init();
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -152,6 +157,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(OpenCameraAdjustPayload.ID, OpenCameraAdjustPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CameraViewModePayload.ID, CameraViewModePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MarioPackPayload.ID, MarioPackPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(RingCourseStatePayload.ID, RingCourseStatePayload.CODEC);
 
         // РћР±СЂР°Р±РѕС‚С‡РёРє РїР°РєРµС‚Р° СЃСѓРїРµСЂРїСЂС‹Р¶РєР° РЅР° СЃРµСЂРІРµСЂРµ
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
@@ -268,6 +274,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
         CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
+        CommandRegistrationCallback.EVENT.register(SgStartCommand::register);
         CommandRegistrationCallback.EVENT.register(SgScanAreaCommand::register);
         CommandRegistrationCallback.EVENT.register(SonicRingsCommand::register);
         CommandRegistrationCallback.EVENT.register(FableDirectorCommand::register);
@@ -287,6 +294,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
+        CommandRegistrationCallback.EVENT.register(RingTrailCommand::register);
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РѕР±СЂР°Р±РѕС‚С‡РёРєРѕРІ СЃРѕР±С‹С‚РёР№
         GertyAttackHandler.register();

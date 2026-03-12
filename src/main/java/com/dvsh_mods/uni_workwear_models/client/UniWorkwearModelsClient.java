@@ -12,6 +12,8 @@ import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
+import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseClientState;
+import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseHudRenderer;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
@@ -28,6 +30,7 @@ import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
+import com.dvsh_mods.uni_workwear_models.network.RingCourseStatePayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
@@ -139,6 +142,11 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
             });
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(RingCourseStatePayload.ID, (payload, context) -> {
+            context.client().execute(() -> RingCourseClientState.update(
+                    payload.active(), payload.current(), payload.total()));
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(StartOverlayChatPayload.ID, (payload, context) -> {
             context.client().execute(() ->
                     StartTransitionClientState.addOverlayMessage(payload.message(), payload.color(), payload.ttlTicks()));
@@ -240,6 +248,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         SamantaLookTracker.register();
         ModScreens.registerScreens();
         SonicHudRenderer.register();
+        RingCourseHudRenderer.register();
         com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer.register();
     }
 }
