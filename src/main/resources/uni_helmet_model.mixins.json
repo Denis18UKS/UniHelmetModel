@@ -9,7 +9,8 @@
     "PlayerSonicExhaustionMixin",
     "SummonCommandMixin",
     "ServerPlayerCameraViewMixin",
-    "ServerPlayerTeleportFadeMixin"
+    "ServerPlayerTeleportFadeMixin",
+    "WorldBlockChangeRecordMixin"
   ],
   "client": [
     "EgyptGuardConeRenderMixin",

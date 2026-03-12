@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 public final class CameraHudClientState {
     private static boolean savedHudHidden;
     private static int depth;
+    private static boolean cameraViewActive;
 
     private CameraHudClientState() {}
 
@@ -18,6 +19,7 @@ public final class CameraHudClientState {
             client.options.hudHidden = true;
         }
         depth++;
+        cameraViewActive = true;
     }
 
     public static void exitCameraView() {
@@ -30,6 +32,11 @@ public final class CameraHudClientState {
         }
         if (depth == 0) {
             client.options.hudHidden = savedHudHidden;
+            cameraViewActive = false;
         }
+    }
+
+    public static boolean isCameraViewActive() {
+        return cameraViewActive;
     }
 }

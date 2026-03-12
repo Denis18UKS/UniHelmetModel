@@ -77,6 +77,23 @@ public class RecordedCutsceneState extends PersistentState {
                 frames.add(frameNbt);
             }
             entry.put("frames", frames);
+            NbtList blockFrames = new NbtList();
+            for (BlockFrame frame : cutscene.blockFrames()) {
+                NbtCompound frameNbt = new NbtCompound();
+                frameNbt.putInt("tick", frame.tickIndex());
+                NbtList blocks = new NbtList();
+                for (BlockSnapshot snapshot : frame.blocks()) {
+                    NbtCompound b = new NbtCompound();
+                    b.putInt("x", snapshot.x());
+                    b.putInt("y", snapshot.y());
+                    b.putInt("z", snapshot.z());
+                    b.put("state", snapshot.state());
+                    blocks.add(b);
+                }
+                frameNbt.put("blocks", blocks);
+                blockFrames.add(frameNbt);
+            }
+            entry.put("blockFrames", blockFrames);
             list.add(entry);
         }
         nbt.put("cutscenes", list);
@@ -115,17 +132,44 @@ public class RecordedCutsceneState extends PersistentState {
                 }
                 frames.add(new Frame(tick, entities));
             }
-            state.cutscenes.put(name, new RecordedCutscene(name, pathId, length, frames));
+            List<BlockFrame> blockFrames = new ArrayList<>();
+            if (entry.contains("blockFrames", NbtElement.LIST_TYPE)) {
+                NbtList blockTag = entry.getList("blockFrames", NbtElement.COMPOUND_TYPE);
+                for (int f = 0; f < blockTag.size(); f++) {
+                    NbtCompound frameNbt = blockTag.getCompound(f);
+                    int tick = frameNbt.getInt("tick");
+                    List<BlockSnapshot> blocks = new ArrayList<>();
+                    NbtList blocksTag = frameNbt.getList("blocks", NbtElement.COMPOUND_TYPE);
+                    for (int b = 0; b < blocksTag.size(); b++) {
+                        NbtCompound bn = blocksTag.getCompound(b);
+                        NbtCompound stateTag = bn.getCompound("state");
+                        blocks.add(new BlockSnapshot(
+                                bn.getInt("x"),
+                                bn.getInt("y"),
+                                bn.getInt("z"),
+                                stateTag
+                        ));
+                    }
+                    blockFrames.add(new BlockFrame(tick, blocks));
+                }
+            }
+            state.cutscenes.put(name, new RecordedCutscene(name, pathId, length, frames, blockFrames));
         }
         return state;
     }
 
-    public record RecordedCutscene(String name, String pathId, int length, List<Frame> frames) {
+    public record RecordedCutscene(String name, String pathId, int length, List<Frame> frames, List<BlockFrame> blockFrames) {
     }
 
     public record Frame(int tickIndex, List<EntitySnapshot> entities) {
     }
 
     public record EntitySnapshot(String uuid, String type, double x, double y, double z, float yaw, float pitch) {
+    }
+
+    public record BlockFrame(int tickIndex, List<BlockSnapshot> blocks) {
+    }
+
+    public record BlockSnapshot(int x, int y, int z, NbtCompound state) {
     }
 }

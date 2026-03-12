@@ -51,7 +51,8 @@ public final class CameraRecordingManager {
         ServerWorld world = player.getServerWorld();
         String name = nextRecordingName(world);
         RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name,
-                new ArrayList<>(), new ArrayList<>(), RecordedPath.builder());
+                new ArrayList<>(), new ArrayList<>(), RecordedPath.builder(),
+                new java.util.HashMap<>(), new int[]{0});
         ACTIVE.put(player.getUuid(), session);
         return name;
     }
@@ -92,7 +93,8 @@ public final class CameraRecordingManager {
                 session.name(),
                 pathId,
                 path.length(),
-                new ArrayList<>(session.frames())
+                new ArrayList<>(session.frames()),
+                session.blockFramesOrdered()
         ));
         return true;
     }
@@ -154,6 +156,7 @@ public final class CameraRecordingManager {
                 ));
             }
             session.frames().add(new RecordedCutsceneState.Frame(tickIndex, snapshots));
+            session.advanceTick();
         }
     }
 
@@ -190,11 +193,58 @@ public final class CameraRecordingManager {
         return FabricLoader.getInstance().getGameDir().resolve("cutscenes").resolve("paths");
     }
 
+    public static void recordBlockChange(ServerWorld world, net.minecraft.util.math.BlockPos pos,
+                                         net.minecraft.block.BlockState state) {
+        if (ACTIVE.isEmpty() || world == null || pos == null || state == null) {
+            return;
+        }
+        for (RecordingSession session : ACTIVE.values()) {
+            if (!session.worldKey().equals(world.getRegistryKey())) {
+                continue;
+            }
+            ArmorStandEntity camera = findCamera(world, session.cameraId());
+            if (camera == null) {
+                continue;
+            }
+            double radius = 32.0;
+            if (camera.getPos().squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > radius * radius) {
+                continue;
+            }
+            int tick = session.currentTick();
+            var list = session.blockChanges().computeIfAbsent(tick, k -> new ArrayList<>());
+            list.add(new RecordedCutsceneState.BlockSnapshot(
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ(),
+                    net.minecraft.nbt.NbtHelper.fromBlockState(state)
+            ));
+        }
+    }
+
     public record RecordingSession(net.minecraft.registry.RegistryKey<World> worldKey,
                                    UUID cameraId,
                                    String name,
                                    List<StoryCutsceneState.CutscenePoint> points,
                                    List<RecordedCutsceneState.Frame> frames,
-                                   RecordedPath.Builder pathBuilder) {
+                                   RecordedPath.Builder pathBuilder,
+                                   java.util.Map<Integer, List<RecordedCutsceneState.BlockSnapshot>> blockChanges,
+                                   int[] tickIndex) {
+
+        public List<RecordedCutsceneState.BlockFrame> blockFramesOrdered() {
+            List<RecordedCutsceneState.BlockFrame> frames = new ArrayList<>();
+            for (var entry : blockChanges.entrySet()) {
+                frames.add(new RecordedCutsceneState.BlockFrame(entry.getKey(), entry.getValue()));
+            }
+            frames.sort(java.util.Comparator.comparingInt(RecordedCutsceneState.BlockFrame::tickIndex));
+            return frames;
+        }
+
+        public int currentTick() {
+            return tickIndex[0];
+        }
+
+        public void advanceTick() {
+            tickIndex[0]++;
+        }
     }
 }

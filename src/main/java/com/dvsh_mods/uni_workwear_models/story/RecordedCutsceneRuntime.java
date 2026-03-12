@@ -58,7 +58,8 @@ public final class RecordedCutsceneRuntime {
             player.setCameraEntity(camera);
             ServerPlayNetworking.send(player, new CameraViewModePayload(true));
         }
-        active = new ActiveCutscene(world.getRegistryKey(), camera.getUuid(), path, cutscene.frames(), 0);
+        active = new ActiveCutscene(world.getRegistryKey(), camera.getUuid(), path,
+                cutscene.frames(), cutscene.blockFrames(), 0);
         return true;
     }
 
@@ -114,6 +115,11 @@ public final class RecordedCutsceneRuntime {
             applyFrame(world, frames.get(frameIndex));
         }
 
+        List<RecordedCutsceneState.BlockFrame> blockFrames = active.blockFrames();
+        if (!blockFrames.isEmpty()) {
+            applyBlockFrame(world, tick, blockFrames);
+        }
+
         active = active.advance();
     }
 
@@ -129,6 +135,22 @@ public final class RecordedCutsceneRuntime {
             }
             entity.refreshPositionAndAngles(snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch());
             entity.setVelocity(0, 0, 0);
+        }
+    }
+
+    private static void applyBlockFrame(ServerWorld world, int tick, List<RecordedCutsceneState.BlockFrame> frames) {
+        for (RecordedCutsceneState.BlockFrame frame : frames) {
+            if (frame.tickIndex() != tick) {
+                continue;
+            }
+            for (RecordedCutsceneState.BlockSnapshot snapshot : frame.blocks()) {
+                var pos = new net.minecraft.util.math.BlockPos(snapshot.x(), snapshot.y(), snapshot.z());
+                var state = net.minecraft.nbt.NbtHelper.toBlockState(
+                        world.getRegistryManager().getWrapperOrThrow(net.minecraft.registry.RegistryKeys.BLOCK),
+                        snapshot.state());
+                world.setBlockState(pos, state, 3);
+            }
+            break;
         }
     }
 
@@ -170,9 +192,10 @@ public final class RecordedCutsceneRuntime {
                                   UUID cameraId,
                                   RecordedPath path,
                                   List<RecordedCutsceneState.Frame> frames,
+                                  List<RecordedCutsceneState.BlockFrame> blockFrames,
                                   int tickIndex) {
         ActiveCutscene advance() {
-            return new ActiveCutscene(worldKey, cameraId, path, frames, tickIndex + 1);
+            return new ActiveCutscene(worldKey, cameraId, path, frames, blockFrames, tickIndex + 1);
         }
     }
 }

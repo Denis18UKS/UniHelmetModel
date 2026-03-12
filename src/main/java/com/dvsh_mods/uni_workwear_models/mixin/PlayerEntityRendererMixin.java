@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
+import com.dvsh_mods.uni_workwear_models.client.CameraHudClientState;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
@@ -11,6 +12,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.render.VertexConsumerProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,6 +21,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
+    @Inject(method = "render(Lnet/minecraft/client/network/AbstractClientPlayerEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+            at = @At("HEAD"), cancellable = true)
+    private void uni_workwear_models$hideLocalPlayerInCamera(AbstractClientPlayerEntity player,
+                                                             float entityYaw,
+                                                             float tickDelta,
+                                                             MatrixStack matrices,
+                                                             VertexConsumerProvider vertexConsumers,
+                                                             int light,
+                                                             CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || player != client.player) {
+            return;
+        }
+        if (CameraHudClientState.isCameraViewActive()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
     private void onGetTexture(AbstractClientPlayerEntity player, CallbackInfoReturnable<Identifier> cir) {
         String playerRole = RoleStorage.getPlayerRole(player.getUuid());
