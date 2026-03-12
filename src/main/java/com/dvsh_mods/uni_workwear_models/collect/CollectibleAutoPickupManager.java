@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.collect;
 
+import com.dvsh_mods.uni_workwear_models.armor.item.GorgonaHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.RickHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
@@ -56,6 +57,13 @@ public final class CollectibleAutoPickupManager {
                     continue;
                 }
 
+                if (item == ModItems.GOLD_DUST && isWearing(player, GorgonaHairItem.class)) {
+                    SonicRingProgressManager.addGorgonaDust(player, stack.getCount());
+                    pickupFx(world, player);
+                    itemEntity.discard();
+                    continue;
+                }
+
                 if (item == ModItems.REACTIVE && isWearing(player, RickHairItem.class)) {
                     SonicRingProgressManager.addReactive(player, stack.getCount());
                     pickupFx(world, player);
@@ -85,6 +93,7 @@ public final class CollectibleAutoPickupManager {
     private static boolean isManagedCollectible(Item item) {
         return item == ModBlocks.SONIC_RING.asItem()
                 || item == ModBlocks.MARIO_COIN.asItem()
+                || item == ModItems.GOLD_DUST
                 || item == ModItems.REACTIVE;
     }
 }

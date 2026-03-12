@@ -7,6 +7,7 @@ import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
 import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
 import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
+import com.dvsh_mods.uni_workwear_models.command.FlightCommand;
 import com.dvsh_mods.uni_workwear_models.command.FredReplyCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcItemTransformCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcLookCommand;
@@ -121,6 +122,7 @@ public class UniWorkwearModels implements ModInitializer {
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();
         CollectibleAutoPickupManager.init();
+        SonicRingProgressManager.init();
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -270,6 +272,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(SonicRingsCommand::register);
         CommandRegistrationCallback.EVENT.register(FableDirectorCommand::register);
         CommandRegistrationCallback.EVENT.register(FredReplyCommand::register);
+        CommandRegistrationCallback.EVENT.register(FlightCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcSkinCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcItemTransformCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcRouteCommand::register);

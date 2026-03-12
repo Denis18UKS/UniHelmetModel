@@ -27,6 +27,7 @@ public class ModItems {
     public static Item VHS;
     public static Item OSKOLOK;
     public static Item REACTIVE;
+    public static Item GOLD_DUST;
     public static Item SG_DOLL_SPAWN_EGG;
     public static Item FRED_SPAWN_EGG;
     public static Item SONIC_GRAVITY_PAINT;
@@ -72,6 +73,7 @@ public class ModItems {
         VHS = registerItem("vhs", new Item(defaultSettings()));
         OSKOLOK = registerItem("oskolok", new Item(defaultSettings()));
         REACTIVE = registerItem("reactive", new Item(defaultSettings()));
+        GOLD_DUST = registerItem("gold_dust", new Item(defaultSettings()));
         SG_DOLL_SPAWN_EGG = registerItem("sg_doll_spawn_egg",
                 new SpawnEggItem(ModEntities.SG_DOLL, 0xE5D8A8, 0xC91F25, defaultSettings()));
         FRED_SPAWN_EGG = registerItem("fred_spawn_egg",

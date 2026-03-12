@@ -4,6 +4,7 @@ import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.World;
@@ -11,6 +12,7 @@ import net.minecraft.world.World;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.Queue;
+import java.util.UUID;
 
 public final class StoryTeleportRuntime {
     private static final int FADE_TOTAL_TICKS = 40;
@@ -37,7 +39,7 @@ public final class StoryTeleportRuntime {
         }
         world.getPlayers().forEach(player ->
                 ServerPlayNetworking.send(player, new StartTransitionPayload(FADE_TOTAL_TICKS, false, true)));
-        QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS, point));
+        QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS, point, null));
     }
 
     public static void startWithFadeCoords(ServerWorld world, double x, double y, double z, float yaw, float pitch) {
@@ -47,7 +49,18 @@ public final class StoryTeleportRuntime {
         world.getPlayers().forEach(player ->
                 ServerPlayNetworking.send(player, new StartTransitionPayload(FADE_TOTAL_TICKS, false, true)));
         QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS,
-                new StoryTeleportCatalog.TeleportPoint("__direct__", "Direct", x, y, z, yaw, pitch)));
+                new StoryTeleportCatalog.TeleportPoint("__direct__", "Direct", x, y, z, yaw, pitch), null));
+    }
+
+    public static void startWithFadeForPlayer(ServerPlayerEntity player, double x, double y, double z, float yaw, float pitch) {
+        if (player == null || player.getServerWorld() == null) {
+            return;
+        }
+        ServerWorld world = player.getServerWorld();
+        ServerPlayNetworking.send(player, new StartTransitionPayload(FADE_TOTAL_TICKS, false, true));
+        QUEUE.add(new PendingTeleport(world.getRegistryKey(), world.getTime() + TELEPORT_DELAY_TICKS,
+                new StoryTeleportCatalog.TeleportPoint("__direct_player__", "Direct", x, y, z, yaw, pitch),
+                player.getUuid()));
     }
 
     private static void onTick(MinecraftServer server) {
@@ -66,11 +79,19 @@ public final class StoryTeleportRuntime {
                 continue;
             }
             StoryTeleportCatalog.TeleportPoint point = pending.point();
-            StoryUtils.teleportAllImmediate(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            if (pending.targetId() == null) {
+                StoryUtils.teleportAllImmediate(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            } else {
+                ServerPlayerEntity target = server.getPlayerManager().getPlayer(pending.targetId());
+                if (target != null) {
+                    target.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+                }
+            }
             iterator.remove();
         }
     }
 
-    private record PendingTeleport(RegistryKey<World> worldKey, long executeAtTick, StoryTeleportCatalog.TeleportPoint point) {
+    private record PendingTeleport(RegistryKey<World> worldKey, long executeAtTick, StoryTeleportCatalog.TeleportPoint point,
+                                   UUID targetId) {
     }
 }

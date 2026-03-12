@@ -22,7 +22,7 @@ public class StoryManager {
 
     private static final Map<UUID, Integer> questItemCounter = new HashMap<>();
 
-    private static final double[] SALON_POS = { 167.41, -40.00, 140.62, -177.09, -11.10 };
+    private static final double[] SALON_POS = { 167.41, -39.00, 140.62, 1062.91, -11.10 };
     private static final double[] VILLAGE_POS = { 8.63, -40.06, 122.77, 270.15, 6.75 };
     private static final double[] SONIC_POS = { 0, 0, 0, 0, 0 };
     private static final double[] GORGON_POS = { -2253.38, -39.00, -300.50, -821.25, -6.15 };

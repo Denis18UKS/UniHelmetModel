@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.entities;
 
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
+import com.dvsh_mods.uni_workwear_models.init.ModItems;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -12,8 +13,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -111,6 +112,15 @@ public class ScarabeyEntity extends MobEntity implements GeoEntity {
             }
         } else {
             setAngry(false);
+        }
+    }
+
+    @Override
+    protected void dropLoot(DamageSource source, boolean causedByPlayer) {
+        super.dropLoot(source, causedByPlayer);
+        if (!getWorld().isClient) {
+            int count = 1 + this.random.nextInt(2);
+            this.dropStack(new ItemStack(ModItems.GOLD_DUST, count));
         }
     }
 

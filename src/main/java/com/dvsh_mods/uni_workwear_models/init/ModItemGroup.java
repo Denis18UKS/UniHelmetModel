@@ -26,6 +26,7 @@
                                 entries.add(ModItems.VHS);
                                 entries.add(ModItems.OSKOLOK);
                                 entries.add(ModItems.REACTIVE);
+                                entries.add(ModItems.GOLD_DUST);
                                 entries.add(ModItems.SG_DOLL_SPAWN_EGG);
                                 entries.add(ModItems.FRED_SPAWN_EGG);
                                 entries.add(ModItems.SONIC_GRAVITY_PAINT);
