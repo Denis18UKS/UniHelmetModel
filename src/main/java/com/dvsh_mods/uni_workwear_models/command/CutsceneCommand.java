@@ -72,7 +72,7 @@ public final class CutsceneCommand {
                                     return 1;
                                 }))
                         .then(CommandManager.literal("play")
-                                .then(CommandManager.argument("name", StringArgumentType.word())
+                                .then(CommandManager.argument("name", StringArgumentType.greedyString())
                                         .suggests(CUTSCENE_SUGGESTIONS)
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "name");
