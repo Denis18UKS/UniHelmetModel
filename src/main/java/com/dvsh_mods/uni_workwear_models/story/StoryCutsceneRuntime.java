@@ -43,7 +43,8 @@ public final class StoryCutsceneRuntime {
         for (ServerPlayerEntity player : world.getPlayers()) {
             player.setCameraEntity(camera);
         }
-        active = new ActiveCutscene(world.getRegistryKey(), camera.getUuid(), cutscene.points(), 0, world.getTime());
+        active = new ActiveCutscene(world.getRegistryKey(), camera.getUuid(), cutscene.points(), cutscene.frames(),
+                0, world.getTime());
         return true;
     }
 
@@ -79,12 +80,18 @@ public final class StoryCutsceneRuntime {
             return;
         }
         List<StoryCutsceneState.CutscenePoint> points = active.points();
+        List<StoryCutsceneState.Frame> frames = active.frames();
         if (points.isEmpty()) {
             stop(server);
             return;
         }
         long elapsed = world.getTime() - active.segmentStartTick();
         int index = active.segmentIndex();
+
+        if (!frames.isEmpty()) {
+            int frameIndex = (int) Math.min(frames.size() - 1, Math.max(0, elapsed));
+            applyFrame(world, frames.get(frameIndex));
+        }
 
         if (points.size() == 1) {
             int duration = Math.max(1, points.get(0).durationTicks());
@@ -130,17 +137,33 @@ public final class StoryCutsceneRuntime {
         return stand;
     }
 
+    private static void applyFrame(ServerWorld world, StoryCutsceneState.Frame frame) {
+        for (StoryCutsceneState.EntitySnapshot snapshot : frame.entities()) {
+            Entity entity = world.getEntity(java.util.UUID.fromString(snapshot.uuid()));
+            if (entity == null) {
+                continue;
+            }
+            if (entity instanceof ServerPlayerEntity player) {
+                player.teleport(world, snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch());
+                continue;
+            }
+            entity.refreshPositionAndAngles(snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch());
+            entity.setVelocity(0, 0, 0);
+        }
+    }
+
     private record ActiveCutscene(RegistryKey<World> worldKey,
                                   UUID cameraId,
                                   List<StoryCutsceneState.CutscenePoint> points,
+                                  List<StoryCutsceneState.Frame> frames,
                                   int segmentIndex,
                                   long segmentStartTick) {
         ActiveCutscene advance(long tickNow) {
             int next = segmentIndex + 1;
             if (next >= points.size() - 1) {
-                return new ActiveCutscene(worldKey, cameraId, points, next, tickNow);
+                return new ActiveCutscene(worldKey, cameraId, points, frames, next, tickNow);
             }
-            return new ActiveCutscene(worldKey, cameraId, points, next, tickNow);
+            return new ActiveCutscene(worldKey, cameraId, points, frames, next, tickNow);
         }
     }
 }

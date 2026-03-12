@@ -73,9 +73,9 @@ public class StoryCutsceneState extends PersistentState {
         return true;
     }
 
-    public record Cutscene(String name, List<CutscenePoint> points) {
+    public record Cutscene(String name, List<CutscenePoint> points, List<Frame> frames) {
         public Cutscene(String name) {
-            this(name, new ArrayList<>());
+            this(name, new ArrayList<>(), new ArrayList<>());
         }
     }
 
@@ -83,6 +83,12 @@ public class StoryCutsceneState extends PersistentState {
         public CutscenePoint withDuration(int durationTicks) {
             return new CutscenePoint(x, y, z, yaw, pitch, durationTicks);
         }
+    }
+
+    public record Frame(int tickIndex, List<EntitySnapshot> entities) {
+    }
+
+    public record EntitySnapshot(String uuid, String type, double x, double y, double z, float yaw, float pitch) {
     }
 
     @Override
@@ -103,6 +109,28 @@ public class StoryCutsceneState extends PersistentState {
                 points.add(p);
             }
             entry.put("points", points);
+            if (!cutscene.frames().isEmpty()) {
+                NbtList frames = new NbtList();
+                for (Frame frame : cutscene.frames()) {
+                    NbtCompound frameNbt = new NbtCompound();
+                    frameNbt.putInt("tick", frame.tickIndex());
+                    NbtList entities = new NbtList();
+                    for (EntitySnapshot snapshot : frame.entities()) {
+                        NbtCompound en = new NbtCompound();
+                        en.putString("uuid", snapshot.uuid());
+                        en.putString("type", snapshot.type());
+                        en.putDouble("x", snapshot.x());
+                        en.putDouble("y", snapshot.y());
+                        en.putDouble("z", snapshot.z());
+                        en.putFloat("yaw", snapshot.yaw());
+                        en.putFloat("pitch", snapshot.pitch());
+                        entities.add(en);
+                    }
+                    frameNbt.put("entities", entities);
+                    frames.add(frameNbt);
+                }
+                entry.put("frames", frames);
+            }
             list.add(entry);
         }
         nbt.put("cutscenes", list);
@@ -131,7 +159,30 @@ public class StoryCutsceneState extends PersistentState {
                         Math.max(1, pointNbt.getInt("duration"))
                 ));
             }
-            state.cutscenes.put(name, new Cutscene(name, points));
+            List<Frame> frames = new ArrayList<>();
+            if (entry.contains("frames", NbtElement.LIST_TYPE)) {
+                NbtList framesTag = entry.getList("frames", NbtElement.COMPOUND_TYPE);
+                for (int f = 0; f < framesTag.size(); f++) {
+                    NbtCompound frameNbt = framesTag.getCompound(f);
+                    int tick = frameNbt.getInt("tick");
+                    List<EntitySnapshot> entities = new ArrayList<>();
+                    NbtList entitiesTag = frameNbt.getList("entities", NbtElement.COMPOUND_TYPE);
+                    for (int e = 0; e < entitiesTag.size(); e++) {
+                        NbtCompound en = entitiesTag.getCompound(e);
+                        entities.add(new EntitySnapshot(
+                                en.getString("uuid"),
+                                en.getString("type"),
+                                en.getDouble("x"),
+                                en.getDouble("y"),
+                                en.getDouble("z"),
+                                en.getFloat("yaw"),
+                                en.getFloat("pitch")
+                        ));
+                    }
+                    frames.add(new Frame(tick, entities));
+                }
+            }
+            state.cutscenes.put(name, new Cutscene(name, points, frames));
         }
         return state;
     }

@@ -25,6 +25,7 @@ import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
 import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStartCommand;
+import com.dvsh_mods.uni_workwear_models.command.TpFadeCommand;
 import com.dvsh_mods.uni_workwear_models.collect.CollectibleAutoPickupManager;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
@@ -291,6 +292,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(CutsceneCommand::register);
         CommandRegistrationCallback.EVENT.register(CameraCommand::register);
         CommandRegistrationCallback.EVENT.register(MarioPackCommand::register);
+        CommandRegistrationCallback.EVENT.register(TpFadeCommand::register);
         CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);

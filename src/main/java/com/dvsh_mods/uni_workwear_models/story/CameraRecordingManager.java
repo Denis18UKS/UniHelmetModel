@@ -2,12 +2,15 @@ package com.dvsh_mods.uni_workwear_models.story;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.registry.Registries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +45,8 @@ public final class CameraRecordingManager {
         }
         ServerWorld world = player.getServerWorld();
         String name = nextRecordingName(world);
-        RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name, new ArrayList<>());
+        RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name,
+                new ArrayList<>(), new ArrayList<>());
         ACTIVE.put(player.getUuid(), session);
         return name;
     }
@@ -67,6 +71,11 @@ public final class CameraRecordingManager {
         state.clearPoints(session.name());
         for (StoryCutsceneState.CutscenePoint point : session.points()) {
             state.addPoint(session.name(), point);
+        }
+        StoryCutsceneState.Cutscene cutscene = state.get(session.name());
+        if (cutscene != null) {
+            cutscene.frames().clear();
+            cutscene.frames().addAll(session.frames());
         }
         return true;
     }
@@ -104,6 +113,29 @@ public final class CameraRecordingManager {
             Vec3d pos = camera.getPos();
             session.points().add(new StoryCutsceneState.CutscenePoint(
                     pos.x, pos.y, pos.z, camera.getYaw(), camera.getPitch(), 1));
+
+            int tickIndex = session.points().size() - 1;
+            double radius = 32.0;
+            Box box = new Box(pos.x - radius, pos.y - radius, pos.z - radius,
+                    pos.x + radius, pos.y + radius, pos.z + radius);
+            List<StoryCutsceneState.EntitySnapshot> snapshots = new ArrayList<>();
+            for (Entity entity : world.getEntitiesByClass(Entity.class, box, e -> true)) {
+                if (entity == camera) {
+                    continue;
+                }
+                EntityType<?> type = entity.getType();
+                String typeId = Registries.ENTITY_TYPE.getId(type).toString();
+                snapshots.add(new StoryCutsceneState.EntitySnapshot(
+                        entity.getUuidAsString(),
+                        typeId,
+                        entity.getX(),
+                        entity.getY(),
+                        entity.getZ(),
+                        entity.getYaw(),
+                        entity.getPitch()
+                ));
+            }
+            session.frames().add(new StoryCutsceneState.Frame(tickIndex, snapshots));
         }
     }
 
@@ -139,6 +171,7 @@ public final class CameraRecordingManager {
     public record RecordingSession(net.minecraft.registry.RegistryKey<World> worldKey,
                                    UUID cameraId,
                                    String name,
-                                   List<StoryCutsceneState.CutscenePoint> points) {
+                                   List<StoryCutsceneState.CutscenePoint> points,
+                                   List<StoryCutsceneState.Frame> frames) {
     }
 }
