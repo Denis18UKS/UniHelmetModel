@@ -2,8 +2,10 @@ package com.dvsh_mods.uni_workwear_models.command;
 
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
+import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
 import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
-import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
+import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneState;
+import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -34,7 +36,7 @@ public final class CutsceneCommand {
 
     private static final SuggestionProvider<ServerCommandSource> CUTSCENE_SUGGESTIONS =
             (context, builder) -> CommandSource.suggestMatching(
-                    StoryCutsceneState.get(context.getSource().getWorld()).names(), builder);
+                    RecordedCutsceneState.get(context.getSource().getWorld()).names(), builder);
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher,
                                 CommandRegistryAccess registryAccess,
@@ -65,7 +67,7 @@ public final class CutsceneCommand {
                                         })))
                         .then(CommandManager.literal("list")
                                 .executes(ctx -> {
-                                    List<String> names = StoryCutsceneState.get(ctx.getSource().getWorld()).names();
+                                    List<String> names = RecordedCutsceneState.get(ctx.getSource().getWorld()).names();
                                     ctx.getSource().sendMessage(Text.literal("[Cutscene] " + String.join(", ", names)));
                                     return 1;
                                 }))
@@ -74,9 +76,9 @@ public final class CutsceneCommand {
                                         .suggests(CUTSCENE_SUGGESTIONS)
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "name");
-                                            StoryCutsceneState.Cutscene cutscene =
-                                                    StoryCutsceneState.get(ctx.getSource().getWorld()).get(name);
-                                            boolean started = StoryCutsceneRuntime.play(ctx.getSource().getWorld(), cutscene);
+                                            RecordedCutsceneState.RecordedCutscene cutscene =
+                                                    RecordedCutsceneState.get(ctx.getSource().getWorld()).get(name);
+                                            boolean started = RecordedCutsceneRuntime.play(ctx.getSource().getWorld(), cutscene);
                                             ctx.getSource().sendMessage(Text.literal(started
                                                     ? "[Cutscene] playing: " + name
                                                     : "[Cutscene] cannot play: " + name));
@@ -84,10 +86,47 @@ public final class CutsceneCommand {
                                         })))
                         .then(CommandManager.literal("stop")
                                 .executes(ctx -> {
-                                    StoryCutsceneRuntime.stop(ctx.getSource().getServer());
+                                    RecordedCutsceneRuntime.stop(ctx.getSource().getServer());
                                     ctx.getSource().sendMessage(Text.literal("[Cutscene] stopped"));
                                     return 1;
                                 }))
+                        .then(CommandManager.literal("record")
+                                .then(CommandManager.literal("camera")
+                                        .then(CommandManager.argument("targets", EntityArgumentType.players())
+                                                .executes(ctx -> {
+                                                    for (ServerPlayerEntity target : EntityArgumentType.getPlayers(ctx, "targets")) {
+                                                        ArmorStandEntity cam = getLookedAtCamera(target);
+                                                        if (cam == null) {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] no camera for " + target.getName().getString()));
+                                                            continue;
+                                                        }
+                                                        String name = CameraRecordingManager.start(target, cam);
+                                                        if (name != null) {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] recording started: " + name));
+                                                        } else {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] already recording: " + target.getName().getString()));
+                                                        }
+                                                    }
+                                                    return 1;
+                                                })))
+                                .then(CommandManager.literal("stop")
+                                        .then(CommandManager.argument("targets", EntityArgumentType.players())
+                                                .executes(ctx -> {
+                                                    for (ServerPlayerEntity target : EntityArgumentType.getPlayers(ctx, "targets")) {
+                                                        var session = CameraRecordingManager.stop(target);
+                                                        if (session == null) {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] not recording: " + target.getName().getString()));
+                                                            continue;
+                                                        }
+                                                        boolean saved = CameraRecordingManager.save(target.getServerWorld(), session);
+                                                        if (!saved) {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] record empty: " + session.name()));
+                                                        } else {
+                                                            ctx.getSource().sendMessage(Text.literal("[Cutscene] recording saved: " + session.name()));
+                                                        }
+                                                    }
+                                                    return 1;
+                                                }))))
                         .then(CommandManager.literal("point")
                                 .then(CommandManager.literal("add")
                                         .then(CommandManager.argument("name", StringArgumentType.word())
@@ -132,7 +171,7 @@ public final class CutsceneCommand {
                                 .then(CommandManager.literal("spawn")
                                         .executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
-                                            StoryCutsceneRuntime.spawnCameraStand(
+                                            RecordedCutsceneRuntime.spawnCameraStand(
                                                     ctx.getSource().getWorld(),
                                                     player.getX(), player.getY(), player.getZ(),
                                                     player.getYaw(), player.getPitch());
@@ -143,6 +182,10 @@ public final class CutsceneCommand {
                                         .executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                             ArmorStandEntity cam = getLookedAtCamera(player);
+                                            if (cam == null) {
+                                                ctx.getSource().sendMessage(Text.literal("[Cutscene] camera not found"));
+                                                return 0;
+                                            }
                                             CameraViewState.enter(player);
                                             player.setCameraEntity(cam);
                                             ServerPlayNetworking.send(player, new CameraViewModePayload(true));
@@ -162,6 +205,10 @@ public final class CutsceneCommand {
                                         .executes(ctx -> {
                                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                             ArmorStandEntity cam = getLookedAtCamera(player);
+                                            if (cam == null) {
+                                                ctx.getSource().sendMessage(Text.literal("[Cutscene] camera not found"));
+                                                return 0;
+                                            }
                                             ServerPlayNetworking.send(player, new OpenCameraAdjustPayload(cam.getId()));
                                             ctx.getSource().sendMessage(Text.literal("[Cutscene] camera edit"));
                                             return 1;
@@ -174,6 +221,10 @@ public final class CutsceneCommand {
         String name = StringArgumentType.getString(ctx, "name");
         ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
         ArmorStandEntity cam = getLookedAtCamera(player);
+        if (cam == null) {
+            ctx.getSource().sendMessage(Text.literal("[Cutscene] camera not found"));
+            return 0;
+        }
         return addPoint(ctx, name, cam.getX(), cam.getY(), cam.getZ(), cam.getYaw(), cam.getPitch(), duration);
     }
 
@@ -198,7 +249,7 @@ public final class CutsceneCommand {
         return ok ? 1 : 0;
     }
 
-    private static ArmorStandEntity getLookedAtCamera(ServerPlayerEntity player) throws CommandSyntaxException {
+    private static ArmorStandEntity getLookedAtCamera(ServerPlayerEntity player) {
         Vec3d eyePos = player.getEyePos();
         Vec3d look = player.getRotationVec(1.0F);
         double maxDistance = 32.0D;
@@ -215,7 +266,7 @@ public final class CutsceneCommand {
         );
 
         if (hit == null || !(hit.getEntity() instanceof ArmorStandEntity cam)) {
-            throw EntityArgumentType.ENTITY_NOT_FOUND_EXCEPTION.create();
+            return null;
         }
         return cam;
     }

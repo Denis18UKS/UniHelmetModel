@@ -1,6 +1,8 @@
 package com.dvsh_mods.uni_workwear_models.story;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.raphydaphy.cutsceneapi.path.RecordedPath;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -12,6 +14,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.registry.Registries;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +51,7 @@ public final class CameraRecordingManager {
         ServerWorld world = player.getServerWorld();
         String name = nextRecordingName(world);
         RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name,
-                new ArrayList<>(), new ArrayList<>());
+                new ArrayList<>(), new ArrayList<>(), RecordedPath.builder());
         ACTIVE.put(player.getUuid(), session);
         return name;
     }
@@ -59,24 +64,36 @@ public final class CameraRecordingManager {
     }
 
     public static List<String> listRecordings(ServerWorld world) {
-        return StoryCutsceneState.get(world).names();
+        return RecordedCutsceneState.get(world).names();
     }
 
     public static boolean save(ServerWorld world, RecordingSession session) {
         if (world == null || session == null || session.points().isEmpty()) {
             return false;
         }
-        StoryCutsceneState state = StoryCutsceneState.get(world);
-        state.create(session.name());
-        state.clearPoints(session.name());
-        for (StoryCutsceneState.CutscenePoint point : session.points()) {
-            state.addPoint(session.name(), point);
+        Path pathsDir = getPathsDir();
+        try {
+            Files.createDirectories(pathsDir);
+        } catch (IOException e) {
+            return false;
         }
-        StoryCutsceneState.Cutscene cutscene = state.get(session.name());
-        if (cutscene != null) {
-            cutscene.frames().clear();
-            cutscene.frames().addAll(session.frames());
+
+        RecordedPath path = session.pathBuilder().build();
+        String pathId = session.name();
+        Path file = pathsDir.resolve(pathId + ".cpath");
+        try {
+            path.writeToFile(file);
+        } catch (IOException e) {
+            return false;
         }
+
+        RecordedCutsceneState state = RecordedCutsceneState.get(world);
+        state.put(new RecordedCutsceneState.RecordedCutscene(
+                session.name(),
+                pathId,
+                path.length(),
+                new ArrayList<>(session.frames())
+        ));
         return true;
     }
 
@@ -84,11 +101,11 @@ public final class CameraRecordingManager {
         if (world == null) {
             return false;
         }
-        StoryCutsceneState.Cutscene cutscene = StoryCutsceneState.get(world).get(name);
-        if (cutscene == null || cutscene.points().isEmpty()) {
+        RecordedCutsceneState.RecordedCutscene cutscene = RecordedCutsceneState.get(world).get(name);
+        if (cutscene == null) {
             return false;
         }
-        return StoryCutsceneRuntime.play(world, cutscene);
+        return RecordedCutsceneRuntime.play(world, cutscene);
     }
 
     private static void tick(MinecraftServer server) {
@@ -111,6 +128,7 @@ public final class CameraRecordingManager {
                 continue;
             }
             Vec3d pos = camera.getPos();
+            session.pathBuilder().with(pos, camera.getPitch(), camera.getYaw());
             session.points().add(new StoryCutsceneState.CutscenePoint(
                     pos.x, pos.y, pos.z, camera.getYaw(), camera.getPitch(), 1));
 
@@ -118,14 +136,14 @@ public final class CameraRecordingManager {
             double radius = 32.0;
             Box box = new Box(pos.x - radius, pos.y - radius, pos.z - radius,
                     pos.x + radius, pos.y + radius, pos.z + radius);
-            List<StoryCutsceneState.EntitySnapshot> snapshots = new ArrayList<>();
+            List<RecordedCutsceneState.EntitySnapshot> snapshots = new ArrayList<>();
             for (Entity entity : world.getEntitiesByClass(Entity.class, box, e -> true)) {
                 if (entity == camera) {
                     continue;
                 }
                 EntityType<?> type = entity.getType();
                 String typeId = Registries.ENTITY_TYPE.getId(type).toString();
-                snapshots.add(new StoryCutsceneState.EntitySnapshot(
+                snapshots.add(new RecordedCutsceneState.EntitySnapshot(
                         entity.getUuidAsString(),
                         typeId,
                         entity.getX(),
@@ -135,7 +153,7 @@ public final class CameraRecordingManager {
                         entity.getPitch()
                 ));
             }
-            session.frames().add(new StoryCutsceneState.Frame(tickIndex, snapshots));
+            session.frames().add(new RecordedCutsceneState.Frame(tickIndex, snapshots));
         }
     }
 
@@ -168,10 +186,15 @@ public final class CameraRecordingManager {
         return "recording_" + (max + 1);
     }
 
+    private static Path getPathsDir() {
+        return FabricLoader.getInstance().getGameDir().resolve("cutscenes").resolve("paths");
+    }
+
     public record RecordingSession(net.minecraft.registry.RegistryKey<World> worldKey,
                                    UUID cameraId,
                                    String name,
                                    List<StoryCutsceneState.CutscenePoint> points,
-                                   List<StoryCutsceneState.Frame> frames) {
+                                   List<RecordedCutsceneState.Frame> frames,
+                                   RecordedPath.Builder pathBuilder) {
     }
 }

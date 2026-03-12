@@ -75,6 +75,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
 import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
+import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
@@ -123,6 +124,7 @@ public class UniWorkwearModels implements ModInitializer {
         StoryAnimationRuntime.init();
         StoryTeleportRuntime.init();
         StoryCutsceneRuntime.init();
+        RecordedCutsceneRuntime.init();
         CameraRecordingManager.init();
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();

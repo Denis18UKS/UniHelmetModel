@@ -1,0 +1,131 @@
+package com.dvsh_mods.uni_workwear_models.story;
+
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.PersistentState;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class RecordedCutsceneState extends PersistentState {
+    private static final String DATA_ID = "uni_recorded_cutscenes";
+    private final Map<String, RecordedCutscene> cutscenes = new LinkedHashMap<>();
+
+    public static RecordedCutsceneState get(ServerWorld world) {
+        return world.getPersistentStateManager().getOrCreate(
+                new Type<>(RecordedCutsceneState::new, (nbt, lookup) -> fromNbt(nbt), null),
+                DATA_ID
+        );
+    }
+
+    public boolean put(RecordedCutscene cutscene) {
+        if (cutscene == null || cutscene.name().isBlank()) {
+            return false;
+        }
+        cutscenes.put(cutscene.name(), cutscene);
+        markDirty();
+        return true;
+    }
+
+    public boolean delete(String name) {
+        String key = StoryTrigger.normalize(name);
+        if (cutscenes.remove(key) != null) {
+            markDirty();
+            return true;
+        }
+        return false;
+    }
+
+    public List<String> names() {
+        return new ArrayList<>(cutscenes.keySet());
+    }
+
+    public RecordedCutscene get(String name) {
+        return cutscenes.get(StoryTrigger.normalize(name));
+    }
+
+    @Override
+    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        NbtList list = new NbtList();
+        for (RecordedCutscene cutscene : cutscenes.values()) {
+            NbtCompound entry = new NbtCompound();
+            entry.putString("name", cutscene.name());
+            entry.putString("pathId", cutscene.pathId());
+            entry.putInt("length", cutscene.length());
+            NbtList frames = new NbtList();
+            for (Frame frame : cutscene.frames()) {
+                NbtCompound frameNbt = new NbtCompound();
+                frameNbt.putInt("tick", frame.tickIndex());
+                NbtList entities = new NbtList();
+                for (EntitySnapshot snapshot : frame.entities()) {
+                    NbtCompound en = new NbtCompound();
+                    en.putString("uuid", snapshot.uuid());
+                    en.putString("type", snapshot.type());
+                    en.putDouble("x", snapshot.x());
+                    en.putDouble("y", snapshot.y());
+                    en.putDouble("z", snapshot.z());
+                    en.putFloat("yaw", snapshot.yaw());
+                    en.putFloat("pitch", snapshot.pitch());
+                    entities.add(en);
+                }
+                frameNbt.put("entities", entities);
+                frames.add(frameNbt);
+            }
+            entry.put("frames", frames);
+            list.add(entry);
+        }
+        nbt.put("cutscenes", list);
+        return nbt;
+    }
+
+    private static RecordedCutsceneState fromNbt(NbtCompound nbt) {
+        RecordedCutsceneState state = new RecordedCutsceneState();
+        NbtList list = nbt.getList("cutscenes", NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < list.size(); i++) {
+            NbtCompound entry = list.getCompound(i);
+            String name = StoryTrigger.normalize(entry.getString("name"));
+            if (name.isBlank()) {
+                continue;
+            }
+            String pathId = entry.getString("pathId");
+            int length = entry.getInt("length");
+            List<Frame> frames = new ArrayList<>();
+            NbtList framesTag = entry.getList("frames", NbtElement.COMPOUND_TYPE);
+            for (int f = 0; f < framesTag.size(); f++) {
+                NbtCompound frameNbt = framesTag.getCompound(f);
+                int tick = frameNbt.getInt("tick");
+                List<EntitySnapshot> entities = new ArrayList<>();
+                NbtList entitiesTag = frameNbt.getList("entities", NbtElement.COMPOUND_TYPE);
+                for (int e = 0; e < entitiesTag.size(); e++) {
+                    NbtCompound en = entitiesTag.getCompound(e);
+                    entities.add(new EntitySnapshot(
+                            en.getString("uuid"),
+                            en.getString("type"),
+                            en.getDouble("x"),
+                            en.getDouble("y"),
+                            en.getDouble("z"),
+                            en.getFloat("yaw"),
+                            en.getFloat("pitch")
+                    ));
+                }
+                frames.add(new Frame(tick, entities));
+            }
+            state.cutscenes.put(name, new RecordedCutscene(name, pathId, length, frames));
+        }
+        return state;
+    }
+
+    public record RecordedCutscene(String name, String pathId, int length, List<Frame> frames) {
+    }
+
+    public record Frame(int tickIndex, List<EntitySnapshot> entities) {
+    }
+
+    public record EntitySnapshot(String uuid, String type, double x, double y, double z, float yaw, float pitch) {
+    }
+}
