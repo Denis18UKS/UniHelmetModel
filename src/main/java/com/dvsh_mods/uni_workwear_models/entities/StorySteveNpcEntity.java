@@ -1,6 +1,7 @@
 package com.dvsh_mods.uni_workwear_models.entities;
 
 import com.dvsh_mods.uni_workwear_models.story.StoryEntityAnimationResolver;
+import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -37,6 +38,10 @@ import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private static final TrackedData<String> FORCED_ANIMATION =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> FORCED_ANIMATION_2 =
+            DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<String> FORCED_ANIMATION_3 =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<String> ANIMATION_SOURCE =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
@@ -86,6 +91,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private BlockPos stopAnimPoint = null;
     private BlockPos lastDoorPos = null;
     private long lastDoorTick = 0L;
+    private String tempAnimation = "";
+    private int tempAnimationTicks = 0;
 
     public StorySteveNpcEntity(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
@@ -99,6 +106,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(FORCED_ANIMATION, "");
+        builder.add(FORCED_ANIMATION_2, "");
+        builder.add(FORCED_ANIMATION_3, "");
         builder.add(ANIMATION_SOURCE, "linked");
         builder.add(SKIN_OVERRIDE, "");
         builder.add(CUSTOM_ID, "");
@@ -122,12 +131,15 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 20.0D)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25D)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0D);
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0D)
+                .add(EntityAttributes.GENERIC_SCALE, 1.0D);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "controller", 5, this::predicate));
+        controllers.add(new AnimationController<>(this, "controller_2", 5, this::predicate2));
+        controllers.add(new AnimationController<>(this, "controller_3", 5, this::predicate3));
     }
 
     private <E extends StorySteveNpcEntity> PlayState predicate(AnimationState<E> state) {
@@ -138,18 +150,53 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         return state.setAndContinue(RawAnimation.begin().thenLoop("idle"));
     }
 
+    private <E extends StorySteveNpcEntity> PlayState predicate2(AnimationState<E> state) {
+        String forcedAnimation = this.getDataTracker().get(FORCED_ANIMATION_2);
+        if (forcedAnimation.isBlank()) {
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(RawAnimation.begin().thenLoop(forcedAnimation));
+    }
+
+    private <E extends StorySteveNpcEntity> PlayState predicate3(AnimationState<E> state) {
+        String forcedAnimation = this.getDataTracker().get(FORCED_ANIMATION_3);
+        if (forcedAnimation.isBlank()) {
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(RawAnimation.begin().thenLoop(forcedAnimation));
+    }
+
     @Override
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld serverWorld) {
             ensureDefaultHeadItem();
-            String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
-            StoryEntityAnimationResolver.ResolvedAnimation resolved = StoryEntityAnimationResolver.resolve(serverWorld, typePath);
-            if (!resolved.animation().equals(this.getDataTracker().get(FORCED_ANIMATION))) {
-                this.getDataTracker().set(FORCED_ANIMATION, resolved.animation());
-            }
-            if (!resolved.source().equals(this.getDataTracker().get(ANIMATION_SOURCE))) {
-                this.getDataTracker().set(ANIMATION_SOURCE, resolved.source());
+            if (tempAnimationTicks > 0 && !tempAnimation.isBlank()) {
+                tempAnimationTicks = Math.max(0, tempAnimationTicks - 1);
+                this.getDataTracker().set(FORCED_ANIMATION, tempAnimation);
+                this.getDataTracker().set(FORCED_ANIMATION_2, "");
+                this.getDataTracker().set(FORCED_ANIMATION_3, "");
+            } else {
+                tempAnimation = "";
+                String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
+                var resolvedList = StoryEntityAnimationResolver.resolveAll(serverWorld, typePath);
+                String primary = resolvedList.isEmpty() ? "" : resolvedList.get(0).animation();
+                String secondary = resolvedList.size() > 1 ? resolvedList.get(1).animation() : "";
+                String tertiary = resolvedList.size() > 2 ? resolvedList.get(2).animation() : "";
+                String source = resolvedList.isEmpty() ? "linked" : resolvedList.get(0).source();
+
+                if (!primary.equals(this.getDataTracker().get(FORCED_ANIMATION))) {
+                    this.getDataTracker().set(FORCED_ANIMATION, primary);
+                }
+                if (!secondary.equals(this.getDataTracker().get(FORCED_ANIMATION_2))) {
+                    this.getDataTracker().set(FORCED_ANIMATION_2, secondary);
+                }
+                if (!tertiary.equals(this.getDataTracker().get(FORCED_ANIMATION_3))) {
+                    this.getDataTracker().set(FORCED_ANIMATION_3, tertiary);
+                }
+                if (!source.equals(this.getDataTracker().get(ANIMATION_SOURCE))) {
+                    this.getDataTracker().set(ANIMATION_SOURCE, source);
+                }
             }
             tickRoute(serverWorld);
             tickLookAt(serverWorld);
@@ -224,6 +271,22 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     public void setCustomId(String id) {
         String normalized = normalizeCustomId(id);
         this.getDataTracker().set(CUSTOM_ID, normalized);
+    }
+
+    public void playTempAnimation(String animationName, int ticks) {
+        String normalized = StoryTrigger.normalize(animationName);
+        if (normalized.isBlank() || "-".equals(normalized)) {
+            return;
+        }
+        this.tempAnimation = normalized;
+        this.tempAnimationTicks = Math.max(1, ticks);
+        this.getDataTracker().set(FORCED_ANIMATION, normalized);
+        this.getDataTracker().set(FORCED_ANIMATION_2, "");
+        this.getDataTracker().set(FORCED_ANIMATION_3, "");
+    }
+
+    public boolean isTempAnimationActive() {
+        return tempAnimationTicks > 0 && !tempAnimation.isBlank();
     }
 
     public float itemPosX() { return this.getDataTracker().get(ITEM_POS_X); }
@@ -577,6 +640,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         com.dvsh_mods.uni_workwear_models.story.StoryAppliedAnimationState.get(world)
                 .replaceForEntity(typePath, java.util.List.of());
         this.getDataTracker().set(FORCED_ANIMATION, "");
+        this.getDataTracker().set(FORCED_ANIMATION_2, "");
+        this.getDataTracker().set(FORCED_ANIMATION_3, "");
     }
 
     private void tickDoorInteraction(ServerWorld world) {

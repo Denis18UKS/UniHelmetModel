@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
+import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -25,7 +26,7 @@ public abstract class ServerPlayerCameraViewMixin {
         if (cameraActive) {
             CameraViewState.ensureEnter(player);
             ServerPlayNetworking.send(player, new CameraViewModePayload(true, true));
-            if (player.isSneaking()) {
+            if (player.isSneaking() && !RecordedCutsceneRuntime.isPlaying()) {
                 player.setCameraEntity(player);
                 CameraViewState.exit(player);
                 ServerPlayNetworking.send(player, new CameraViewModePayload(false, true));

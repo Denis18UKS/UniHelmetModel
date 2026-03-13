@@ -15,6 +15,8 @@ import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseClientState;
 import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseHudRenderer;
 import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
+import com.dvsh_mods.uni_workwear_models.client.BossFightHudState;
+import com.dvsh_mods.uni_workwear_models.client.BossFightHudRenderer;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
@@ -33,11 +35,16 @@ import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
 import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
 import com.dvsh_mods.uni_workwear_models.network.RingCourseStatePayload;
+import com.dvsh_mods.uni_workwear_models.network.BossFightStatePayload;
+import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
+import com.dvsh_mods.uni_workwear_models.network.CutsceneListPayload;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
 import com.dvsh_mods.uni_workwear_models.init.ModScreens;
 import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
 import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
+import com.dvsh_mods.uni_workwear_models.client.CameraListClientState;
+import com.dvsh_mods.uni_workwear_models.client.CutsceneListClientState;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -154,6 +161,29 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     payload.active(), payload.current(), payload.total()));
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(BossFightStatePayload.ID, (payload, context) -> {
+            context.client().execute(() -> BossFightHudState.update(
+                    payload.visible(), payload.progress(), payload.stage(), payload.stages()));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(CameraListPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                CameraListClientState.update(payload.cameras());
+                if (context.client().currentScreen instanceof CameraListScreen screen) {
+                    screen.refreshFromState();
+                }
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(CutsceneListPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                CutsceneListClientState.update(payload.names());
+                if (context.client().currentScreen instanceof CutsceneListScreen screen) {
+                    screen.refreshFromState();
+                }
+            });
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(StartOverlayChatPayload.ID, (payload, context) -> {
             context.client().execute(() ->
                     StartTransitionClientState.addOverlayMessage(payload.message(), payload.color(), payload.ttlTicks()));
@@ -256,6 +286,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ModScreens.registerScreens();
         SonicHudRenderer.register();
         RingCourseHudRenderer.register();
+        BossFightHudRenderer.register();
         com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer.register();
     }
 }

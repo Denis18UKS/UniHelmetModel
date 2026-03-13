@@ -14,11 +14,26 @@ public final class StoryEntityAnimationResolver {
     }
 
     public static ResolvedAnimation resolve(ServerWorld world, String entityName) {
-        return StoryAppliedAnimationState.get(world).byEntity(entityName).stream()
+        var all = resolveAll(world, entityName);
+        if (!all.isEmpty()) {
+            return all.get(0);
+        }
+        return new ResolvedAnimation("linked", "");
+    }
+
+    public static java.util.List<ResolvedAnimation> resolveAll(ServerWorld world, String entityName) {
+        StoryAppliedAnimationState state = StoryAppliedAnimationState.get(world);
+        java.util.List<ResolvedAnimation> direct = state.byEntity(entityName).stream()
                 .filter(binding -> isEnabled(world, binding.animationName()))
-                .findFirst()
                 .map(binding -> mapAnimation(entityName, binding.animationName()))
-                .orElse(new ResolvedAnimation("linked", ""));
+                .toList();
+        if (!direct.isEmpty()) {
+            return direct;
+        }
+        return state.byEntity("all_npc").stream()
+                .filter(binding -> isEnabled(world, binding.animationName()))
+                .map(binding -> mapAnimation(entityName, binding.animationName()))
+                .toList();
     }
 
     private static boolean isEnabled(ServerWorld world, String animationName) {

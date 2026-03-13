@@ -1,5 +1,6 @@
 package com.dvsh_mods.uni_workwear_models.command;
 
+import com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
 import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
 import com.mojang.brigadier.CommandDispatcher;
@@ -41,12 +42,17 @@ public final class AbilityCommand {
                 applied++;
                 continue;
             }
+            if (helmet.getItem() instanceof CatNoirHairItem) {
+                CatNoirHairItem.activateAbilityFromServer(player);
+                applied++;
+                continue;
+            }
             if (helmet.getItem() instanceof TanosHairItem) {
                 TanosHairItem.activateAbilityFromServer(player);
                 applied++;
                 continue;
             }
-            player.sendMessage(Text.literal("§cСпособность недоступна: нет подходящей причёски."), true);
+            player.sendMessage(Text.literal("\u00A7c\u0421\u043F\u043E\u0441\u043E\u0431\u043D\u043E\u0441\u0442\u044C \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u0430: \u043D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0435\u0439 \u043F\u0440\u0438\u0447\u0451\u0441\u043A\u0438."), true);
         }
         if (targets.size() > 1) {
             final int appliedCount = applied;

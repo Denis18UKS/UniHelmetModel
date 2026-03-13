@@ -39,6 +39,10 @@ import com.dvsh_mods.uni_workwear_models.init.ModSounds;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.init.ModItems;
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
+import com.dvsh_mods.uni_workwear_models.network.CameraMenuActionPayload;
+import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
+import com.dvsh_mods.uni_workwear_models.network.CutsceneListPayload;
+import com.dvsh_mods.uni_workwear_models.network.BossFightStatePayload;
 import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
 import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
@@ -69,6 +73,7 @@ import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
 import com.dvsh_mods.uni_workwear_models.ring.GertyRingCourseManager;
 import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
 import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
+import com.dvsh_mods.uni_workwear_models.story.CameraMenuActionHandler;
 import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
 import com.dvsh_mods.uni_workwear_models.story.StoryAnimationRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
@@ -81,6 +86,7 @@ import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
 import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
 import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
+import com.dvsh_mods.uni_workwear_models.story.BossFightRuntime;
 import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
@@ -132,6 +138,7 @@ public class UniWorkwearModels implements ModInitializer {
         CameraRecordingManager.init();
         VillageSalonStoryController.init();
         ScarabKillSequenceController.init();
+        BossFightRuntime.init();
         CollectibleAutoPickupManager.init();
         SonicRingProgressManager.init();
         GertyRingCourseManager.init();
@@ -148,6 +155,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationEditorPayload.ID, SubmitStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitStoryAnimationTogglesPayload.ID, SubmitStoryAnimationTogglesPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SubmitCameraAdjustPayload.ID, SubmitCameraAdjustPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(CameraMenuActionPayload.ID, CameraMenuActionPayload.CODEC);
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ РґР»СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
@@ -164,6 +172,9 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(OpenStoryAnimationEditorPayload.ID, OpenStoryAnimationEditorPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(OpenCameraAdjustPayload.ID, OpenCameraAdjustPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(CameraViewModePayload.ID, CameraViewModePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CameraListPayload.ID, CameraListPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CutsceneListPayload.ID, CutsceneListPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BossFightStatePayload.ID, BossFightStatePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MarioPackPayload.ID, MarioPackPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(RingCourseStatePayload.ID, RingCourseStatePayload.CODEC);
 
@@ -175,10 +186,12 @@ public class UniWorkwearModels implements ModInitializer {
 
                 if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem) {
                     com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem.performSuperJumpFromServer(player);
+                } else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem) {
+                    com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem.activateAbilityFromServer(player);
                 } else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem) {
                     com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem.activateAbilityFromServer(player);
                 } else {
-                    player.sendMessage(Text.literal("В§cРџСЂРёС‡С‘СЃРєР° РЅРµ РЅР°РґРµС‚Р°!"), true);
+                    player.sendMessage(Text.literal("\u00A7c\u041F\u0440\u0438\u0447\u0451\u0441\u043A\u0430 \u043D\u0435 \u043D\u0430\u0434\u0435\u0442\u0430!"), true);
                 }
             });
         });
@@ -258,6 +271,9 @@ public class UniWorkwearModels implements ModInitializer {
                     stand.setBodyYaw(newYaw);
                 }));
 
+        ServerPlayNetworking.registerGlobalReceiver(CameraMenuActionPayload.ID, (payload, context) ->
+                context.server().execute(() -> CameraMenuActionHandler.handle(context.player(), payload)));
+
         // РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРё РІС…РѕРґРµ РёРіСЂРѕРєР°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
@@ -309,6 +325,9 @@ public class UniWorkwearModels implements ModInitializer {
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
         CommandRegistrationCallback.EVENT.register(RingTrailCommand::register);
         CommandRegistrationCallback.EVENT.register(DespawnCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.NpcAnimAllCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.NpcScaleCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.BossFightCommand::register);
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РѕР±СЂР°Р±РѕС‚С‡РёРєРѕРІ СЃРѕР±С‹С‚РёР№
         GertyAttackHandler.register();

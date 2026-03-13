@@ -1,6 +1,9 @@
 package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
+import com.dvsh_mods.uni_workwear_models.init.ModItems;
+import net.minecraft.registry.Registries;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -28,6 +31,16 @@ public class LivingEntityMixin {
     @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
     private void onDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
+
+        if (entity instanceof StorySteveNpcEntity npc
+                && source.getAttacker() instanceof PlayerEntity player
+                && player.getMainHandStack().getItem() == ModItems.POLE_SUPER_CAT_ITEM) {
+            String typePath = Registries.ENTITY_TYPE.getId(npc.getType()).getPath();
+            if ("fred".equals(typePath)) {
+                float extra = npc.getMaxHealth() * 0.55f;
+                npc.setHealth(Math.max(1.0f, npc.getHealth() - extra));
+            }
+        }
 
         if (source.isOf(DamageTypes.FALL)) {
             ItemStack helmet = entity.getEquippedStack(EquipmentSlot.HEAD);

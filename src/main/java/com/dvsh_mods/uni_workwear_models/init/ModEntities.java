@@ -42,6 +42,7 @@ public class ModEntities {
             "fred",
             "uni_igrok_steve",
             "fixplay_igrok_steve",
+            "villager_presli",
             "igrok1_alex", "igrok1_steve",
             "igrok2_alex", "igrok2_steve",
             "igrok3_alex", "igrok3_steve",
