@@ -14,6 +14,7 @@ import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseClientState;
 import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseHudRenderer;
+import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
 import com.dvsh_mods.uni_workwear_models.init.ModEntities;
 import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
 import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
@@ -25,6 +26,7 @@ import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
+import com.dvsh_mods.uni_workwear_models.network.SyncPlayerVisibilityPayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
 import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
 import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
@@ -85,6 +87,11 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     SkinManager.setPlayerSkin(payload.playerUuid(), payload.skinName());
                 }
             });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncPlayerVisibilityPayload.ID, (payload, context) -> {
+            context.client().execute(() ->
+                    PlayerVisibilityClientState.setVisible(payload.playerId(), payload.visible()));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(SyncSonicRingsPayload.ID, (payload, context) -> {
@@ -202,7 +209,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(CameraViewModePayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 if (payload.active()) {
-                    CameraHudClientState.enterCameraView();
+                    CameraHudClientState.enterCameraView(payload.hideHud());
                 } else {
                     CameraHudClientState.exitCameraView();
                 }

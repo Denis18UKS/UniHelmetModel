@@ -5,14 +5,17 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "LivingEntityMixin",
+    "MobEntityDespawnMixin",
     "PlayerSonicMovementMixin",
     "PlayerSonicExhaustionMixin",
+    "ServerPlayNetworkHandlerMixin",
     "SummonCommandMixin",
     "ServerPlayerCameraViewMixin",
     "ServerPlayerTeleportFadeMixin",
     "WorldBlockChangeRecordMixin"
   ],
   "client": [
+    "EntityRenderDispatcherMixin",
     "EgyptGuardConeRenderMixin",
     "AbstractClientPlayerEntityMixin",
     "CameraSonicRollMixin",

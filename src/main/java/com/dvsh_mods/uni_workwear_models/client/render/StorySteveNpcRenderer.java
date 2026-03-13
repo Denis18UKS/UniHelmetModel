@@ -21,6 +21,10 @@ public class StorySteveNpcRenderer extends GeoEntityRenderer<StorySteveNpcEntity
             @Override
             protected ItemStack getStackForBone(GeoBone bone, StorySteveNpcEntity animatable) {
                 String name = bone.getName();
+                if ("head".equals(name)) {
+                    ItemStack head = animatable.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD);
+                    return head.isEmpty() ? null : head;
+                }
                 if ("right_arm".equals(name) || "right_hand".equals(name)) {
                     return animatable.getMainHandStack().isEmpty() ? null : animatable.getMainHandStack();
                 }
@@ -33,6 +37,9 @@ public class StorySteveNpcRenderer extends GeoEntityRenderer<StorySteveNpcEntity
             @Override
             protected ModelTransformationMode getTransformTypeForStack(GeoBone bone, ItemStack stack, StorySteveNpcEntity animatable) {
                 String name = bone.getName();
+                if ("head".equals(name)) {
+                    return ModelTransformationMode.HEAD;
+                }
                 if ("left_arm".equals(name) || "left_hand".equals(name)) {
                     return ModelTransformationMode.THIRD_PERSON_LEFT_HAND;
                 }
@@ -43,16 +50,19 @@ public class StorySteveNpcRenderer extends GeoEntityRenderer<StorySteveNpcEntity
             protected void renderStackForBone(MatrixStack poseStack, GeoBone bone, ItemStack stack,
                                               StorySteveNpcEntity animatable, VertexConsumerProvider bufferSource,
                                               float partialTick, int packedLight, int packedOverlay) {
-                float mirrorX = animatable.itemMirrorX() ? -1.0F : 1.0F;
-                float mirrorY = animatable.itemMirrorY() ? -1.0F : 1.0F;
-                float mirrorZ = animatable.itemMirrorZ() ? -1.0F : 1.0F;
-                poseStack.translate(animatable.itemPosX(), animatable.itemPosY(), animatable.itemPosZ());
-                poseStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(animatable.itemRotX()));
-                poseStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animatable.itemRotY()));
-                poseStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(animatable.itemRotZ()));
-                poseStack.scale(animatable.itemScaleX() * mirrorX,
-                        animatable.itemScaleY() * mirrorY,
-                        animatable.itemScaleZ() * mirrorZ);
+                String name = bone.getName();
+                if (!"head".equals(name)) {
+                    float mirrorX = animatable.itemMirrorX() ? -1.0F : 1.0F;
+                    float mirrorY = animatable.itemMirrorY() ? -1.0F : 1.0F;
+                    float mirrorZ = animatable.itemMirrorZ() ? -1.0F : 1.0F;
+                    poseStack.translate(animatable.itemPosX(), animatable.itemPosY(), animatable.itemPosZ());
+                    poseStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(animatable.itemRotX()));
+                    poseStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(animatable.itemRotY()));
+                    poseStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(animatable.itemRotZ()));
+                    poseStack.scale(animatable.itemScaleX() * mirrorX,
+                            animatable.itemScaleY() * mirrorY,
+                            animatable.itemScaleZ() * mirrorZ);
+                }
 
                 LivingEntity living = animatable;
                 ModelTransformationMode mode = getTransformTypeForStack(bone, stack, animatable);

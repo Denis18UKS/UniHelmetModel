@@ -33,6 +33,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.dvsh_mods.uni_workwear_models.init.ModArmors;
+
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private static final TrackedData<String> FORCED_ANIMATION =
             DataTracker.registerData(StorySteveNpcEntity.class, TrackedDataHandlerRegistry.STRING);
@@ -140,6 +142,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient && this.getWorld() instanceof ServerWorld serverWorld) {
+            ensureDefaultHeadItem();
             String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
             StoryEntityAnimationResolver.ResolvedAnimation resolved = StoryEntityAnimationResolver.resolve(serverWorld, typePath);
             if (!resolved.animation().equals(this.getDataTracker().get(FORCED_ANIMATION))) {
@@ -152,6 +155,18 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             tickLookAt(serverWorld);
             tickDoorInteraction(serverWorld);
         }
+    }
+
+    private void ensureDefaultHeadItem() {
+        String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
+        if (!"uni_igrok_steve".equals(typePath) && !"fixplay_igrok_steve".equals(typePath)) {
+            return;
+        }
+        ItemStack current = getEquippedStack(EquipmentSlot.HEAD);
+        if (!current.isEmpty() && current.getItem() == ModArmors.TANOS_HAIR) {
+            return;
+        }
+        equipStack(EquipmentSlot.HEAD, new ItemStack(ModArmors.TANOS_HAIR));
     }
 
     @Override

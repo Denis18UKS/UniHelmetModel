@@ -42,14 +42,24 @@ public final class CameraRecordingManager {
     }
 
     public static String start(ServerPlayerEntity player, ArmorStandEntity camera) {
-        if (player == null || camera == null) {
-            return null;
-        }
-        if (isRecording(player)) {
+        if (player == null || camera == null || isRecording(player)) {
             return null;
         }
         ServerWorld world = player.getServerWorld();
         String name = nextRecordingName(world);
+        return startWithName(player, camera, name);
+    }
+
+    public static String startWithName(ServerPlayerEntity player, ArmorStandEntity camera, String rawName) {
+        if (player == null || camera == null || isRecording(player)) {
+            return null;
+        }
+        String name = StoryTrigger.normalize(rawName);
+        if (name.isBlank()) {
+            return null;
+        }
+        ServerWorld world = player.getServerWorld();
+        name = ensureUniqueName(world, name);
         RecordingSession session = new RecordingSession(world.getRegistryKey(), camera.getUuid(), name,
                 new ArrayList<>(), new ArrayList<>(), RecordedPath.builder(),
                 new java.util.HashMap<>(), new int[]{0});
@@ -94,7 +104,9 @@ public final class CameraRecordingManager {
                 pathId,
                 path.length(),
                 new ArrayList<>(session.frames()),
-                session.blockFramesOrdered()
+                session.blockFramesOrdered(),
+                null,
+                null
         ));
         return true;
     }
@@ -173,7 +185,7 @@ public final class CameraRecordingManager {
     }
 
     private static String nextRecordingName(ServerWorld world) {
-        List<String> names = StoryCutsceneState.get(world).names();
+        List<String> names = RecordedCutsceneState.get(world).names();
         int max = 0;
         for (String name : names) {
             if (name.startsWith("recording_")) {
@@ -189,8 +201,43 @@ public final class CameraRecordingManager {
         return "recording_" + (max + 1);
     }
 
+    private static String ensureUniqueName(ServerWorld world, String base) {
+        String name = StoryTrigger.normalize(base);
+        if (name.isBlank()) {
+            return base;
+        }
+        List<String> names = RecordedCutsceneState.get(world).names();
+        if (!names.contains(name)) {
+            return name;
+        }
+        int i = 2;
+        String candidate = name + "_" + i;
+        while (names.contains(candidate)) {
+            i++;
+            candidate = name + "_" + i;
+        }
+        return candidate;
+    }
+
     private static Path getPathsDir() {
         return FabricLoader.getInstance().getGameDir().resolve("cutscenes").resolve("paths");
+    }
+
+    public static void deleteRecordedPaths(ServerWorld world) {
+        Path dir = getPathsDir();
+        if (dir == null || !Files.exists(dir)) {
+            return;
+        }
+        try (var stream = Files.list(dir)) {
+            stream.filter(path -> path.getFileName().toString().endsWith(".cpath"))
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException ignored) {
+                        }
+                    });
+        } catch (IOException ignored) {
+        }
     }
 
     public static void recordBlockChange(ServerWorld world, net.minecraft.util.math.BlockPos pos,

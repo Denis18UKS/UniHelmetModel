@@ -6,17 +6,23 @@ public final class CameraHudClientState {
     private static boolean savedHudHidden;
     private static int depth;
     private static boolean cameraViewActive;
+    private static boolean hudForced;
 
     private CameraHudClientState() {}
 
     public static void enterCameraView() {
+        enterCameraView(true);
+    }
+
+    public static void enterCameraView(boolean hideHud) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) {
             return;
         }
-        if (depth == 0) {
+        if (hideHud && !hudForced) {
             savedHudHidden = client.options.hudHidden;
             client.options.hudHidden = true;
+            hudForced = true;
         }
         depth++;
         cameraViewActive = true;
@@ -31,7 +37,10 @@ public final class CameraHudClientState {
             depth--;
         }
         if (depth == 0) {
-            client.options.hudHidden = savedHudHidden;
+            if (hudForced) {
+                client.options.hudHidden = savedHudHidden;
+                hudForced = false;
+            }
             cameraViewActive = false;
         }
     }

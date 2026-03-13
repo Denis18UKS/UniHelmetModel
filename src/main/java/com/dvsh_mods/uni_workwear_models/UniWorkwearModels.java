@@ -15,6 +15,7 @@ import com.dvsh_mods.uni_workwear_models.command.NpcLookCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcSkinCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcRouteCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcDoorCommand;
+import com.dvsh_mods.uni_workwear_models.command.NpcHeadCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
 import com.dvsh_mods.uni_workwear_models.command.NpcSummonCommand;
@@ -26,6 +27,9 @@ import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
 import com.dvsh_mods.uni_workwear_models.command.SgStartCommand;
 import com.dvsh_mods.uni_workwear_models.command.TpFadeCommand;
+import com.dvsh_mods.uni_workwear_models.command.PlayerVisibilityCommand;
+import com.dvsh_mods.uni_workwear_models.network.SyncPlayerVisibilityPayload;
+import com.dvsh_mods.uni_workwear_models.command.DespawnCommand;
 import com.dvsh_mods.uni_workwear_models.collect.CollectibleAutoPickupManager;
 import com.dvsh_mods.uni_workwear_models.init.ModArmors;
 import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
@@ -148,6 +152,7 @@ public class UniWorkwearModels implements ModInitializer {
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ РґР»СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncPlayerVisibilityPayload.ID, SyncPlayerVisibilityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSonicRingsPayload.ID, SyncSonicRingsPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncLoopCurvePayload.ID, SyncLoopCurvePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncCurveDebugPayload.ID, SyncCurveDebugPayload.CODEC);
@@ -268,6 +273,8 @@ public class UniWorkwearModels implements ModInitializer {
             if (skin != null) {
                 ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
             }
+            com.dvsh_mods.uni_workwear_models.story.PlayerVisibilityService
+                    .syncAllToPlayer(player.getServerWorld(), player);
 
             SonicRingProgressManager.syncPlayer(player);
         });
@@ -284,6 +291,7 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(FredReplyCommand::register);
         CommandRegistrationCallback.EVENT.register(FlightCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcSkinCommand::register);
+        CommandRegistrationCallback.EVENT.register(NpcHeadCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcItemTransformCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcRouteCommand::register);
         CommandRegistrationCallback.EVENT.register(NpcLookCommand::register);
@@ -295,10 +303,12 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(CameraCommand::register);
         CommandRegistrationCallback.EVENT.register(MarioPackCommand::register);
         CommandRegistrationCallback.EVENT.register(TpFadeCommand::register);
+        CommandRegistrationCallback.EVENT.register(PlayerVisibilityCommand::register);
         CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
                 .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
         CommandRegistrationCallback.EVENT.register(RingTrailCommand::register);
+        CommandRegistrationCallback.EVENT.register(DespawnCommand::register);
 
         // Р РµРіРёСЃС‚СЂР°С†РёСЏ РѕР±СЂР°Р±РѕС‚С‡РёРєРѕРІ СЃРѕР±С‹С‚РёР№
         GertyAttackHandler.register();

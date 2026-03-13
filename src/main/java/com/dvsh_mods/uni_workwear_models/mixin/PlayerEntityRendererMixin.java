@@ -2,6 +2,7 @@ package com.dvsh_mods.uni_workwear_models.mixin;
 
 import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
 import com.dvsh_mods.uni_workwear_models.client.CameraHudClientState;
+import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
 import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
 import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
 import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
@@ -31,6 +32,10 @@ public class PlayerEntityRendererMixin {
                                                              int light,
                                                              CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
+        if (!PlayerVisibilityClientState.isVisible(player.getUuid())) {
+            ci.cancel();
+            return;
+        }
         if (client.player == null || player != client.player) {
             return;
         }

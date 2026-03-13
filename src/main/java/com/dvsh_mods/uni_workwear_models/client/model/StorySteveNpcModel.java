@@ -26,6 +26,12 @@ public class StorySteveNpcModel extends GeoModel<StorySteveNpcEntity> {
         if (typePath.startsWith("igrok")) {
             return Identifier.of(MOD_ID, "textures/skins/npc_squadgame/" + typePath + ".png");
         }
+        if ("uni_igrok_steve".equals(typePath)) {
+            return Identifier.of(MOD_ID, "textures/skins/unikrol/uni_igrok.png");
+        }
+        if ("fixplay_igrok_steve".equals(typePath)) {
+            return Identifier.of(MOD_ID, "textures/skins/f1xplay/fixplay_igrok.png");
+        }
         if ("fred".equals(typePath)) {
             return Identifier.of(MOD_ID, "textures/skins/fred_yizli.png");
         }

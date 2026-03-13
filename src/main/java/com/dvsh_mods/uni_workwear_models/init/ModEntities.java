@@ -40,6 +40,8 @@ public class ModEntities {
 
     private static final String[] EXTRA_STORY_NPCS = {
             "fred",
+            "uni_igrok_steve",
+            "fixplay_igrok_steve",
             "igrok1_alex", "igrok1_steve",
             "igrok2_alex", "igrok2_steve",
             "igrok3_alex", "igrok3_steve",

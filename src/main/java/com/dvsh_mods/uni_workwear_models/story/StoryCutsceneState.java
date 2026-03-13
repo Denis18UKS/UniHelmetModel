@@ -45,6 +45,13 @@ public class StoryCutsceneState extends PersistentState {
         return false;
     }
 
+    public int clearAll() {
+        int count = cutscenes.size();
+        cutscenes.clear();
+        markDirty();
+        return count;
+    }
+
     public List<String> names() {
         return new ArrayList<>(cutscenes.keySet());
     }

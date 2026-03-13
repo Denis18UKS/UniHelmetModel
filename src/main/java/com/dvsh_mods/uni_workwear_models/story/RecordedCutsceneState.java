@@ -27,7 +27,7 @@ public class RecordedCutsceneState extends PersistentState {
         if (cutscene == null || cutscene.name().isBlank()) {
             return false;
         }
-        cutscenes.put(cutscene.name(), cutscene);
+        cutscenes.put(StoryTrigger.normalize(cutscene.name()), cutscene);
         markDirty();
         return true;
     }
@@ -49,6 +49,41 @@ public class RecordedCutsceneState extends PersistentState {
         return cutscenes.get(StoryTrigger.normalize(name));
     }
 
+    public boolean setStart(String name, CutsceneAnchor anchor) {
+        String key = StoryTrigger.normalize(name);
+        RecordedCutscene cutscene = cutscenes.get(key);
+        if (cutscene == null) {
+            return false;
+        }
+        cutscenes.put(key, new RecordedCutscene(
+                cutscene.name(), cutscene.pathId(), cutscene.length(),
+                cutscene.frames(), cutscene.blockFrames(),
+                anchor, cutscene.end()));
+        markDirty();
+        return true;
+    }
+
+    public boolean setEnd(String name, CutsceneAnchor anchor) {
+        String key = StoryTrigger.normalize(name);
+        RecordedCutscene cutscene = cutscenes.get(key);
+        if (cutscene == null) {
+            return false;
+        }
+        cutscenes.put(key, new RecordedCutscene(
+                cutscene.name(), cutscene.pathId(), cutscene.length(),
+                cutscene.frames(), cutscene.blockFrames(),
+                cutscene.start(), anchor));
+        markDirty();
+        return true;
+    }
+
+    public int clearAll() {
+        int count = cutscenes.size();
+        cutscenes.clear();
+        markDirty();
+        return count;
+    }
+
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         NbtList list = new NbtList();
@@ -57,6 +92,12 @@ public class RecordedCutsceneState extends PersistentState {
             entry.putString("name", cutscene.name());
             entry.putString("pathId", cutscene.pathId());
             entry.putInt("length", cutscene.length());
+            if (cutscene.start() != null) {
+                entry.put("start", cutscene.start().toNbt());
+            }
+            if (cutscene.end() != null) {
+                entry.put("end", cutscene.end().toNbt());
+            }
             NbtList frames = new NbtList();
             for (Frame frame : cutscene.frames()) {
                 NbtCompound frameNbt = new NbtCompound();
@@ -111,6 +152,14 @@ public class RecordedCutsceneState extends PersistentState {
             }
             String pathId = entry.getString("pathId");
             int length = entry.getInt("length");
+            CutsceneAnchor start = null;
+            if (entry.contains("start", NbtElement.COMPOUND_TYPE)) {
+                start = CutsceneAnchor.fromNbt(entry.getCompound("start"));
+            }
+            CutsceneAnchor end = null;
+            if (entry.contains("end", NbtElement.COMPOUND_TYPE)) {
+                end = CutsceneAnchor.fromNbt(entry.getCompound("end"));
+            }
             List<Frame> frames = new ArrayList<>();
             NbtList framesTag = entry.getList("frames", NbtElement.COMPOUND_TYPE);
             for (int f = 0; f < framesTag.size(); f++) {
@@ -153,12 +202,34 @@ public class RecordedCutsceneState extends PersistentState {
                     blockFrames.add(new BlockFrame(tick, blocks));
                 }
             }
-            state.cutscenes.put(name, new RecordedCutscene(name, pathId, length, frames, blockFrames));
+            state.cutscenes.put(name, new RecordedCutscene(name, pathId, length, frames, blockFrames, start, end));
         }
         return state;
     }
 
-    public record RecordedCutscene(String name, String pathId, int length, List<Frame> frames, List<BlockFrame> blockFrames) {
+    public record RecordedCutscene(String name, String pathId, int length, List<Frame> frames,
+                                   List<BlockFrame> blockFrames, CutsceneAnchor start, CutsceneAnchor end) {
+    }
+
+    public record CutsceneAnchor(double x, double y, double z, float yaw, float pitch) {
+        public NbtCompound toNbt() {
+            NbtCompound tag = new NbtCompound();
+            tag.putDouble("x", x);
+            tag.putDouble("y", y);
+            tag.putDouble("z", z);
+            tag.putFloat("yaw", yaw);
+            tag.putFloat("pitch", pitch);
+            return tag;
+        }
+
+        public static CutsceneAnchor fromNbt(NbtCompound tag) {
+            return new CutsceneAnchor(
+                    tag.getDouble("x"),
+                    tag.getDouble("y"),
+                    tag.getDouble("z"),
+                    tag.getFloat("yaw"),
+                    tag.getFloat("pitch"));
+        }
     }
 
     public record Frame(int tickIndex, List<EntitySnapshot> entities) {

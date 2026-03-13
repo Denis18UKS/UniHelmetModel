@@ -24,18 +24,18 @@ public abstract class ServerPlayerCameraViewMixin {
 
         if (cameraActive) {
             CameraViewState.ensureEnter(player);
-            ServerPlayNetworking.send(player, new CameraViewModePayload(true));
+            ServerPlayNetworking.send(player, new CameraViewModePayload(true, true));
             if (player.isSneaking()) {
                 player.setCameraEntity(player);
                 CameraViewState.exit(player);
-                ServerPlayNetworking.send(player, new CameraViewModePayload(false));
+                ServerPlayNetworking.send(player, new CameraViewModePayload(false, true));
             }
             return;
         }
 
         if (CameraViewState.hasSnapshot(player.getUuid())) {
             CameraViewState.exit(player);
-            ServerPlayNetworking.send(player, new CameraViewModePayload(false));
+            ServerPlayNetworking.send(player, new CameraViewModePayload(false, true));
         }
     }
 }

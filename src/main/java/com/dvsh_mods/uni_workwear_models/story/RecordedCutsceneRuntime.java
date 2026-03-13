@@ -17,7 +17,9 @@ import net.minecraft.world.World;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public final class RecordedCutsceneRuntime {
@@ -49,17 +51,27 @@ public final class RecordedCutsceneRuntime {
         }
 
         stop(world.getServer());
+        RecordedCutsceneState.CutsceneAnchor start = cutscene.start();
+        RecordedCutsceneState.CutsceneAnchor end = cutscene.end();
         Vec3d first = vec(path.getPointAtIndex(0));
         float yaw = path.getYawAtIndex(0);
         float pitch = path.getPitchAtIndex(0);
         ArmorStandEntity camera = spawnCameraStand(world, first.x, first.y, first.z, yaw, pitch);
+        Set<UUID> autoHidden = new HashSet<>();
         for (ServerPlayerEntity player : world.getPlayers()) {
+            if (start != null) {
+                player.teleport(world, start.x(), start.y(), start.z(), start.yaw(), start.pitch());
+            }
+            if (PlayerVisibilityService.isVisible(world, player.getUuid())) {
+                PlayerVisibilityService.setVisible(world, player.getUuid(), false);
+                autoHidden.add(player.getUuid());
+            }
             CameraViewState.enter(player);
             player.setCameraEntity(camera);
-            ServerPlayNetworking.send(player, new CameraViewModePayload(true));
+            ServerPlayNetworking.send(player, new CameraViewModePayload(true, false));
         }
         active = new ActiveCutscene(world.getRegistryKey(), camera.getUuid(), path,
-                cutscene.frames(), cutscene.blockFrames(), 0);
+                cutscene.frames(), cutscene.blockFrames(), start, end, autoHidden, 0);
         return true;
     }
 
@@ -73,7 +85,14 @@ public final class RecordedCutsceneRuntime {
             for (ServerPlayerEntity player : world.getPlayers()) {
                 player.setCameraEntity(player);
                 CameraViewState.exit(player);
-                ServerPlayNetworking.send(player, new CameraViewModePayload(false));
+                ServerPlayNetworking.send(player, new CameraViewModePayload(false, false));
+                if (active.end() != null) {
+                    RecordedCutsceneState.CutsceneAnchor end = active.end();
+                    player.teleport(world, end.x(), end.y(), end.z(), end.yaw(), end.pitch());
+                }
+                if (active.autoHidden().contains(player.getUuid())) {
+                    PlayerVisibilityService.setVisible(world, player.getUuid(), true);
+                }
             }
             if (camera != null) {
                 camera.remove(Entity.RemovalReason.DISCARDED);
@@ -88,6 +107,11 @@ public final class RecordedCutsceneRuntime {
         }
         ServerWorld world = server.getWorld(active.worldKey());
         if (world == null) {
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (active.autoHidden().contains(player.getUuid())) {
+                    PlayerVisibilityService.setVisible(player.getServerWorld(), player.getUuid(), true);
+                }
+            }
             active = null;
             return;
         }
@@ -193,9 +217,12 @@ public final class RecordedCutsceneRuntime {
                                   RecordedPath path,
                                   List<RecordedCutsceneState.Frame> frames,
                                   List<RecordedCutsceneState.BlockFrame> blockFrames,
+                                  RecordedCutsceneState.CutsceneAnchor start,
+                                  RecordedCutsceneState.CutsceneAnchor end,
+                                  Set<UUID> autoHidden,
                                   int tickIndex) {
         ActiveCutscene advance() {
-            return new ActiveCutscene(worldKey, cameraId, path, frames, blockFrames, tickIndex + 1);
+            return new ActiveCutscene(worldKey, cameraId, path, frames, blockFrames, start, end, autoHidden, tickIndex + 1);
         }
     }
 }

@@ -90,7 +90,7 @@ public final class CameraCommand {
                                     }
                                     CameraViewState.enter(player);
                                     player.setCameraEntity(cam);
-                                    ServerPlayNetworking.send(player, new CameraViewModePayload(true));
+                                    ServerPlayNetworking.send(player, new CameraViewModePayload(true, true));
                                     ctx.getSource().sendMessage(Text.literal("[Camera] view ON"));
                                     return 1;
                                 }))
@@ -99,7 +99,7 @@ public final class CameraCommand {
                                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                                     player.setCameraEntity(player);
                                     CameraViewState.exit(player);
-                                    ServerPlayNetworking.send(player, new CameraViewModePayload(false));
+                                    ServerPlayNetworking.send(player, new CameraViewModePayload(false, true));
                                     ctx.getSource().sendMessage(Text.literal("[Camera] view OFF"));
                                     return 1;
                                 }))
