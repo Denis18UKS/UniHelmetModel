@@ -57,6 +57,7 @@ import com.z_mods.atm.network.SubmitStoryAnimationTogglesPayload;
 import com.z_mods.atm.network.OpenCameraAdjustPayload;
 import com.z_mods.atm.network.SubmitCameraAdjustPayload;
 import com.z_mods.atm.network.CapturePhotoPayload;
+import com.z_mods.atm.network.PrintPhotoPayload;
 import com.z_mods.atm.network.SuperJumpPayload;
 import com.z_mods.atm.network.StartGamePressedPayload;
 import com.z_mods.atm.network.StartOverlayChatPayload;
@@ -69,6 +70,7 @@ import com.z_mods.atm.network.SyncLoopCurvePayload;
 import com.z_mods.atm.network.SyncCurveDebugPayload;
 import com.z_mods.atm.network.MarioPackPayload;
 import com.z_mods.atm.network.RingCourseStatePayload;
+import com.z_mods.atm.item.PhotoGalleryStorage;
 import com.z_mods.atm.skin.SkinManager;
 import com.z_mods.atm.sonic.SonicRingProgressManager;
 import com.z_mods.atm.ring.GertyRingCourseManager;
@@ -103,6 +105,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.util.Hand;
 import net.minecraft.text.Text;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.item.ItemStack;
 
 public class UniWorkwearModels implements ModInitializer {
     public static final String MOD_ID = "atm";
@@ -145,7 +148,7 @@ public class UniWorkwearModels implements ModInitializer {
         SonicRingProgressManager.init();
         GertyRingCourseManager.init();
 
-        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С—Р В°Р С”Р ВµРЎвЂљР С•Р Р†
+        // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ 
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
@@ -159,8 +162,9 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SubmitCameraAdjustPayload.ID, SubmitCameraAdjustPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CameraMenuActionPayload.ID, CameraMenuActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CapturePhotoPayload.ID, CapturePhotoPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PrintPhotoPayload.ID, PrintPhotoPayload.CODEC);
 
-        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С—Р В°Р С”Р ВµРЎвЂљР С•Р Р† Р Т‘Р В»РЎРЏ РЎРѓР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘Р С‘
+        // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ  Р В РўвЂР В Р’В»Р РЋР РЏ Р РЋР С“Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В Р’В°Р РЋРІР‚В Р В РЎвЂР В РЎвЂ
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPlayerVisibilityPayload.ID, SyncPlayerVisibilityPayload.CODEC);
@@ -181,7 +185,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(MarioPackPayload.ID, MarioPackPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(RingCourseStatePayload.ID, RingCourseStatePayload.CODEC);
 
-        // Р С›Р В±РЎР‚Р В°Р В±Р С•РЎвЂљРЎвЂЎР С‘Р С” Р С—Р В°Р С”Р ВµРЎвЂљР В° РЎРѓРЎС“Р С—Р ВµРЎР‚Р С—РЎР‚РЎвЂ№Р В¶Р С”Р В° Р Р…Р В° РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚Р Вµ
+        // Р В РЎвЂєР В Р’В±Р РЋР вЂљР В Р’В°Р В Р’В±Р В РЎвЂўР РЋРІР‚С™Р РЋРІР‚РЋР В РЎвЂР В РЎвЂќ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В Р’В° Р РЋР С“Р РЋРЎвЂњР В РЎвЂ”Р В Р’ВµР РЋР вЂљР В РЎвЂ”Р РЋР вЂљР РЋРІР‚в„–Р В Р’В¶Р В РЎвЂќР В Р’В° Р В Р вЂ¦Р В Р’В° Р РЋР С“Р В Р’ВµР РЋР вЂљР В Р вЂ Р В Р’ВµР РЋР вЂљР В Р’Вµ
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
                 var player = context.player();
@@ -290,20 +294,44 @@ public class UniWorkwearModels implements ModInitializer {
                             payload.width(),
                             payload.height(),
                             payload.pngBytes());
-                    player.sendMessage(Text.literal("В§a[Camera] Р¤РѕС‚Рѕ СЃРѕС…СЂР°РЅРµРЅРѕ."), true);
+                    player.sendMessage(Text.translatable("message.atm.camera.photo_saved"), true);
                 }));
 
-        // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘РЎРЏ Р Т‘Р В°Р Р…Р Р…РЎвЂ№РЎвЂ¦ Р С—РЎР‚Р С‘ Р Р†РЎвЂ¦Р С•Р Т‘Р Вµ Р С‘Р С–РЎР‚Р С•Р С”Р В°
+        ServerPlayNetworking.registerGlobalReceiver(PrintPhotoPayload.ID, (payload, context) ->
+                context.server().execute(() -> {
+                    var player = context.player();
+                    Hand hand = payload.mainHand() ? Hand.MAIN_HAND : Hand.OFF_HAND;
+                    var stack = player.getStackInHand(hand);
+                    if (!stack.isOf(ModItems.CAMERA) || !PhotoGalleryStorage.hasPhotos(stack)) {
+                        return;
+                    }
+
+                    int index = Math.max(0, Math.min(payload.photoIndex(), PhotoGalleryStorage.getPhotoCount(stack) - 1));
+                    ItemStack printed = new ItemStack(ModItems.PRINTED_PHOTO);
+                    PhotoGalleryStorage.setSinglePhoto(
+                            printed,
+                            PhotoGalleryStorage.getPhotoWidth(stack, index),
+                            PhotoGalleryStorage.getPhotoHeight(stack, index),
+                            PhotoGalleryStorage.getPhotoBytes(stack, index),
+                            PhotoGalleryStorage.getPhotoTime(stack, index));
+
+                    if (!player.getInventory().insertStack(printed)) {
+                        player.dropItem(printed, false);
+                    }
+                    player.sendMessage(Text.translatable("message.atm.camera.photo_printed"), true);
+                }));
+
+        // Р В Р Р‹Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РўвЂР В Р’В°Р В Р вЂ¦Р В Р вЂ¦Р РЋРІР‚в„–Р РЋРІР‚В¦ Р В РЎвЂ”Р РЋР вЂљР В РЎвЂ Р В Р вЂ Р РЋРІР‚В¦Р В РЎвЂўР В РўвЂР В Р’Вµ Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР В РЎвЂўР В РЎвЂќР В Р’В°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
 
-            // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р С‘РЎР‚РЎС“Р ВµР С РЎР‚Р С•Р В»РЎРЉ
+            // Р В Р Р‹Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В РЎвЂР РЋР вЂљР РЋРЎвЂњР В Р’ВµР В РЎВ Р РЋР вЂљР В РЎвЂўР В Р’В»Р РЋР Р‰
             String role = RoleCommand.getPlayerRole(player);
             if (role != null) {
                 ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
             }
 
-            // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р С‘РЎР‚РЎС“Р ВµР С РЎРѓР С”Р С‘Р Р…
+            // Р В Р Р‹Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В РЎвЂР РЋР вЂљР РЋРЎвЂњР В Р’ВµР В РЎВ Р РЋР С“Р В РЎвЂќР В РЎвЂР В Р вЂ¦
             String skin = SkinManager.getPlayerSkin(player.getUuid());
             if (skin != null) {
                 ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
@@ -314,7 +342,7 @@ public class UniWorkwearModels implements ModInitializer {
             SonicRingProgressManager.syncPlayer(player);
         });
 
-        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С”Р С•Р СР В°Р Р…Р Т‘
+        // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂќР В РЎвЂўР В РЎВР В Р’В°Р В Р вЂ¦Р В РўвЂ
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
@@ -348,9 +376,10 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.NpcScaleCommand::register);
         CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.BossFightCommand::register);
 
-        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С•Р В±РЎР‚Р В°Р В±Р С•РЎвЂљРЎвЂЎР С‘Р С”Р С•Р Р† РЎРѓР С•Р В±РЎвЂ№РЎвЂљР С‘Р в„–
+        // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂўР В Р’В±Р РЋР вЂљР В Р’В°Р В Р’В±Р В РЎвЂўР РЋРІР‚С™Р РЋРІР‚РЋР В РЎвЂР В РЎвЂќР В РЎвЂўР В Р вЂ  Р РЋР С“Р В РЎвЂўР В Р’В±Р РЋРІР‚в„–Р РЋРІР‚С™Р В РЎвЂР В РІвЂћвЂ“
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
         ArmorEquipEventHandler.register();
     }
 }
+

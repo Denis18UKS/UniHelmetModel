@@ -8,6 +8,7 @@ import com.z_mods.atm.item.StoryDialogToolItem;
 import com.z_mods.atm.item.StoryMarkerToolItem;
 import com.z_mods.atm.item.CutsceneCameraToolItem;
 import com.z_mods.atm.item.PhotoCameraItem;
+import com.z_mods.atm.item.PrintedPhotoItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -39,6 +40,7 @@ public class ModItems {
     public static Item STORY_ANIMATION_TOOL;
     public static Item CUTSCENE_CAMERA_TOOL;
     public static Item CAMERA;
+    public static Item PRINTED_PHOTO;
     public static final Map<String, Item> NPC_STORY_SPAWN_EGGS = new LinkedHashMap<>();
     public static final Map<String, Item> HORROR_SPAWN_EGGS = new LinkedHashMap<>();
 
@@ -104,5 +106,6 @@ public class ModItems {
         STORY_ANIMATION_TOOL = registerItem("story_animation_tool", new StoryAnimationToolItem(defaultSettings().maxCount(1)));
         CUTSCENE_CAMERA_TOOL = registerItem("cutscene_camera_tool", new CutsceneCameraToolItem(defaultSettings().maxCount(1)));
         CAMERA = registerItem("camera", new PhotoCameraItem(defaultSettings().maxCount(1)));
+        PRINTED_PHOTO = registerItem("printed_photo", new PrintedPhotoItem(defaultSettings().maxCount(16)));
     }
 }

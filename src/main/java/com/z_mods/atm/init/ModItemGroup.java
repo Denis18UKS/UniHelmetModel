@@ -37,6 +37,7 @@
                                 entries.add(ModItems.STORY_ANIMATION_TOOL);
                                 entries.add(ModItems.CUTSCENE_CAMERA_TOOL);
                                 entries.add(ModItems.CAMERA);
+                                entries.add(ModItems.PRINTED_PHOTO);
                             }).build()
             );
         }

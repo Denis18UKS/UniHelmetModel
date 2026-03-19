@@ -34,14 +34,28 @@ public final class PhotoCameraCapture {
             return false;
         }
 
+        PhotoCaptureRenderState.request(hand);
+        return true;
+    }
+
+    public static void finishPendingCapture() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null) {
+            PhotoCaptureRenderState.consumeHand();
+            return;
+        }
+
+        Hand hand = PhotoCaptureRenderState.consumeHand();
+        if (hand == null) {
+            return;
+        }
+
         try {
             byte[] bytes = captureFrame(client.getFramebuffer());
             ClientPlayNetworking.send(new CapturePhotoPayload(hand == Hand.MAIN_HAND, PHOTO_WIDTH, PHOTO_HEIGHT, bytes));
-            client.player.sendMessage(Text.literal("В§a[Camera] Р©С‘Р»Рє."), true);
-            return true;
+            client.player.sendMessage(Text.translatable("message.atm.camera.capture_done"), true);
         } catch (IOException | RuntimeException ex) {
-            client.player.sendMessage(Text.literal("В§c[Camera] РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ СЃРЅРёРјРѕРє."), true);
-            return false;
+            client.player.sendMessage(Text.translatable("message.atm.camera.capture_failed"), true);
         }
     }
 

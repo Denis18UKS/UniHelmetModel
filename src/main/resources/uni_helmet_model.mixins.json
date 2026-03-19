@@ -19,6 +19,8 @@
     "EgyptGuardConeRenderMixin",
     "AbstractClientPlayerEntityMixin",
     "CameraSonicRollMixin",
+    "GameRendererPhotoCaptureMixin",
+    "HeldItemRendererPhotoCaptureMixin",
     "PlayerEntityRendererMixin",
     "SamantaGeoRedMixin",
     "SamantaRedMobMixin",
