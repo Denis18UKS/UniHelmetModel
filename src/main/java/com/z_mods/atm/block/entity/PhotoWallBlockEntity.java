@@ -11,6 +11,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.DefaultedList;
 
 public class PhotoWallBlockEntity extends BlockEntity {
@@ -49,6 +50,21 @@ public class PhotoWallBlockEntity extends BlockEntity {
         return ItemStack.EMPTY;
     }
 
+    public ItemStack removePhoto(int index) {
+        if (index < 0 || index >= photos.size()) {
+            return ItemStack.EMPTY;
+        }
+
+        ItemStack removed = photos.get(index);
+        if (removed.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
+        photos.set(index, ItemStack.EMPTY);
+        markAndSync();
+        return removed;
+    }
+
     public boolean isEmpty() {
         for (ItemStack stack : photos) {
             if (!stack.isEmpty()) {
@@ -63,6 +79,9 @@ public class PhotoWallBlockEntity extends BlockEntity {
         if (world != null) {
             BlockState state = getCachedState();
             world.updateListeners(pos, state, state, Block.NOTIFY_ALL);
+            if (world instanceof ServerWorld serverWorld) {
+                serverWorld.getChunkManager().markForUpdate(pos);
+            }
         }
     }
 

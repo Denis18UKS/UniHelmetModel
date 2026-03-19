@@ -5,13 +5,15 @@ import net.minecraft.util.Hand;
 public final class PhotoCaptureRenderState {
     private static Hand pendingHand;
     private static boolean captureInProgress;
+    private static boolean previousHudHidden;
 
     private PhotoCaptureRenderState() {
     }
 
-    public static void request(Hand hand) {
+    public static void request(Hand hand, boolean hudHidden) {
         pendingHand = hand;
         captureInProgress = true;
+        previousHudHidden = hudHidden;
     }
 
     public static boolean shouldHideHand() {
@@ -27,5 +29,9 @@ public final class PhotoCaptureRenderState {
         pendingHand = null;
         captureInProgress = false;
         return hand;
+    }
+
+    public static boolean getPreviousHudHidden() {
+        return previousHudHidden;
     }
 }

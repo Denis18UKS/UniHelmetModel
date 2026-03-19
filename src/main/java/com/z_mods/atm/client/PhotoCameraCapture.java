@@ -34,7 +34,8 @@ public final class PhotoCameraCapture {
             return false;
         }
 
-        PhotoCaptureRenderState.request(hand);
+        PhotoCaptureRenderState.request(hand, client.options.hudHidden);
+        client.options.hudHidden = true;
         return true;
     }
 
@@ -42,11 +43,13 @@ public final class PhotoCameraCapture {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) {
             PhotoCaptureRenderState.consumeHand();
+            client.options.hudHidden = PhotoCaptureRenderState.getPreviousHudHidden();
             return;
         }
 
         Hand hand = PhotoCaptureRenderState.consumeHand();
         if (hand == null) {
+            client.options.hudHidden = PhotoCaptureRenderState.getPreviousHudHidden();
             return;
         }
 
@@ -56,6 +59,8 @@ public final class PhotoCameraCapture {
             client.player.sendMessage(Text.translatable("message.atm.camera.capture_done"), true);
         } catch (IOException | RuntimeException ex) {
             client.player.sendMessage(Text.translatable("message.atm.camera.capture_failed"), true);
+        } finally {
+            client.options.hudHidden = PhotoCaptureRenderState.getPreviousHudHidden();
         }
     }
 

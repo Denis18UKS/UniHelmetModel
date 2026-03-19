@@ -9,11 +9,13 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
 
 import java.io.ByteArrayInputStream;
@@ -24,7 +26,6 @@ import java.util.Map;
 public final class PrintedPhotoRenderer implements BuiltinItemRenderer {
     public static final PrintedPhotoRenderer INSTANCE = new PrintedPhotoRenderer();
 
-    private static final float FRAME_HALF_WIDTH = 0.5F;
     private static final float PHOTO_HALF_WIDTH = 0.42F;
     private static final float PHOTO_HALF_HEIGHT = PHOTO_HALF_WIDTH * 90.0F / 160.0F;
 
@@ -35,10 +36,35 @@ public final class PrintedPhotoRenderer implements BuiltinItemRenderer {
 
     @Override
     public void render(ItemStack stack, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+        renderPhoto(stack, matrices, vertexConsumers, light, overlay);
+    }
+
+    public void renderForMode(ItemStack stack,
+                              ModelTransformationMode mode,
+                              MatrixStack matrices,
+                              VertexConsumerProvider vertexConsumers,
+                              int light,
+                              int overlay) {
+        matrices.push();
+        if (mode == ModelTransformationMode.FIRST_PERSON_RIGHT_HAND) {
+            matrices.translate(0.26F, 0.42F, 0.0F);
+            matrices.scale(1.15F, 1.15F, 1.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+        } else if (mode == ModelTransformationMode.FIRST_PERSON_LEFT_HAND) {
+            matrices.translate(-0.10F, 0.42F, 0.0F);
+            matrices.scale(1.15F, 1.15F, 1.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+        }
+        if (mode == ModelTransformationMode.GUI || mode == ModelTransformationMode.GROUND) {
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+        }
+        renderPhoto(stack, matrices, vertexConsumers, light, overlay);
+        matrices.pop();
+    }
+
+    private void renderPhoto(ItemStack stack, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         matrices.push();
         matrices.scale(1.0F, -1.0F, 1.0F);
-
-        drawPaperFrame(matrices, vertexConsumers.getBuffer(RenderLayer.getEntitySolid(Identifier.of("minecraft", "textures/item/paper.png"))), light);
 
         if (stack.getItem() instanceof PrintedPhotoItem && PhotoGalleryStorage.hasPhotos(stack)) {
             Identifier textureId = getTexture(stack);
@@ -72,16 +98,34 @@ public final class PrintedPhotoRenderer implements BuiltinItemRenderer {
         }
     }
 
-    private void drawPaperFrame(MatrixStack matrices, VertexConsumer consumer, int light) {
-        drawQuad(matrices.peek(), consumer,
-                -FRAME_HALF_WIDTH, -FRAME_HALF_WIDTH, FRAME_HALF_WIDTH, FRAME_HALF_WIDTH,
+    private void drawPhoto(MatrixStack matrices, VertexConsumer consumer, int light) {
+        drawDoubleSidedQuad(matrices.peek(), consumer,
+                -PHOTO_HALF_WIDTH, -PHOTO_HALF_HEIGHT, PHOTO_HALF_WIDTH, PHOTO_HALF_HEIGHT,
                 1.0F, 1.0F, 1.0F, 1.0F, light);
     }
 
-    private void drawPhoto(MatrixStack matrices, VertexConsumer consumer, int light) {
-        drawQuad(matrices.peek(), consumer,
-                -PHOTO_HALF_WIDTH, -PHOTO_HALF_HEIGHT, PHOTO_HALF_WIDTH, PHOTO_HALF_HEIGHT,
-                1.0F, 1.0F, 1.0F, 1.0F, light);
+    private void drawDoubleSidedQuad(MatrixStack.Entry entry,
+                                     VertexConsumer consumer,
+                                     float minX,
+                                     float minY,
+                                     float maxX,
+                                     float maxY,
+                                     float red,
+                                     float green,
+                                     float blue,
+                                     float alpha,
+                                     int light) {
+        drawQuad(entry, consumer, minX, minY, maxX, maxY, red, green, blue, alpha, light);
+
+        Matrix4f positionMatrix = entry.getPositionMatrix();
+        consumer.vertex(positionMatrix, minX, minY, -0.001F).color(red, green, blue, alpha).texture(0.0F, 1.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0F, 0.0F, -1.0F);
+        consumer.vertex(positionMatrix, maxX, minY, -0.001F).color(red, green, blue, alpha).texture(1.0F, 1.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0F, 0.0F, -1.0F);
+        consumer.vertex(positionMatrix, maxX, maxY, -0.001F).color(red, green, blue, alpha).texture(1.0F, 0.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0F, 0.0F, -1.0F);
+        consumer.vertex(positionMatrix, minX, maxY, -0.001F).color(red, green, blue, alpha).texture(0.0F, 0.0F)
+                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(entry, 0.0F, 0.0F, -1.0F);
     }
 
     private void drawQuad(MatrixStack.Entry entry,

@@ -29,6 +29,10 @@ import org.jetbrains.annotations.Nullable;
 public class PhotoWallBlock extends BlockWithEntity implements BlockEntityProvider {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     private static final MapCodec<PhotoWallBlock> CODEC = null;
+    private static final float[] PHOTO_X_OFFSETS = {-0.23F, 0.23F, -0.23F};
+    private static final float[] PHOTO_Y_OFFSETS = {0.23F, 0.0F, -0.23F};
+    private static final float PHOTO_HALF_WIDTH = 0.15F;
+    private static final float PHOTO_HALF_HEIGHT = 0.09F;
 
     private static final VoxelShape NORTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     private static final VoxelShape SOUTH_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
@@ -129,11 +133,22 @@ public class PhotoWallBlock extends BlockWithEntity implements BlockEntityProvid
             return ActionResult.PASS;
         }
 
+        int clickedIndex = getClickedPhotoIndex(pos, hit, state.get(FACING), photoWall);
+        if (clickedIndex < 0) {
+            return ActionResult.PASS;
+        }
+
         if (world.isClient) {
+            photoWall.removePhoto(clickedIndex);
+            if (photoWall.isEmpty()) {
+                world.removeBlock(pos, false);
+            } else {
+                world.updateListeners(pos, state, state, Block.NOTIFY_ALL);
+            }
             return ActionResult.SUCCESS;
         }
 
-        ItemStack removed = photoWall.removeLastPhoto();
+        ItemStack removed = photoWall.removePhoto(clickedIndex);
         if (removed.isEmpty()) {
             return ActionResult.PASS;
         }
@@ -161,5 +176,46 @@ public class PhotoWallBlock extends BlockWithEntity implements BlockEntityProvid
             case EAST -> EAST_SHAPE;
             default -> NORTH_SHAPE;
         };
+    }
+
+    private static int getClickedPhotoIndex(BlockPos pos,
+                                            net.minecraft.util.hit.BlockHitResult hit,
+                                            Direction facing,
+                                            PhotoWallBlockEntity photoWall) {
+        double dx = hit.getPos().x - (pos.getX() + 0.5D);
+        double dy = hit.getPos().y - (pos.getY() + 0.5D);
+        double dz = hit.getPos().z - (pos.getZ() + 0.5D);
+
+        double localX = switch (facing) {
+            case NORTH -> dx;
+            case SOUTH -> -dx;
+            case WEST -> -dz;
+            case EAST -> dz;
+            default -> dx;
+        };
+        double localY = dy;
+
+        int closestIndex = -1;
+        double closestDistance = Double.MAX_VALUE;
+
+        for (int i = 0; i < photoWall.getPhotos().size(); i++) {
+            if (photoWall.getPhotos().get(i).isEmpty()) {
+                continue;
+            }
+
+            double offsetX = localX - PHOTO_X_OFFSETS[i];
+            double offsetY = localY - PHOTO_Y_OFFSETS[i];
+            if (Math.abs(offsetX) > PHOTO_HALF_WIDTH || Math.abs(offsetY) > PHOTO_HALF_HEIGHT) {
+                continue;
+            }
+
+            double distance = offsetX * offsetX + offsetY * offsetY;
+            if (distance < closestDistance) {
+                closestDistance = distance;
+                closestIndex = i;
+            }
+        }
+
+        return closestIndex;
     }
 }

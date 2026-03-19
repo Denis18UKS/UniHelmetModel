@@ -75,7 +75,10 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, EgyptNpcRenderer::new);
-        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.PRINTED_PHOTO, PrintedPhotoRenderer.INSTANCE);
+        BuiltinItemRendererRegistry.INSTANCE.register(
+                ModItems.PRINTED_PHOTO,
+                (stack, mode, matrices, vertexConsumers, light, overlay) ->
+                        PrintedPhotoRenderer.INSTANCE.renderForMode(stack, mode, matrices, vertexConsumers, light, overlay));
         BlockEntityRendererFactories.register(ModBlockEntities.PHOTO_WALL, PhotoWallBlockEntityRenderer::new);
         for (var entry : ModEntities.HORROR_TYPES.entrySet()) {
             EntityRendererRegistry.register(entry.getValue(), HorrorRenderer::new);
