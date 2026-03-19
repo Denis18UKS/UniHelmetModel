@@ -1,6 +1,7 @@
 package com.z_mods.atm.init;
 
 import com.z_mods.atm.block.MarioCoinBlock;
+import com.z_mods.atm.block.PhotoWallBlock;
 import com.z_mods.atm.block.SonicGravityPlateBlock;
 import com.z_mods.atm.block.SonicLoopTriggerBlock;
 import com.z_mods.atm.block.SonicRingBlock;
@@ -25,6 +26,7 @@ public class ModBlocks {
     public static Block SONIC_LOOP_TRIGGER;
     public static Block ZERKALO;
     public static Block ZERKALO_SHARDS;
+    public static Block PHOTO_WALL;
 
     private static Item.Settings defaultItemSettings() {
         return new Item.Settings();
@@ -79,5 +81,8 @@ public class ModBlocks {
 
         ZERKALO_SHARDS = registerBlock("zerkalo_shards",
                 new ZerkaloShardsBlock(AbstractBlock.Settings.create().noCollision().breakInstantly().nonOpaque()));
+
+        PHOTO_WALL = registerBlock("photo_wall",
+                new PhotoWallBlock(AbstractBlock.Settings.create().noCollision().breakInstantly().nonOpaque()));
     }
 }

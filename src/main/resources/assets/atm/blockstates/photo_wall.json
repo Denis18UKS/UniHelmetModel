@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "atm:block/photo_wall" },
+    "facing=south": { "model": "atm:block/photo_wall" },
+    "facing=west": { "model": "atm:block/photo_wall" },
+    "facing=east": { "model": "atm:block/photo_wall" }
+  }
+}

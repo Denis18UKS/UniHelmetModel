@@ -86,6 +86,7 @@
   "screen.atm.camera.unavailable": "Photo unavailable",
   "screen.atm.camera.controls": "Left/Right: switch   P: print   ESC: close",
   "screen.atm.camera.counter": "Photo %1$s / %2$s",
+  "screen.atm.photo.controls": "ESC: close",
   "button.atm.camera.previous": "Previous",
   "button.atm.camera.next": "Next",
   "button.atm.camera.print": "Print",

@@ -17,6 +17,7 @@
   "screen.atm.camera.unavailable": "Не удалось открыть фотографию",
   "screen.atm.camera.controls": "Стрелки влево/вправо: листать   P: печать   ESC: закрыть",
   "screen.atm.camera.counter": "Снимок %1$s из %2$s",
+  "screen.atm.photo.controls": "ESC: закрыть",
 
   "button.atm.camera.previous": "Назад",
   "button.atm.camera.next": "Далее",

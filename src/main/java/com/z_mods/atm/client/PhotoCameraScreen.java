@@ -42,15 +42,17 @@ public class PhotoCameraScreen extends Screen {
 
     @Override
     protected void init() {
-        addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.previous"),
-                button -> changePhoto(-1)).dimensions(20, this.height - 28, 70, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.next"),
-                button -> changePhoto(1)).dimensions(96, this.height - 28, 70, 20).build());
-        ButtonWidget printButton = addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.print"),
-                button -> printCurrentPhoto()).dimensions(this.width - 170, this.height - 28, 70, 20).build());
-        printButton.active = allowPrint;
-        addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.close"),
-                button -> close()).dimensions(this.width - 94, this.height - 28, 70, 20).build());
+        if (allowPrint) {
+            addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.previous"),
+                    button -> changePhoto(-1)).dimensions(20, this.height - 28, 70, 20).build());
+            addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.next"),
+                    button -> changePhoto(1)).dimensions(96, this.height - 28, 70, 20).build());
+            ButtonWidget printButton = addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.print"),
+                    button -> printCurrentPhoto()).dimensions(this.width - 170, this.height - 28, 70, 20).build());
+            printButton.active = true;
+            addDrawableChild(ButtonWidget.builder(Text.translatable("button.atm.camera.close"),
+                    button -> close()).dimensions(this.width - 94, this.height - 28, 70, 20).build());
+        }
         reloadTexture();
     }
 
@@ -111,8 +113,13 @@ public class PhotoCameraScreen extends Screen {
             context.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.atm.camera.unavailable"),
                     this.width / 2, this.height / 2 - 4, 0xFFFFFF);
         }
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.atm.camera.controls"),
-                this.width / 2, y + panelHeight + 12, 0xD0D0D0);
+        if (allowPrint) {
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.atm.camera.controls"),
+                    this.width / 2, y + panelHeight + 12, 0xD0D0D0);
+        } else {
+            context.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.atm.photo.controls"),
+                    this.width / 2, y + panelHeight + 12, 0xD0D0D0);
+        }
     }
 
     @Override
@@ -123,14 +130,23 @@ public class PhotoCameraScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 263) {
+            if (!allowPrint) {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
             changePhoto(-1);
             return true;
         }
         if (keyCode == 262) {
+            if (!allowPrint) {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
             changePhoto(1);
             return true;
         }
         if (keyCode == 80) {
+            if (!allowPrint) {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
             printCurrentPhoto();
             return true;
         }

@@ -3,6 +3,8 @@ package com.z_mods.atm.client;
 import com.z_mods.atm.client.render.AkumaRenderer;
 import com.z_mods.atm.client.render.EgyptNpcRenderer;
 import com.z_mods.atm.client.render.HorrorRenderer;
+import com.z_mods.atm.client.render.PhotoWallBlockEntityRenderer;
+import com.z_mods.atm.client.render.PrintedPhotoRenderer;
 import com.z_mods.atm.client.render.StorySteveNpcRenderer;
 import com.z_mods.atm.armor.item.SuperMarioHairItem;
 import com.z_mods.atm.armor.item.TanosHairItem;
@@ -18,6 +20,8 @@ import com.z_mods.atm.client.PlayerVisibilityClientState;
 import com.z_mods.atm.client.BossFightHudState;
 import com.z_mods.atm.client.BossFightHudRenderer;
 import com.z_mods.atm.init.ModEntities;
+import com.z_mods.atm.init.ModBlockEntities;
+import com.z_mods.atm.init.ModItems;
 import com.z_mods.atm.network.CameraViewModePayload;
 import com.z_mods.atm.network.StoryNextPayload;
 import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
@@ -47,8 +51,10 @@ import com.z_mods.atm.client.CameraListClientState;
 import com.z_mods.atm.client.CutsceneListClientState;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourcePackManager;
@@ -69,6 +75,8 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.EGYPTH_ANUBIS, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_BASTET, EgyptNpcRenderer::new);
         EntityRendererRegistry.register(ModEntities.EGYPTH_HORUS, EgyptNpcRenderer::new);
+        BuiltinItemRendererRegistry.INSTANCE.register(ModItems.PRINTED_PHOTO, PrintedPhotoRenderer.INSTANCE);
+        BlockEntityRendererFactories.register(ModBlockEntities.PHOTO_WALL, PhotoWallBlockEntityRenderer::new);
         for (var entry : ModEntities.HORROR_TYPES.entrySet()) {
             EntityRendererRegistry.register(entry.getValue(), HorrorRenderer::new);
         }

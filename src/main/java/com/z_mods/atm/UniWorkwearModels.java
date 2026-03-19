@@ -32,6 +32,7 @@ import com.z_mods.atm.network.SyncPlayerVisibilityPayload;
 import com.z_mods.atm.command.DespawnCommand;
 import com.z_mods.atm.collect.CollectibleAutoPickupManager;
 import com.z_mods.atm.init.ModArmors;
+import com.z_mods.atm.init.ModBlockEntities;
 import com.z_mods.atm.init.ModBlocks;
 import com.z_mods.atm.init.ModItemGroup;
 import com.z_mods.atm.init.ModBlockGroup;
@@ -126,6 +127,7 @@ public class UniWorkwearModels implements ModInitializer {
 
         ModArmors.init();
         ModBlocks.init();
+        ModBlockEntities.init();
         ModEntities.init();
         ModItems.init();
         ModBlockGroup.init();
