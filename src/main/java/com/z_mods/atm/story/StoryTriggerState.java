@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;

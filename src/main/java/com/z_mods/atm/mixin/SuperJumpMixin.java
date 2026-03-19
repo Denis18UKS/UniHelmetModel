@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
@@ -36,26 +36,26 @@ public class SuperJumpMixin {
     private void onTick(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity)(Object)this;
         
-        // Проверяем, что это игрок
+        // РџСЂРѕРІРµСЂСЏРµРј, С‡С‚Рѕ СЌС‚Рѕ РёРіСЂРѕРє
         if (!(entity instanceof PlayerEntity player)) return;
         
         World world = player.getEntityWorld();
         if (world.isClient) return;
         
-        // Проверяем, надета ли прическа
+        // РџСЂРѕРІРµСЂСЏРµРј, РЅР°РґРµС‚Р° Р»Рё РїСЂРёС‡РµСЃРєР°
         ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
         if (!(helmet.getItem() instanceof SuperMarioHairItem)) return;
         
-        // Получаем NBT
+        // РџРѕР»СѓС‡Р°РµРј NBT
         NbtComponent component = helmet.get(DataComponentTypes.CUSTOM_DATA);
         if (component == null) return;
         
         NbtCompound nbt = component.copyNbt();
         
-        // Проверяем, активен ли суперпрыжок
+        // РџСЂРѕРІРµСЂСЏРµРј, Р°РєС‚РёРІРµРЅ Р»Рё СЃСѓРїРµСЂРїСЂС‹Р¶РѕРє
         if (!nbt.getBoolean(SUPER_JUMP_ACTIVE_KEY)) return;
         
-        // Защита от урона при падении
+        // Р—Р°С‰РёС‚Р° РѕС‚ СѓСЂРѕРЅР° РїСЂРё РїР°РґРµРЅРёРё
         player.fallDistance = 0;
 
         // Mario-like bump: if the player hits a block while going up, bounce down.
@@ -76,9 +76,9 @@ public class SuperJumpMixin {
             }
         }
         
-        // Проверяем приземление
+        // РџСЂРѕРІРµСЂСЏРµРј РїСЂРёР·РµРјР»РµРЅРёРµ
         if (player.isOnGround()) {
-            // Ищем мобов под игроком
+            // РС‰РµРј РјРѕР±РѕРІ РїРѕРґ РёРіСЂРѕРєРѕРј
             Box box = player.getBoundingBox().expand(0.5).offset(0, -0.5, 0);
             List<MobEntity> mobs = world.getEntitiesByClass(
                 MobEntity.class,
@@ -86,13 +86,13 @@ public class SuperJumpMixin {
                 mob -> mob.isAlive() && mob.getY() <= player.getY()
             );
             
-            // Если есть мобы и падение было значительным
+            // Р•СЃР»Рё РµСЃС‚СЊ РјРѕР±С‹ Рё РїР°РґРµРЅРёРµ Р±С‹Р»Рѕ Р·РЅР°С‡РёС‚РµР»СЊРЅС‹Рј
             if (!mobs.isEmpty() && player.fallDistance > 0.5) {
                 for (MobEntity mob : mobs) {
-                    // Убиваем моба
+                    // РЈР±РёРІР°РµРј РјРѕР±Р°
                     mob.kill();
                     
-                    // Эффекты
+                    // Р­С„С„РµРєС‚С‹
                     world.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
                             SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1.0F, 1.0F);
                     
@@ -104,11 +104,11 @@ public class SuperJumpMixin {
                         );
                     }
                     
-                    player.sendMessage(Text.literal("§a💥 СУПЕРПРЫЖОК УБИЛ МОБА!"), true);
+                    player.sendMessage(Text.literal("В§aрџ’Ґ РЎРЈРџР•Р РџР Р«Р–РћРљ РЈР‘РР› РњРћР‘Рђ!"), true);
                 }
             }
             
-            // Снимаем флаг суперпрыжка
+            // РЎРЅРёРјР°РµРј С„Р»Р°Рі СЃСѓРїРµСЂРїСЂС‹Р¶РєР°
             nbt.remove(SUPER_JUMP_ACTIVE_KEY);
             helmet.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         }

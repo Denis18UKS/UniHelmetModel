@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryTeleportFadeState;
+import com.z_mods.atm.network.StartTransitionPayload;
+import com.z_mods.atm.story.StoryTeleportFadeState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.server.network.ServerPlayerEntity;

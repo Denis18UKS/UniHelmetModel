@@ -1,11 +1,11 @@
-package com.dvsh_mods.uni_workwear_models.init;
+package com.z_mods.atm.init;
 
-import com.dvsh_mods.uni_workwear_models.entities.AkumaEntity;
-import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
-import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
-import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
-import com.dvsh_mods.uni_workwear_models.entities.HorrorEntity;
+import com.z_mods.atm.entities.AkumaEntity;
+import com.z_mods.atm.entities.EgyptNpcEntity;
+import com.z_mods.atm.entities.ScarabeyEntity;
+import com.z_mods.atm.entities.SgDollEntity;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
+import com.z_mods.atm.entities.HorrorEntity;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
@@ -20,7 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public class ModEntities {
 

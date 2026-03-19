@@ -1,9 +1,9 @@
-package com.dvsh_mods.uni_workwear_models.client.sonic;
+package com.z_mods.atm.client.sonic;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.GorgonaHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.RickHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.item.GorgonaHairItem;
+import com.z_mods.atm.armor.item.RickHairItem;
+import com.z_mods.atm.armor.item.SonicHairItem;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -12,11 +12,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 public final class SonicHudRenderer {
-    private static final Identifier RINGS_BG = Identifier.of("uni_workwear_models", "textures/gui/gui_rings.png");
-    private static final Identifier RING_ICON = Identifier.of("uni_workwear_models", "textures/gui/sonic_gui.png");
-    private static final Identifier GORGONA_FRAME = Identifier.of("uni_workwear_models", "textures/gui/golddust_frame.png");
-    private static final Identifier MARIO_FRAME = Identifier.of("uni_workwear_models", "textures/gui/mario_gui.png");
-    private static final Identifier RICK_FRAME = Identifier.of("uni_workwear_models", "textures/gui/reaktivi_balans.png");
+    private static final Identifier RINGS_BG = Identifier.of("atm", "textures/gui/gui_rings.png");
+    private static final Identifier RING_ICON = Identifier.of("atm", "textures/gui/sonic_gui.png");
+    private static final Identifier GORGONA_FRAME = Identifier.of("atm", "textures/gui/golddust_frame.png");
+    private static final Identifier MARIO_FRAME = Identifier.of("atm", "textures/gui/mario_gui.png");
+    private static final Identifier RICK_FRAME = Identifier.of("atm", "textures/gui/reaktivi_balans.png");
 
     private static final int MARGIN_X = 12;
     private static final int MARGIN_Y = 12;

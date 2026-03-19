@@ -1,10 +1,10 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
-import com.dvsh_mods.uni_workwear_models.init.ModEntities;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
-import com.dvsh_mods.uni_workwear_models.network.BossFightStatePayload;
+import com.z_mods.atm.command.RoleCommand;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
+import com.z_mods.atm.init.ModEntities;
+import com.z_mods.atm.init.ModItems;
+import com.z_mods.atm.network.BossFightStatePayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -75,7 +75,7 @@ public final class BossFightRuntime {
 
         StorySteveNpcEntity fred = findFred(world);
         if (fred == null) {
-            source.sendMessage(Text.literal("§c[Boss] Сначала заспавни Fred (entity fred)."));
+            source.sendMessage(Text.literal("В§c[Boss] РЎРЅР°С‡Р°Р»Р° Р·Р°СЃРїР°РІРЅРё Fred (entity fred)."));
             return;
         }
 
@@ -104,7 +104,7 @@ public final class BossFightRuntime {
         active.participants.addAll(participants.stream().map(ServerPlayerEntity::getUuid).toList());
 
         sendBossbar(world, participants, true, 1.0f, 1, MAX_STAGES);
-        source.sendMessage(Text.literal("§a[Boss] Битва началась."));
+        source.sendMessage(Text.literal("В§a[Boss] Р‘РёС‚РІР° РЅР°С‡Р°Р»Р°СЃСЊ."));
     }
 
     public static void stop(ServerWorld world, boolean victory) {
@@ -233,18 +233,18 @@ public final class BossFightRuntime {
         if (stage != active.stage) {
             active.stage = stage;
             if (stage == 2 && !active.phaseTwoSent) {
-                queueChat(world, 0, "Тикки", 0xFFCC66, "Юни, у героев всегда под рукой то, что им нужно!");
-                queueChat(world, 40, "Плагг", 0xBBAAFF, "Фикс… приготовься взять что-то… потяжелее.");
+                queueChat(world, 0, "РўРёРєРєРё", 0xFFCC66, "Р®РЅРё, Сѓ РіРµСЂРѕРµРІ РІСЃРµРіРґР° РїРѕРґ СЂСѓРєРѕР№ С‚Рѕ, С‡С‚Рѕ РёРј РЅСѓР¶РЅРѕ!");
+                queueChat(world, 40, "РџР»Р°РіРі", 0xBBAAFF, "Р¤РёРєСЃвЂ¦ РїСЂРёРіРѕС‚РѕРІСЊСЃСЏ РІР·СЏС‚СЊ С‡С‚Рѕ-С‚РѕвЂ¦ РїРѕС‚СЏР¶РµР»РµРµ.");
                 active.phaseTwoSent = true;
             } else if (stage == 3 && !active.phaseThreeSent) {
                 giveWeapons(participants);
-                queueChat(world, 0, "Тикки", 0xFFCC66, "Останови зло, когда оно выходит из-под контроля!");
-                queueChat(world, 40, "Юни", 0xFFFFFF, "Супершанс!");
+                queueChat(world, 0, "РўРёРєРєРё", 0xFFCC66, "РћСЃС‚Р°РЅРѕРІРё Р·Р»Рѕ, РєРѕРіРґР° РѕРЅРѕ РІС‹С…РѕРґРёС‚ РёР·-РїРѕРґ РєРѕРЅС‚СЂРѕР»СЏ!");
+                queueChat(world, 40, "Р®РЅРё", 0xFFFFFF, "РЎСѓРїРµСЂС€Р°РЅСЃ!");
                 stunBoss(fred, 40);
                 active.phaseThreeSent = true;
             } else if (stage == 4 && !active.phaseFourSent) {
-                queueChat(world, 0, "Плагг", 0xBBAAFF, "Можешь смело разносить его защиту. Только не переусердствуй, котик.");
-                queueChat(world, 40, "Фикс", 0xFFFFFF, "Катаклизм!");
+                queueChat(world, 0, "РџР»Р°РіРі", 0xBBAAFF, "РњРѕР¶РµС€СЊ СЃРјРµР»Рѕ СЂР°Р·РЅРѕСЃРёС‚СЊ РµРіРѕ Р·Р°С‰РёС‚Сѓ. РўРѕР»СЊРєРѕ РЅРµ РїРµСЂРµСѓСЃРµСЂРґСЃС‚РІСѓР№, РєРѕС‚РёРє.");
+                queueChat(world, 40, "Р¤РёРєСЃ", 0xFFFFFF, "РљР°С‚Р°РєР»РёР·Рј!");
                 heavyStrike(fred);
                 active.phaseFourSent = true;
             }
@@ -267,7 +267,7 @@ public final class BossFightRuntime {
         fred.setAiDisabled(true);
 
         spawnAkuma(world, fred.getPos());
-        sendChat(world, "Юни", 0xFFFFFF, "Лети, маленькая бабочка! Больше ты не будешь творить зло!");
+        sendChat(world, "Р®РЅРё", 0xFFFFFF, "Р›РµС‚Рё, РјР°Р»РµРЅСЊРєР°СЏ Р±Р°Р±РѕС‡РєР°! Р‘РѕР»СЊС€Рµ С‚С‹ РЅРµ Р±СѓРґРµС€СЊ С‚РІРѕСЂРёС‚СЊ Р·Р»Рѕ!");
 
         for (ServerPlayerEntity player : participants) {
             player.teleport(world, SALON_X, SALON_Y, SALON_Z, SALON_YAW, SALON_PITCH);
@@ -290,11 +290,11 @@ public final class BossFightRuntime {
 
     private static void setupDialogIntro(ServerWorld world) {
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Тикки", 0xFFCC66,
-                "Юни, если Фред разрушит что-то важное — я могу вернуть это обратно.", 0);
-        CutsceneDirector.addButton("Тикки", 0xFFCC66, "Не давай ему преимущества!");
-        CutsceneDirector.addButton("Плагг", 0xBBAAFF, "Фикс, ломай всё, что мешает.");
-        CutsceneDirector.addButton("Плагг", 0xBBAAFF, "Сломай его оборону и покажи, кто тут настоящий кот!");
+        CutsceneDirector.addAuto("РўРёРєРєРё", 0xFFCC66,
+                "Р®РЅРё, РµСЃР»Рё Р¤СЂРµРґ СЂР°Р·СЂСѓС€РёС‚ С‡С‚Рѕ-С‚Рѕ РІР°Р¶РЅРѕРµ вЂ” СЏ РјРѕРіСѓ РІРµСЂРЅСѓС‚СЊ СЌС‚Рѕ РѕР±СЂР°С‚РЅРѕ.", 0);
+        CutsceneDirector.addButton("РўРёРєРєРё", 0xFFCC66, "РќРµ РґР°РІР°Р№ РµРјСѓ РїСЂРµРёРјСѓС‰РµСЃС‚РІР°!");
+        CutsceneDirector.addButton("РџР»Р°РіРі", 0xBBAAFF, "Р¤РёРєСЃ, Р»РѕРјР°Р№ РІСЃС‘, С‡С‚Рѕ РјРµС€Р°РµС‚.");
+        CutsceneDirector.addButton("РџР»Р°РіРі", 0xBBAAFF, "РЎР»РѕРјР°Р№ РµРіРѕ РѕР±РѕСЂРѕРЅСѓ Рё РїРѕРєР°Р¶Рё, РєС‚Рѕ С‚СѓС‚ РЅР°СЃС‚РѕСЏС‰РёР№ РєРѕС‚!");
         CutsceneDirector.play(world);
     }
 
@@ -437,7 +437,7 @@ public final class BossFightRuntime {
         for (ServerPlayerEntity player : world.getPlayers()) {
             String role = RoleCommand.getPlayerRole(player);
             if (role == null || role.isBlank()) {
-                player.sendMessage(Text.literal("§e[Boss] Роль не установлена. Используй /role set ..."), false);
+                player.sendMessage(Text.literal("В§e[Boss] Р РѕР»СЊ РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°. РСЃРїРѕР»СЊР·СѓР№ /role set ..."), false);
                 continue;
             }
             if ("Unikrol".equalsIgnoreCase(role.trim()) || "F1xPlay".equalsIgnoreCase(role.trim())) {
@@ -445,7 +445,7 @@ public final class BossFightRuntime {
             }
         }
         if (participants.isEmpty()) {
-            source.sendMessage(Text.literal("§c[Boss] Нет игроков с ролями Unikrol/F1xPlay."));
+            source.sendMessage(Text.literal("В§c[Boss] РќРµС‚ РёРіСЂРѕРєРѕРІ СЃ СЂРѕР»СЏРјРё Unikrol/F1xPlay."));
             return List.of();
         }
         if (participants.size() > 2) {

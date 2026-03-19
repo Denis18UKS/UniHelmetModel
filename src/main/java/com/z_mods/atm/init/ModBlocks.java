@@ -1,11 +1,11 @@
-package com.dvsh_mods.uni_workwear_models.init;
+package com.z_mods.atm.init;
 
-import com.dvsh_mods.uni_workwear_models.block.MarioCoinBlock;
-import com.dvsh_mods.uni_workwear_models.block.SonicGravityPlateBlock;
-import com.dvsh_mods.uni_workwear_models.block.SonicLoopTriggerBlock;
-import com.dvsh_mods.uni_workwear_models.block.SonicRingBlock;
-import com.dvsh_mods.uni_workwear_models.block.ZerkaloBlock;
-import com.dvsh_mods.uni_workwear_models.block.ZerkaloShardsBlock;
+import com.z_mods.atm.block.MarioCoinBlock;
+import com.z_mods.atm.block.SonicGravityPlateBlock;
+import com.z_mods.atm.block.SonicLoopTriggerBlock;
+import com.z_mods.atm.block.SonicRingBlock;
+import com.z_mods.atm.block.ZerkaloBlock;
+import com.z_mods.atm.block.ZerkaloShardsBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.item.BlockItem;
@@ -14,11 +14,11 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public class ModBlocks {
 
-    // Р‘Р»РѕРєРё
+    // Р вЂР В»Р С•Р С”Р С‘
     public static Block MARIO_COIN;
     public static Block SONIC_RING;
     public static Block SONIC_GRAVITY_PLATE;

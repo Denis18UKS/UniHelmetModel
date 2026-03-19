@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client.render;
+package com.z_mods.atm.client.render;
 
-import com.dvsh_mods.uni_workwear_models.client.model.EgyptNpcModel;
-import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
+import com.z_mods.atm.client.model.EgyptNpcModel;
+import com.z_mods.atm.entities.EgyptNpcEntity;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 

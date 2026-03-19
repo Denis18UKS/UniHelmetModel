@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
+import com.z_mods.atm.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.server.command.ServerCommandSource;
@@ -23,7 +23,7 @@ public final class CutsceneDirector {
     private static long nextTick = 0L;
     private static boolean initialized = false;
 
-    // By default reaction to "нет" is disabled.
+    // By default reaction to "РЅРµС‚" is disabled.
     private static boolean fredNoDetectionEnabled = false;
 
     private CutsceneDirector() {
@@ -333,7 +333,7 @@ public final class CutsceneDirector {
 
         if ("\u043d\u0435\u0442".equals(text) || "no".equals(text)) {
             if (fredNoDetectionEnabled) {
-                send(world, "Фред", StoryUtils.COLOR_FRED, "Тебя и не спрашивали");
+                send(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўРµР±СЏ Рё РЅРµ СЃРїСЂР°С€РёРІР°Р»Рё");
             }
             return;
         }
@@ -348,13 +348,13 @@ public final class CutsceneDirector {
                 || "unikrol".equalsIgnoreCase(role.trim())
                 || "unikroll".equalsIgnoreCase(role.trim()));
         if (!isUnikrol) {
-            send(world, "Фред", StoryUtils.COLOR_FRED, "Ответ \"да\" может дать только Юни");
+            send(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РћС‚РІРµС‚ \"РґР°\" РјРѕР¶РµС‚ РґР°С‚СЊ С‚РѕР»СЊРєРѕ Р®РЅРё");
             return;
         }
 
         if (index + 1 >= STEPS.size()) {
             waitingChat = false;
-            send(world, "System", 0xFFAA00, "После CHAT-фразы нет следующей реплики. Добавь фразу после этого шага.");
+            send(world, "System", 0xFFAA00, "РџРѕСЃР»Рµ CHAT-С„СЂР°Р·С‹ РЅРµС‚ СЃР»РµРґСѓСЋС‰РµР№ СЂРµРїР»РёРєРё. Р”РѕР±Р°РІСЊ С„СЂР°Р·Сѓ РїРѕСЃР»Рµ СЌС‚РѕРіРѕ С€Р°РіР°.");
             stop();
             return;
         }

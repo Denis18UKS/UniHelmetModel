@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.armor.keybind;
+package com.z_mods.atm.armor.keybind;
 
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
@@ -11,17 +11,17 @@ public class KeyBindings {
     
     public static void register() {
         superJumpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.uni_workwear_models.super_jump",
+            "key.atm.super_jump",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_G,
-            "category.uni_workwear_models.armor"
+            "category.atm.armor"
         ));
 
         storyNextKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.uni_workwear_models.story_next",
+            "key.atm.story_next",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_ENTER,
-            "category.uni_workwear_models.armor"
+            "category.atm.armor"
         ));
     }
 }

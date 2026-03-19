@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
-import com.dvsh_mods.uni_workwear_models.item.PhotoCameraItem;
+import com.z_mods.atm.UniWorkwearModels;
+import com.z_mods.atm.item.PhotoCameraItem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -79,7 +79,7 @@ public class PhotoCameraScreen extends Screen {
             context.drawTexture(textureId, x, y, 0, 0, panelWidth, panelHeight, panelWidth, panelHeight);
         } else {
             context.fill(x, y, x + panelWidth, y + panelHeight, 0xFF202020);
-            context.drawCenteredTextWithShadow(textRenderer, "Фото повреждено", this.width / 2, this.height / 2 - 4, 0xFFFFFF);
+            context.drawCenteredTextWithShadow(textRenderer, "Р¤РѕС‚Рѕ РїРѕРІСЂРµР¶РґРµРЅРѕ", this.width / 2, this.height / 2 - 4, 0xFFFFFF);
         }
         context.drawCenteredTextWithShadow(textRenderer, "ESC / click: close", this.width / 2, y + panelHeight + 12, 0xD0D0D0);
     }

@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.block;
+package com.z_mods.atm.block;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -18,7 +18,7 @@ public class MarioCoinBlock extends Block {
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient) {
-            player.sendMessage(Text.literal("§eВы коснулись монетки Марио!"), true);
+            player.sendMessage(Text.literal("В§eР’С‹ РєРѕСЃРЅСѓР»РёСЃСЊ РјРѕРЅРµС‚РєРё РњР°СЂРёРѕ!"), true);
         }
         return ActionResult.SUCCESS;
     }

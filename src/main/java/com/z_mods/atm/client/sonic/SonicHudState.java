@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.client.sonic;
+package com.z_mods.atm.client.sonic;
 
 public final class SonicHudState {
     private static int personalRings = 0;

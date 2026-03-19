@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.SyncPlayerVisibilityPayload;
+import com.z_mods.atm.network.SyncPlayerVisibilityPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;

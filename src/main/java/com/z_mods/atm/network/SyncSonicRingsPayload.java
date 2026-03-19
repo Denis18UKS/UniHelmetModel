@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.network;
+package com.z_mods.atm.network;
 
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -15,7 +15,7 @@ public record SyncSonicRingsPayload(
         int gorgonaDust
 ) implements CustomPayload {
     public static final CustomPayload.Id<SyncSonicRingsPayload> ID =
-            new CustomPayload.Id<>(Identifier.of("uni_workwear_models", "sync_sonic_rings"));
+            new CustomPayload.Id<>(Identifier.of("atm", "sync_sonic_rings"));
 
     public static final PacketCodec<PacketByteBuf, SyncSonicRingsPayload> CODEC = PacketCodec.of(
             (value, buf) -> {

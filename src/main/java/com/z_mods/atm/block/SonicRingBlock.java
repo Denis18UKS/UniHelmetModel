@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.block;
+package com.z_mods.atm.block;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
-import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
+import com.z_mods.atm.armor.item.SonicHairItem;
+import com.z_mods.atm.sonic.SonicRingProgressManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -48,7 +48,7 @@ public class SonicRingBlock extends Block {
         }
 
         if (!(player.getInventory().getArmorStack(3).getItem() instanceof SonicHairItem)) {
-            player.sendMessage(Text.literal("§eНаденьте причёску Соника, чтобы собирать кольца."), true);
+            player.sendMessage(Text.literal("В§eРќР°РґРµРЅСЊС‚Рµ РїСЂРёС‡С‘СЃРєСѓ РЎРѕРЅРёРєР°, С‡С‚РѕР±С‹ СЃРѕР±РёСЂР°С‚СЊ РєРѕР»СЊС†Р°."), true);
             return;
         }
 

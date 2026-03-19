@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.network;
+package com.z_mods.atm.network;
 
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
@@ -6,7 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.util.Identifier;
 
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public record SubmitCameraAdjustPayload(int entityId,
                                         double dx,

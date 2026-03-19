@@ -1,50 +1,50 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.client.render.AkumaRenderer;
-import com.dvsh_mods.uni_workwear_models.client.render.EgyptNpcRenderer;
-import com.dvsh_mods.uni_workwear_models.client.render.HorrorRenderer;
-import com.dvsh_mods.uni_workwear_models.client.render.StorySteveNpcRenderer;
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.keybind.KeyBindings;
-import com.dvsh_mods.uni_workwear_models.client.render.ScarabeyRenderer;
-import com.dvsh_mods.uni_workwear_models.client.render.SgDollRenderer;
-import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudRenderer;
-import com.dvsh_mods.uni_workwear_models.client.sonic.SonicHudState;
-import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
-import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseClientState;
-import com.dvsh_mods.uni_workwear_models.client.ring.RingCourseHudRenderer;
-import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
-import com.dvsh_mods.uni_workwear_models.client.BossFightHudState;
-import com.dvsh_mods.uni_workwear_models.client.BossFightHudRenderer;
-import com.dvsh_mods.uni_workwear_models.init.ModEntities;
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncPlayerVisibilityPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
-import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
-import com.dvsh_mods.uni_workwear_models.network.RingCourseStatePayload;
-import com.dvsh_mods.uni_workwear_models.network.BossFightStatePayload;
-import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
-import com.dvsh_mods.uni_workwear_models.network.CutsceneListPayload;
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
-import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
-import com.dvsh_mods.uni_workwear_models.init.ModScreens;
-import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
-import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
-import com.dvsh_mods.uni_workwear_models.client.CameraListClientState;
-import com.dvsh_mods.uni_workwear_models.client.CutsceneListClientState;
+import com.z_mods.atm.client.render.AkumaRenderer;
+import com.z_mods.atm.client.render.EgyptNpcRenderer;
+import com.z_mods.atm.client.render.HorrorRenderer;
+import com.z_mods.atm.client.render.StorySteveNpcRenderer;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.item.TanosHairItem;
+import com.z_mods.atm.armor.keybind.KeyBindings;
+import com.z_mods.atm.client.render.ScarabeyRenderer;
+import com.z_mods.atm.client.render.SgDollRenderer;
+import com.z_mods.atm.client.sonic.SonicHudRenderer;
+import com.z_mods.atm.client.sonic.SonicHudState;
+import com.z_mods.atm.client.sonic.SonicSurfaceClientState;
+import com.z_mods.atm.client.ring.RingCourseClientState;
+import com.z_mods.atm.client.ring.RingCourseHudRenderer;
+import com.z_mods.atm.client.PlayerVisibilityClientState;
+import com.z_mods.atm.client.BossFightHudState;
+import com.z_mods.atm.client.BossFightHudRenderer;
+import com.z_mods.atm.init.ModEntities;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.network.StoryNextPayload;
+import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
+import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
+import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.network.SuperJumpPayload;
+import com.z_mods.atm.network.SyncRolePayload;
+import com.z_mods.atm.network.SyncSkinPayload;
+import com.z_mods.atm.network.SyncSonicRingsPayload;
+import com.z_mods.atm.network.SyncPlayerVisibilityPayload;
+import com.z_mods.atm.network.SyncLoopCurvePayload;
+import com.z_mods.atm.network.SyncCurveDebugPayload;
+import com.z_mods.atm.network.ShowStartGameScreenPayload;
+import com.z_mods.atm.network.StartOverlayChatPayload;
+import com.z_mods.atm.network.StartTransitionPayload;
+import com.z_mods.atm.network.RingCourseStatePayload;
+import com.z_mods.atm.network.BossFightStatePayload;
+import com.z_mods.atm.network.CameraListPayload;
+import com.z_mods.atm.network.CutsceneListPayload;
+import com.z_mods.atm.skin.SkinManager;
+import com.z_mods.atm.util.RoleStorage;
+import com.z_mods.atm.init.ModScreens;
+import com.z_mods.atm.network.MarioPackPayload;
+import com.z_mods.atm.UniWorkwearModels;
+import com.z_mods.atm.client.CameraListClientState;
+import com.z_mods.atm.client.CutsceneListClientState;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -61,7 +61,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        System.out.println("UniWorkwearModelsClient РёРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°РЅ");
+        System.out.println("UniWorkwearModelsClient Р С‘Р Р…Р С‘РЎвЂ Р С‘Р В°Р В»Р С‘Р В·Р С‘РЎР‚Р С•Р Р†Р В°Р Р…");
 
         EntityRendererRegistry.register(ModEntities.SCARABEY, ScarabeyRenderer::new);
         EntityRendererRegistry.register(ModEntities.SG_DOLL, SgDollRenderer::new);
@@ -118,7 +118,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         });
 
         ClientPlayNetworking.registerGlobalReceiver(SyncCurveDebugPayload.ID, (payload, context) -> {
-            context.client().execute(() -> com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer
+            context.client().execute(() -> com.z_mods.atm.client.sonic.LoopCurveDebugRenderer
                     .updateData(payload.data()));
         });
 
@@ -248,7 +248,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         KeyBindings.register();
 
-        // РћР±СЂР°Р±РѕС‚С‡РёРє РЅР°Р¶Р°С‚РёСЏ СѓРЅРёРІРµСЂСЃР°Р»СЊРЅРѕР№ РєР»Р°РІРёС€Рё СЃРїРѕСЃРѕР±РЅРѕСЃС‚Рё (G)
+        // Р С›Р В±РЎР‚Р В°Р В±Р С•РЎвЂљРЎвЂЎР С‘Р С” Р Р…Р В°Р В¶Р В°РЎвЂљР С‘РЎРЏ РЎС“Р Р…Р С‘Р Р†Р ВµРЎР‚РЎРѓР В°Р В»РЎРЉР Р…Р С•Р в„– Р С”Р В»Р В°Р Р†Р С‘РЎв‚¬Р С‘ РЎРѓР С—Р С•РЎРѓР С•Р В±Р Р…Р С•РЎРѓРЎвЂљР С‘ (G)
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
             StartTransitionClientState.tick();
@@ -262,19 +262,19 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                 PlayerEntity player = client.player;
                 ItemStack helmet = player.getEquippedStack(EquipmentSlot.HEAD);
 
-                // РџСЂРѕРІРµСЂСЏРµРј, РЅР°РґРµС‚Р° Р»Рё РЅСѓР¶РЅР°СЏ РїСЂРёС‡РµСЃРєР°
+                // Р СџРЎР‚Р С•Р Р†Р ВµРЎР‚РЎРЏР ВµР С, Р Р…Р В°Р Т‘Р ВµРЎвЂљР В° Р В»Р С‘ Р Р…РЎС“Р В¶Р Р…Р В°РЎРЏ Р С—РЎР‚Р С‘РЎвЂЎР ВµРЎРѓР С”Р В°
                 boolean isMario = helmet.getItem() instanceof SuperMarioHairItem;
                 boolean isThanos = helmet.getItem() instanceof TanosHairItem;
 
                 if (isMario || isThanos) {
-                    // РћС‚РїСЂР°РІР»СЏРµРј РїР°РєРµС‚ РЅР° СЃРµСЂРІРµСЂ (SuperJumpPayload С‚РµРїРµСЂСЊ СЂР°Р±РѕС‚Р°РµС‚ РєР°Рє РѕР±С‰РёР№ РїР°РєРµС‚
-                    // СЃРїРѕСЃРѕР±РЅРѕСЃС‚РµР№)
+                    // Р С›РЎвЂљР С—РЎР‚Р В°Р Р†Р В»РЎРЏР ВµР С Р С—Р В°Р С”Р ВµРЎвЂљ Р Р…Р В° РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚ (SuperJumpPayload РЎвЂљР ВµР С—Р ВµРЎР‚РЎРЉ РЎР‚Р В°Р В±Р С•РЎвЂљР В°Р ВµРЎвЂљ Р С”Р В°Р С” Р С•Р В±РЎвЂ°Р С‘Р в„– Р С—Р В°Р С”Р ВµРЎвЂљ
+                    // РЎРѓР С—Р С•РЎРѓР С•Р В±Р Р…Р С•РЎРѓРЎвЂљР ВµР в„–)
                     if (ClientPlayNetworking.canSend(SuperJumpPayload.ID)) {
                         ClientPlayNetworking.send(new SuperJumpPayload());
                     }
                 } else {
                     player.sendMessage(
-                            Text.literal("В§cРќР°РґРµРЅСЊС‚Рµ РїСЂРёС‡С‘СЃРєСѓ РњР°СЂРёРѕ РёР»Рё РўР°РЅРѕСЃР° РґР»СЏ РёСЃРїРѕР»СЊР·РѕРІР°РЅРёСЏ СЃРїРѕСЃРѕР±РЅРѕСЃС‚Рё!"), true);
+                            Text.literal("Р’В§cР СњР В°Р Т‘Р ВµР Р…РЎРЉРЎвЂљР Вµ Р С—РЎР‚Р С‘РЎвЂЎРЎвЂРЎРѓР С”РЎС“ Р СљР В°РЎР‚Р С‘Р С• Р С‘Р В»Р С‘ Р СћР В°Р Р…Р С•РЎРѓР В° Р Т‘Р В»РЎРЏ Р С‘РЎРѓР С—Р С•Р В»РЎРЉР В·Р С•Р Р†Р В°Р Р…Р С‘РЎРЏ РЎРѓР С—Р С•РЎРѓР С•Р В±Р Р…Р С•РЎРѓРЎвЂљР С‘!"), true);
                 }
             }
 
@@ -290,6 +290,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         SonicHudRenderer.register();
         RingCourseHudRenderer.register();
         BossFightHudRenderer.register();
-        com.dvsh_mods.uni_workwear_models.client.sonic.LoopCurveDebugRenderer.register();
+        com.z_mods.atm.client.sonic.LoopCurveDebugRenderer.register();
     }
 }

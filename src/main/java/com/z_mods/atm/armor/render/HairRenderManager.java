@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.armor.render;
+package com.z_mods.atm.armor.render;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.*;
-import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
+import com.z_mods.atm.armor.item.*;
+import com.z_mods.atm.util.RoleStorage;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -13,10 +13,10 @@ import java.util.UUID;
 
 public class HairRenderManager {
     
-    // Кэш рендереров для разных комбинаций
+    // РљСЌС€ СЂРµРЅРґРµСЂРµСЂРѕРІ РґР»СЏ СЂР°Р·РЅС‹С… РєРѕРјР±РёРЅР°С†РёР№
     private static final Map<String, GeoArmorRenderer<?>> RENDERER_CACHE = new HashMap<>();
     
-    // Получаем правильный рендерер для прически в зависимости от роли игрока
+    // РџРѕР»СѓС‡Р°РµРј РїСЂР°РІРёР»СЊРЅС‹Р№ СЂРµРЅРґРµСЂРµСЂ РґР»СЏ РїСЂРёС‡РµСЃРєРё РІ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РѕС‚ СЂРѕР»Рё РёРіСЂРѕРєР°
     public static GeoArmorRenderer<?> getRendererForHair(ItemStack stack, AbstractClientPlayerEntity player) {
         if (stack.isEmpty()) return null;
         
@@ -28,12 +28,12 @@ public class HairRenderManager {
         
         String cacheKey = item.getClass().getName() + "_" + role;
         
-        // Проверяем кэш
+        // РџСЂРѕРІРµСЂСЏРµРј РєСЌС€
         if (RENDERER_CACHE.containsKey(cacheKey)) {
             return RENDERER_CACHE.get(cacheKey);
         }
         
-        // Создаем нужный рендерер в зависимости от роли
+        // РЎРѕР·РґР°РµРј РЅСѓР¶РЅС‹Р№ СЂРµРЅРґРµСЂРµСЂ РІ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё РѕС‚ СЂРѕР»Рё
         GeoArmorRenderer<?> renderer = createRendererForRole(item, role);
         
         if (renderer != null) {
@@ -50,17 +50,17 @@ public class HairRenderManager {
             } else if (item instanceof SuperMarioHairItem) {
                 return new SuperMarioHairFixArmorRenderer();
             }
-            // Добавьте другие прически для роли F1xPlay
+            // Р”РѕР±Р°РІСЊС‚Рµ РґСЂСѓРіРёРµ РїСЂРёС‡РµСЃРєРё РґР»СЏ СЂРѕР»Рё F1xPlay
         } else if ("Unikrol".equals(role)) {
             if (item instanceof RickHairItem) {
                 return new RickHairUniArmorRenderer();
             } else if (item instanceof SuperMarioHairItem) {
                 return new SuperMarioHairUniArmorRenderer();
             }
-            // Добавьте другие прически для роли Unikrol
+            // Р”РѕР±Р°РІСЊС‚Рµ РґСЂСѓРіРёРµ РїСЂРёС‡РµСЃРєРё РґР»СЏ СЂРѕР»Рё Unikrol
         }
         
-        // Возвращаем стандартный рендерер, если нет специального
+        // Р’РѕР·РІСЂР°С‰Р°РµРј СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ СЂРµРЅРґРµСЂРµСЂ, РµСЃР»Рё РЅРµС‚ СЃРїРµС†РёР°Р»СЊРЅРѕРіРѕ
         return getDefaultRenderer(item);
     }
     

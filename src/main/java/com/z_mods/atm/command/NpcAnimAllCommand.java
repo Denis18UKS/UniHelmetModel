@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.story.StoryAppliedAnimationState;
-import com.dvsh_mods.uni_workwear_models.story.StoryAnimationBinding;
+import com.z_mods.atm.story.StoryAppliedAnimationState;
+import com.z_mods.atm.story.StoryAnimationBinding;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.command.CommandRegistryAccess;

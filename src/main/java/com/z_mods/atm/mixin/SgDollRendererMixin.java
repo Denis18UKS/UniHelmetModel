@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
+import com.z_mods.atm.entities.SgDollEntity;
 import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,9 +13,9 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class SgDollRendererMixin {
 
     private static final Identifier GREEN_EYES_TEXTURE =
-            Identifier.of("uni_workwear_models", "textures/entity/sg_doll_greeneyes.png");
+            Identifier.of("atm", "textures/entity/sg_doll_greeneyes.png");
     private static final Identifier RED_EYES_TEXTURE =
-            Identifier.of("uni_workwear_models", "textures/entity/sg_doll_redeyes.png");
+            Identifier.of("atm", "textures/entity/sg_doll_redeyes.png");
 
     @Inject(method = "getTextureLocation", at = @At("RETURN"), cancellable = true, remap = false)
     private void uniworkwear$swapDollEyes(GeoAnimatable animatable, CallbackInfoReturnable<Identifier> cir) {

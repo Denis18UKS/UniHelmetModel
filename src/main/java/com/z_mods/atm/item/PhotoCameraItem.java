@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.item;
+package com.z_mods.atm.item;
 
-import com.dvsh_mods.uni_workwear_models.client.PhotoCameraScreen;
+import com.z_mods.atm.client.PhotoCameraScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -31,7 +31,7 @@ public class PhotoCameraItem extends Item {
         ItemStack stack = user.getStackInHand(hand);
         if (!hasPhoto(stack)) {
             if (world.isClient()) {
-                user.sendMessage(Text.literal("§e[Camera] Сначала сделай снимок на G."), true);
+                user.sendMessage(Text.literal("В§e[Camera] РЎРЅР°С‡Р°Р»Р° СЃРґРµР»Р°Р№ СЃРЅРёРјРѕРє РЅР° G."), true);
             }
             return TypedActionResult.success(stack, world.isClient());
         }
@@ -48,9 +48,9 @@ public class PhotoCameraItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         if (hasPhoto(stack)) {
-            tooltip.add(Text.literal("§7ПКМ: открыть фото"));
+            tooltip.add(Text.literal("В§7РџРљРњ: РѕС‚РєСЂС‹С‚СЊ С„РѕС‚Рѕ"));
         } else {
-            tooltip.add(Text.literal("§7G: сделать снимок"));
+            tooltip.add(Text.literal("В§7G: СЃРґРµР»Р°С‚СЊ СЃРЅРёРјРѕРє"));
         }
     }
 

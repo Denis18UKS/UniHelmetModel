@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
+import com.z_mods.atm.sonic.SonicRingProgressManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;

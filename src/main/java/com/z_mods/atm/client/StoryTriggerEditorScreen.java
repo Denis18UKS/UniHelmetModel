@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
+import com.z_mods.atm.network.SubmitStoryTriggerEditorPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -171,7 +171,7 @@ public class StoryTriggerEditorScreen extends Screen {
         ));
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player != null) {
-            client.player.sendMessage(Text.literal("§a[TriggerTool] Удаление отправлено: §f" + last.name), true);
+            client.player.sendMessage(Text.literal("В§a[TriggerTool] РЈРґР°Р»РµРЅРёРµ РѕС‚РїСЂР°РІР»РµРЅРѕ: В§f" + last.name), true);
         }
         close();
     }

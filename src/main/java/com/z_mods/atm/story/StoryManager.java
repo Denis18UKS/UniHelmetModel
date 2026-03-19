@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -27,8 +27,8 @@ public class StoryManager {
     private static final double[] SONIC_POS = { 0, 0, 0, 0, 0 };
     private static final double[] GORGON_POS = { -2253.38, -39.00, -300.50, -821.25, -6.15 };
     private static final double[] MARIO_POS = { -177.61, -60.00, 43.51, -359.25, 0.90 };
-    private static final double[] RICK_POS = { 0, 0, 0, 0, 0 }; // TODO: Лаборатория (Безумный Рик)
-    private static final double[] THANOS_POS = { 0, 0, 0, 0, 0 }; // TODO: Танос
+    private static final double[] RICK_POS = { 0, 0, 0, 0, 0 }; // TODO: Р›Р°Р±РѕСЂР°С‚РѕСЂРёСЏ (Р‘РµР·СѓРјРЅС‹Р№ Р РёРє)
+    private static final double[] THANOS_POS = { 0, 0, 0, 0, 0 }; // TODO: РўР°РЅРѕСЃ
     private static final double[] ARENA_POS = { 277.88, -40.00, 2996.45, -452.70, 90.00 };
 
     private static final Box SALON_ENTRANCE_TRIGGER = new Box(160, -42, 135, 175, -38, 145);
@@ -69,12 +69,12 @@ public class StoryManager {
                 }
 
                 if (stageTimer == 40)
-                    StoryUtils.broadcast(world, "Рекламщик", StoryUtils.COLOR_ADMAN, "Внимание-внимание!");
+                    StoryUtils.broadcast(world, "Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "Р’РЅРёРјР°РЅРёРµ-РІРЅРёРјР°РЅРёРµ!");
                 if (stageTimer == 80)
-                    StoryUtils.broadcast(world, "Рекламщик", StoryUtils.COLOR_ADMAN, "Самый крутой салон красоты...");
+                    StoryUtils.broadcast(world, "Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РЎР°РјС‹Р№ РєСЂСѓС‚РѕР№ СЃР°Р»РѕРЅ РєСЂР°СЃРѕС‚С‹...");
                 if (stageTimer == 120)
-                    StoryUtils.broadcast(world, "Рекламщик", StoryUtils.COLOR_ADMAN,
-                            "Причёски, которые меняют не только внешность, но и судьбу!");
+                    StoryUtils.broadcast(world, "Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN,
+                            "РџСЂРёС‡С‘СЃРєРё, РєРѕС‚РѕСЂС‹Рµ РјРµРЅСЏСЋС‚ РЅРµ С‚РѕР»СЊРєРѕ РІРЅРµС€РЅРѕСЃС‚СЊ, РЅРѕ Рё СЃСѓРґСЊР±Сѓ!");
 
                 if (isAnyPlayerInBox(world, SALON_ENTRANCE_TRIGGER)) {
                     setStage(StoryStage.MEET_FRED_INTRO);
@@ -88,10 +88,10 @@ public class StoryManager {
                     stageInitialized = true;
                 }
                 if (stageTimer == 20)
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED, "О, а вот и новые клиенты!");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Рћ, Р° РІРѕС‚ Рё РЅРѕРІС‹Рµ РєР»РёРµРЅС‚С‹!");
                 if (stageTimer == 80)
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED,
-                            "Я — Фред. Стилист, маг и… Немного манипулятор.");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED,
+                            "РЇ вЂ” Р¤СЂРµРґ. РЎС‚РёР»РёСЃС‚, РјР°Рі РёвЂ¦ РќРµРјРЅРѕРіРѕ РјР°РЅРёРїСѓР»СЏС‚РѕСЂ.");
                 if (stageTimer > 300) {
                     setStage(StoryStage.SONIC_QUEST_START);
                 }
@@ -100,11 +100,11 @@ public class StoryManager {
             case SONIC_QUEST_START:
                 if (!stageInitialized) {
                     world.setTimeOfDay(1000);
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED,
-                            "Ваша задача — найти и принести мне 30 колец.");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED,
+                            "Р’Р°С€Р° Р·Р°РґР°С‡Р° вЂ” РЅР°Р№С‚Рё Рё РїСЂРёРЅРµСЃС‚Рё РјРЅРµ 30 РєРѕР»РµС†.");
                     StoryUtils.teleportAll(world, SONIC_POS[0], SONIC_POS[1], SONIC_POS[2], (float) SONIC_POS[3],
                             (float) SONIC_POS[4]);
-                    // TODO: Реализовать спавн 30 колец (как сущностей или предметов)
+                    // TODO: Р РµР°Р»РёР·РѕРІР°С‚СЊ СЃРїР°РІРЅ 30 РєРѕР»РµС† (РєР°Рє СЃСѓС‰РЅРѕСЃС‚РµР№ РёР»Рё РїСЂРµРґРјРµС‚РѕРІ)
                     setStage(StoryStage.SONIC_QUEST_IN_PROGRESS);
                 }
                 break;
@@ -118,8 +118,8 @@ public class StoryManager {
             case SONIC_QUEST_COMPLETE:
                 if (!stageInitialized) {
                     StoryUtils.teleportAll(world, 167.41, -40.00, 140.62, -177.09f, -11.10f);
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED,
-                            "Прекрасно! Мои любимые колечки снова при мне.");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED,
+                            "РџСЂРµРєСЂР°СЃРЅРѕ! РњРѕРё Р»СЋР±РёРјС‹Рµ РєРѕР»РµС‡РєРё СЃРЅРѕРІР° РїСЂРё РјРЅРµ.");
                     world.setTimeOfDay(world.getTimeOfDay() + 2000);
                     clearQuestItems();
                     stageTimer = -60;
@@ -157,8 +157,8 @@ public class StoryManager {
 
             case SAMANTA_QUEST_START:
                 if (!stageInitialized) {
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED,
-                            "Найдите 4 осколка зеркала и старую кассету.");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED,
+                            "РќР°Р№РґРёС‚Рµ 4 РѕСЃРєРѕР»РєР° Р·РµСЂРєР°Р»Р° Рё СЃС‚Р°СЂСѓСЋ РєР°СЃСЃРµС‚Сѓ.");
                     setStage(StoryStage.SAMANTA_QUEST_IN_PROGRESS);
                 }
                 break;
@@ -252,7 +252,7 @@ public class StoryManager {
 
             case GERTY_QUEST_START:
                 if (!stageInitialized) {
-                    StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED, "В небе 15 колец. Летите на улицу!");
+                    StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р’ РЅРµР±Рµ 15 РєРѕР»РµС†. Р›РµС‚РёС‚Рµ РЅР° СѓР»РёС†Сѓ!");
                     setStage(StoryStage.GERTY_QUEST_IN_PROGRESS);
                 }
                 break;
@@ -291,15 +291,15 @@ public class StoryManager {
                 break;
 
             case FINAL_BOSS_FIGHT:
-                // TODO: Босс-файт логика
-                // При смерти босса Stage переходит в FINAL_BOSS_DEFEATED
+                // TODO: Р‘РѕСЃСЃ-С„Р°Р№С‚ Р»РѕРіРёРєР°
+                // РџСЂРё СЃРјРµСЂС‚Рё Р±РѕСЃСЃР° Stage РїРµСЂРµС…РѕРґРёС‚ РІ FINAL_BOSS_DEFEATED
                 break;
 
             case FINAL_BOSS_DEFEATED:
                 if (!stageInitialized) {
                     StoryUtils.teleportAll(world, SALON_POS[0], SALON_POS[1], SALON_POS[2], (float) SALON_POS[3],
                             (float) SALON_POS[4]);
-                    StoryUtils.broadcast(world, "Юни", 0, "Лети, маленькая бабочка! Больше ты не будешь творить зло!");
+                    StoryUtils.broadcast(world, "Р®РЅРё", 0, "Р›РµС‚Рё, РјР°Р»РµРЅСЊРєР°СЏ Р±Р°Р±РѕС‡РєР°! Р‘РѕР»СЊС€Рµ С‚С‹ РЅРµ Р±СѓРґРµС€СЊ С‚РІРѕСЂРёС‚СЊ Р·Р»Рѕ!");
                     stageTimer = -60;
                 }
                 if (stageTimer > 0) {
@@ -312,13 +312,13 @@ public class StoryManager {
                     StoryUtils.teleportAll(world, VILLAGE_POS[0], VILLAGE_POS[1], VILLAGE_POS[2],
                             (float) VILLAGE_POS[3], (float) VILLAGE_POS[4]);
                     world.setTimeOfDay(6000);
-                    StoryUtils.broadcast(world, "Житель", StoryUtils.COLOR_RESIDENT,
-                            "Спасибо, что освободили нашу деревню.");
-                    // TODO: Запустить финальную кат-сцену (камера вверх, бабочка улетает)
+                    StoryUtils.broadcast(world, "Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT,
+                            "РЎРїР°СЃРёР±Рѕ, С‡С‚Рѕ РѕСЃРІРѕР±РѕРґРёР»Рё РЅР°С€Сѓ РґРµСЂРµРІРЅСЋ.");
+                    // TODO: Р—Р°РїСѓСЃС‚РёС‚СЊ С„РёРЅР°Р»СЊРЅСѓСЋ РєР°С‚-СЃС†РµРЅСѓ (РєР°РјРµСЂР° РІРІРµСЂС…, Р±Р°Р±РѕС‡РєР° СѓР»РµС‚Р°РµС‚)
                     stageTimer = -200;
                 }
                 if (stageTimer > 0) {
-                    StoryUtils.broadcast(world, "", 0, "Спасибо, что сыграли в нашу игру!");
+                    StoryUtils.broadcast(world, "", 0, "РЎРїР°СЃРёР±Рѕ, С‡С‚Рѕ СЃС‹РіСЂР°Р»Рё РІ РЅР°С€Сѓ РёРіСЂСѓ!");
                     setStage(StoryStage.CREDITS);
                 }
                 break;
@@ -335,7 +335,7 @@ public class StoryManager {
     public static void collectQuestItem(PlayerEntity player, Item itemType, int requiredAmount) {
         int count = questItemCounter.getOrDefault(player.getUuid(), 0) + 1;
         questItemCounter.put(player.getUuid(), count);
-        player.sendMessage(Text.literal("Собрано: " + getQuestItemCount() + "/" + requiredAmount), true);
+        player.sendMessage(Text.literal("РЎРѕР±СЂР°РЅРѕ: " + getQuestItemCount() + "/" + requiredAmount), true);
     }
 
     private static void setStage(StoryStage newStage) {
@@ -344,7 +344,7 @@ public class StoryManager {
         currentStage = newStage;
         stageTimer = 0;
         stageInitialized = false;
-        System.out.println("Сюжет перешел в стадию: " + newStage.name());
+        System.out.println("РЎСЋР¶РµС‚ РїРµСЂРµС€РµР» РІ СЃС‚Р°РґРёСЋ: " + newStage.name());
     }
 
     private static boolean isAnyPlayerInBox(ServerWorld world, Box box) {

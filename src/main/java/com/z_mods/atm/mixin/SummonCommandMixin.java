@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;

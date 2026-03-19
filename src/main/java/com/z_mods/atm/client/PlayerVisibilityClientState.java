@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
 import java.util.Map;
 import java.util.UUID;

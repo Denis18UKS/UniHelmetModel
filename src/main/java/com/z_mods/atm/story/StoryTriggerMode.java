@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
 public enum StoryTriggerMode {
     POINT,
@@ -7,9 +7,9 @@ public enum StoryTriggerMode {
 
     public String displayName() {
         return switch (this) {
-            case POINT -> "Точка";
-            case AREA -> "Область";
-            case ROUTE -> "Маршрут";
+            case POINT -> "РўРѕС‡РєР°";
+            case AREA -> "РћР±Р»Р°СЃС‚СЊ";
+            case ROUTE -> "РњР°СЂС€СЂСѓС‚";
         };
     }
 

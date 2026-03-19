@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.client.SamantaLookTracker;
+import com.z_mods.atm.client.SamantaLookTracker;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;

@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
+import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -28,7 +28,7 @@ public final class StoryDialogEditorManager {
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .orElse(null);
         if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
-            player.sendMessage(Text.literal("В§c[DialogTool] No trigger nearby"), true);
+            player.sendMessage(Text.literal("Р’В§c[DialogTool] No trigger nearby"), true);
             return;
         }
 
@@ -80,7 +80,7 @@ public final class StoryDialogEditorManager {
         String normalizedTrigger = StoryTrigger.normalize(triggerName);
         if (SET_PHASE_OP.equals(normalizedTrigger)) {
             phaseState.setActivePhase(dialogName);
-            player.sendMessage(Text.literal("В§a[DialogTool] Active phase: В§f" + phaseState.activePhase()), true);
+            player.sendMessage(Text.literal("Р’В§a[DialogTool] Active phase: Р’В§f" + phaseState.activePhase()), true);
             return;
         }
         if (ADD_PHASE_OP.equals(normalizedTrigger)) {
@@ -89,7 +89,7 @@ public final class StoryDialogEditorManager {
                 return;
             }
             phaseState.addPhase(phaseName);
-            player.sendMessage(Text.literal("В§a[DialogTool] Phase added: В§f" + phaseName), true);
+            player.sendMessage(Text.literal("Р’В§a[DialogTool] Phase added: Р’В§f" + phaseName), true);
             return;
         }
         if (DEL_PHASE_OP.equals(normalizedTrigger)) {
@@ -98,7 +98,7 @@ public final class StoryDialogEditorManager {
                 return;
             }
             phaseState.removePhase(phaseName);
-            player.sendMessage(Text.literal("В§a[DialogTool] Phase removed: В§f" + phaseName), true);
+            player.sendMessage(Text.literal("Р’В§a[DialogTool] Phase removed: Р’В§f" + phaseName), true);
             return;
         }
 
@@ -124,14 +124,14 @@ public final class StoryDialogEditorManager {
                 }
             }
             player.sendMessage(Text.literal(removed
-                    ? "В§a[DialogTool] Dialog deleted: В§f" + displayName + " В§7(" + ref.phase + ")"
-                    : "В§e[DialogTool] Dialog not found: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
+                    ? "Р’В§a[DialogTool] Dialog deleted: Р’В§f" + displayName + " Р’В§7(" + ref.phase + ")"
+                    : "Р’В§e[DialogTool] Dialog not found: Р’В§f" + displayName + " Р’В§7(" + ref.phase + ")"), true);
             return;
         }
 
         List<StoryDialogLine> lines = deserialize(serializedLines);
         if (lines.isEmpty()) {
-            player.sendMessage(Text.literal("В§c[DialogTool] At least one phrase is required"), true);
+            player.sendMessage(Text.literal("Р’В§c[DialogTool] At least one phrase is required"), true);
             return;
         }
 
@@ -139,14 +139,14 @@ public final class StoryDialogEditorManager {
 
         if ("-".equals(normalizedTrigger)) {
             phaseState.unbindDialog(ref.phase, ref.storageName);
-            player.sendMessage(Text.literal("В§a[DialogTool] Links cleared for: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
+            player.sendMessage(Text.literal("Р’В§a[DialogTool] Links cleared for: Р’В§f" + displayName + " Р’В§7(" + ref.phase + ")"), true);
             return;
         }
 
         if (!normalizedTrigger.isBlank()) {
             StoryTrigger trigger = triggerState.get(normalizedTrigger);
             if (trigger == null) {
-                player.sendMessage(Text.literal("В§c[DialogTool] Trigger not found: " + normalizedTrigger), true);
+                player.sendMessage(Text.literal("Р’В§c[DialogTool] Trigger not found: " + normalizedTrigger), true);
                 return;
             }
             phaseState.bind(ref.phase, trigger.name(), ref.storageName);
@@ -156,7 +156,7 @@ public final class StoryDialogEditorManager {
             }
         }
 
-        player.sendMessage(Text.literal("В§a[DialogTool] Dialog saved: В§f" + displayName + " В§7(" + ref.phase + ")"), true);
+        player.sendMessage(Text.literal("Р’В§a[DialogTool] Dialog saved: Р’В§f" + displayName + " Р’В§7(" + ref.phase + ")"), true);
     }
 
     public static String serialize(StoryDialog dialog) {

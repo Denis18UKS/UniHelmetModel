@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.LadybagHairArmorRenderer;
+import com.z_mods.atm.armor.render.LadybagHairArmorRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;

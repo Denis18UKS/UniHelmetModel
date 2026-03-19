@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.story.BossFightRuntime;
+import com.z_mods.atm.story.BossFightRuntime;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
@@ -26,7 +26,7 @@ public final class BossFightCommand {
                         .executes(ctx -> {
                             ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                             BossFightRuntime.stop(player.getServerWorld(), false);
-                            ctx.getSource().sendMessage(Text.literal("§e[Boss] Остановлено."));
+                            ctx.getSource().sendMessage(Text.literal("В§e[Boss] РћСЃС‚Р°РЅРѕРІР»РµРЅРѕ."));
                             return 1;
                         }))
                 .then(CommandManager.literal("bossbar")

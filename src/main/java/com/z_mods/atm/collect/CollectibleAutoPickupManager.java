@@ -1,12 +1,12 @@
-package com.dvsh_mods.uni_workwear_models.collect;
+package com.z_mods.atm.collect;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.GorgonaHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.RickHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.SonicHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
-import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
+import com.z_mods.atm.armor.item.GorgonaHairItem;
+import com.z_mods.atm.armor.item.RickHairItem;
+import com.z_mods.atm.armor.item.SonicHairItem;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.init.ModBlocks;
+import com.z_mods.atm.init.ModItems;
+import com.z_mods.atm.sonic.SonicRingProgressManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;

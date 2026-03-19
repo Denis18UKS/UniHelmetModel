@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
-import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
+import com.z_mods.atm.skin.SkinManager;
+import com.z_mods.atm.util.RoleStorage;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;

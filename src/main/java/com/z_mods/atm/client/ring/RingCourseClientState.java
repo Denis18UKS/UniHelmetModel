@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.client.ring;
+package com.z_mods.atm.client.ring;
 
 public final class RingCourseClientState {
     private static boolean active = false;

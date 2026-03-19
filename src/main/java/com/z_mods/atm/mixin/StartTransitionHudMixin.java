@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.client.StartTransitionClientState;
+import com.z_mods.atm.client.StartTransitionClientState;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.render.RenderTickCounter;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(InGameHud.class)
 public class StartTransitionHudMixin {
     @Inject(method = "render", at = @At("TAIL"))
-    private void uni_workwear_models$renderStartTransitionFade(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+    private void atm$renderStartTransitionFade(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         if (!StartTransitionClientState.isActive()) {
             return;
         }

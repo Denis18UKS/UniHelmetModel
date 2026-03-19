@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
+import com.z_mods.atm.network.CameraListPayload;
 
 import java.util.ArrayList;
 import java.util.Collections;

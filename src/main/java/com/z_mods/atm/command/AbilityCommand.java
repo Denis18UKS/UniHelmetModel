@@ -1,8 +1,8 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
+import com.z_mods.atm.armor.item.CatNoirHairItem;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.item.TanosHairItem;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.command.CommandRegistryAccess;
@@ -56,7 +56,7 @@ public final class AbilityCommand {
         }
         if (targets.size() > 1) {
             final int appliedCount = applied;
-            ctx.getSource().sendFeedback(() -> Text.literal("§a[Ability] Activated: " + appliedCount), false);
+            ctx.getSource().sendFeedback(() -> Text.literal("В§a[Ability] Activated: " + appliedCount), false);
         }
         return applied;
     }

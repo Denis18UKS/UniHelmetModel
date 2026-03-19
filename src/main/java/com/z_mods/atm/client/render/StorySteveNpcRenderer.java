@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client.render;
+package com.z_mods.atm.client.render;
 
-import com.dvsh_mods.uni_workwear_models.client.model.StorySteveNpcModel;
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
+import com.z_mods.atm.client.model.StorySteveNpcModel;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;

@@ -1,8 +1,8 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
-import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.story.CameraViewState;
+import com.z_mods.atm.story.RecordedCutsceneRuntime;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -17,7 +17,7 @@ public abstract class ServerPlayerCameraViewMixin {
     private static final String CAMERA_TAG = "uni_cutscene_camera";
 
     @Inject(method = "tick", at = @At("TAIL"))
-    private void uni_workwear_models$syncCameraViewState(CallbackInfo ci) {
+    private void atm$syncCameraViewState(CallbackInfo ci) {
         ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
         Entity camera = player.getCameraEntity();
         boolean cameraActive = camera instanceof ArmorStandEntity stand

@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
+import com.z_mods.atm.network.SubmitStoryTriggerEditorPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;

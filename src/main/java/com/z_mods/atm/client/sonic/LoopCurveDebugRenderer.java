@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client.sonic;
+package com.z_mods.atm.client.sonic;
 
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurvePoint;
+import com.z_mods.atm.sonic.curve.LoopCurve;
+import com.z_mods.atm.sonic.curve.LoopCurvePoint;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;

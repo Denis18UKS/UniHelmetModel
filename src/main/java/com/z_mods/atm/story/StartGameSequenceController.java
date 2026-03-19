@@ -1,8 +1,8 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
+import com.z_mods.atm.network.ShowStartGameScreenPayload;
+import com.z_mods.atm.network.StartOverlayChatPayload;
+import com.z_mods.atm.network.StartTransitionPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
@@ -47,7 +47,7 @@ public final class StartGameSequenceController {
         countdownActive = false;
         teleportAllToStart(world);
         for (ServerPlayerEntity player : world.getPlayers()) {
-            ServerPlayNetworking.send(player, new ShowStartGameScreenPayload("Начать игру", "создали игру Fable Unity"));
+            ServerPlayNetworking.send(player, new ShowStartGameScreenPayload("РќР°С‡Р°С‚СЊ РёРіСЂСѓ", "СЃРѕР·РґР°Р»Рё РёРіСЂСѓ Fable Unity"));
         }
     }
 
@@ -77,7 +77,7 @@ public final class StartGameSequenceController {
         }
 
         if (countdownValue > 0) {
-            broadcast(world, "§e" + countdownValue + "...");
+            broadcast(world, "В§e" + countdownValue + "...");
             countdownValue--;
             ticksUntilNext = 20;
             return;

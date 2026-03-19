@@ -1,8 +1,8 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
+import com.z_mods.atm.init.ModItems;
 import net.minecraft.registry.Registries;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -106,7 +106,7 @@ public class LivingEntityMixin {
 
             nbt.remove(SuperMarioHairItem.SUPER_JUMP_ACTIVE_KEY);
             hairItem.setNbt(helmet, nbt);
-            player.sendMessage(Text.literal("В§aвњ“ РЎСѓРїРµСЂРїСЂС‹Р¶РѕРє Р·Р°РІРµСЂС€С‘РЅ"), true);
+            player.sendMessage(Text.literal("Р’В§aРІСљвЂњ Р РЋРЎС“Р С—Р ВµРЎР‚Р С—РЎР‚РЎвЂ№Р В¶Р С•Р С” Р В·Р В°Р Р†Р ВµРЎР‚РЎв‚¬РЎвЂР Р…"), true);
         }
     }
 
@@ -156,7 +156,7 @@ public class LivingEntityMixin {
                     0.1
             );
 
-            player.sendMessage(Text.literal("В§cрџ’Ґ Р РђР—Р”РђР’Р›Р•РќРћ РњРћР‘РћР’: В§e" + killedCount), true);
+            player.sendMessage(Text.literal("Р’В§cСЂСџвЂ™Тђ Р В Р С’Р вЂ”Р вЂќР С’Р вЂ™Р вЂєР вЂўР СњР С› Р СљР С›Р вЂР С›Р вЂ™: Р’В§e" + killedCount), true);
         }
     }
 }

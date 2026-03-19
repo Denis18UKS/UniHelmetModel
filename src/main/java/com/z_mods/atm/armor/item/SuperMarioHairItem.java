@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager; // ДОБАВЬТЕ ЭТОТ ИМПОРТ
-import com.dvsh_mods.uni_workwear_models.armor.render.SuperMarioHairArmorRenderer;
+import com.z_mods.atm.armor.render.HairRenderManager; // Р”РћР‘РђР’Р¬РўР• Р­РўРћРў РРњРџРћР Рў
+import com.z_mods.atm.armor.render.SuperMarioHairArmorRenderer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
@@ -14,7 +14,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.ItemStack;
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
+import com.z_mods.atm.init.ModBlocks;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
@@ -49,17 +49,17 @@ import java.util.function.Consumer;
 public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     
-    // NBT ключи (публичные для доступа из миксина)
+    // NBT РєР»СЋС‡Рё (РїСѓР±Р»РёС‡РЅС‹Рµ РґР»СЏ РґРѕСЃС‚СѓРїР° РёР· РјРёРєСЃРёРЅР°)
     public static final String SUPER_JUMP_ACTIVE_KEY = "SuperJumpActive";
     public static final String LAST_JUMP_TIME_KEY = "LastJumpTime";
     
-    private static final long COOLDOWN_TICKS = 400; // 20 секунд * 20 тиков = 400 тиков
-    private static final double SUPER_JUMP_VELOCITY = 1.2; // Высота ~5 блоков
+    private static final long COOLDOWN_TICKS = 400; // 20 СЃРµРєСѓРЅРґ * 20 С‚РёРєРѕРІ = 400 С‚РёРєРѕРІ
+    private static final double SUPER_JUMP_VELOCITY = 1.2; // Р’С‹СЃРѕС‚Р° ~5 Р±Р»РѕРєРѕРІ
     private static final Map<UUID, Long> PENDING_JUMPS = new HashMap<>();
     private static boolean tickRegistered = false;
     
-    // Для отслеживания последнего отправленного сообщения (чтобы не спамить)
-    private static final int MESSAGE_COOLDOWN = 10; // Отправлять сообщение каждые 10 тиков (0.5 секунды)
+    // Р”Р»СЏ РѕС‚СЃР»РµР¶РёРІР°РЅРёСЏ РїРѕСЃР»РµРґРЅРµРіРѕ РѕС‚РїСЂР°РІР»РµРЅРЅРѕРіРѕ СЃРѕРѕР±С‰РµРЅРёСЏ (С‡С‚РѕР±С‹ РЅРµ СЃРїР°РјРёС‚СЊ)
+    private static final int MESSAGE_COOLDOWN = 10; // РћС‚РїСЂР°РІР»СЏС‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ РєР°Р¶РґС‹Рµ 10 С‚РёРєРѕРІ (0.5 СЃРµРєСѓРЅРґС‹)
     private long lastMessageTime = 0;
 
     public SuperMarioHairItem(RegistryEntry<ArmorMaterial> armorMaterial, Type type, Settings settings) {
@@ -78,7 +78,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                     @Nullable EquipmentSlot equipmentSlot, 
                     @Nullable BipedEntityModel<T> original) {
                 
-                // Если это клиент и живое существо - игрок, используем динамический рендерер
+                // Р•СЃР»Рё СЌС‚Рѕ РєР»РёРµРЅС‚ Рё Р¶РёРІРѕРµ СЃСѓС‰РµСЃС‚РІРѕ - РёРіСЂРѕРє, РёСЃРїРѕР»СЊР·СѓРµРј РґРёРЅР°РјРёС‡РµСЃРєРёР№ СЂРµРЅРґРµСЂРµСЂ
                 if (livingEntity instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
                     GeoArmorRenderer<?> dynamicRenderer = HairRenderManager.getRendererForHair(itemStack, player);
                     if (dynamicRenderer != null) {
@@ -86,7 +86,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                     }
                 }
                 
-                // Иначе используем стандартный рендерер
+                // РРЅР°С‡Рµ РёСЃРїРѕР»СЊР·СѓРµРј СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ СЂРµРЅРґРµСЂРµСЂ
                 if (this.renderer == null) {
                     this.renderer = new SuperMarioHairArmorRenderer();
                 }
@@ -109,7 +109,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         return this.cache;
     }
 
-    // Публичные методы для работы с NBT (для доступа из миксина)
+    // РџСѓР±Р»РёС‡РЅС‹Рµ РјРµС‚РѕРґС‹ РґР»СЏ СЂР°Р±РѕС‚С‹ СЃ NBT (РґР»СЏ РґРѕСЃС‚СѓРїР° РёР· РјРёРєСЃРёРЅР°)
     public NbtCompound getOrCreateNbt(ItemStack stack) {
         NbtComponent component = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
         NbtCompound nbt = component.copyNbt();
@@ -125,11 +125,11 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
 
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.literal("§6★ Суперсила Марио ★"));
-        tooltip.add(Text.literal("§a✓ Нажмите §eG §aдля суперпрыжка (20 сек кулдаун)"));
-        tooltip.add(Text.literal("§a✓ Суперпрыжок на моба §cУБИВАЕТ §aего"));
-        tooltip.add(Text.literal("§a✓ Нет урона от падения"));
-        tooltip.add(Text.literal("§a✓ С мобов выпадают §6монетки"));
+        tooltip.add(Text.literal("В§6в… РЎСѓРїРµСЂСЃРёР»Р° РњР°СЂРёРѕ в…"));
+        tooltip.add(Text.literal("В§aвњ“ РќР°Р¶РјРёС‚Рµ В§eG В§aРґР»СЏ СЃСѓРїРµСЂРїСЂС‹Р¶РєР° (20 СЃРµРє РєСѓР»РґР°СѓРЅ)"));
+        tooltip.add(Text.literal("В§aвњ“ РЎСѓРїРµСЂРїСЂС‹Р¶РѕРє РЅР° РјРѕР±Р° В§cРЈР‘РР’РђР•Рў В§aРµРіРѕ"));
+        tooltip.add(Text.literal("В§aвњ“ РќРµС‚ СѓСЂРѕРЅР° РѕС‚ РїР°РґРµРЅРёСЏ"));
+        tooltip.add(Text.literal("В§aвњ“ РЎ РјРѕР±РѕРІ РІС‹РїР°РґР°СЋС‚ В§6РјРѕРЅРµС‚РєРё"));
         super.appendTooltip(stack, context, tooltip, type);
     }
 
@@ -146,7 +146,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                     SoundEvents.ITEM_ARMOR_EQUIP_LEATHER, SoundCategory.PLAYERS, 1.0F, 1.0F);
             
             if (!world.isClient) {
-                user.sendMessage(Text.literal("§a✓ Причёска Супер Марио надета! Нажмите §eG §aдля суперпрыжка"), true);
+                user.sendMessage(Text.literal("В§aвњ“ РџСЂРёС‡С‘СЃРєР° РЎСѓРїРµСЂ РњР°СЂРёРѕ РЅР°РґРµС‚Р°! РќР°Р¶РјРёС‚Рµ В§eG В§aРґР»СЏ СЃСѓРїРµСЂРїСЂС‹Р¶РєР°"), true);
             }
             
             return TypedActionResult.success(itemStack, world.isClient());
@@ -155,7 +155,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         return TypedActionResult.pass(itemStack);
     }
 
-    // Метод для вызова с сервера по нажатию клавиши G
+    // РњРµС‚РѕРґ РґР»СЏ РІС‹Р·РѕРІР° СЃ СЃРµСЂРІРµСЂР° РїРѕ РЅР°Р¶Р°С‚РёСЋ РєР»Р°РІРёС€Рё G
     public static void performSuperJumpFromServer(ServerPlayerEntity player) {
         if (player == null) return;
         registerTick();
@@ -292,7 +292,7 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
         
         NbtCompound nbt = getOrCreateNbt(stack);
         
-        // ВСЕГДА показываем таймер, если есть кулдаун (независимо от того, в руке предмет или нет)
+        // Р’РЎР•Р“Р”Рђ РїРѕРєР°Р·С‹РІР°РµРј С‚Р°Р№РјРµСЂ, РµСЃР»Рё РµСЃС‚СЊ РєСѓР»РґР°СѓРЅ (РЅРµР·Р°РІРёСЃРёРјРѕ РѕС‚ С‚РѕРіРѕ, РІ СЂСѓРєРµ РїСЂРµРґРјРµС‚ РёР»Рё РЅРµС‚)
         if (nbt.contains(LAST_JUMP_TIME_KEY)) {
             long lastJumpTime = nbt.getLong(LAST_JUMP_TIME_KEY);
             long currentTime = world.getTime();
@@ -303,30 +303,30 @@ public final class SuperMarioHairItem extends ArmorItem implements GeoItem {
                 double secondsLeft = ticksLeft / 20.0;
                 int percentage = (int)((ticksPassed * 100) / COOLDOWN_TICKS);
                 
-                // Создаем красивый прогресс-бар
-                StringBuilder bar = new StringBuilder("§7[");
+                // РЎРѕР·РґР°РµРј РєСЂР°СЃРёРІС‹Р№ РїСЂРѕРіСЂРµСЃСЃ-Р±Р°СЂ
+                StringBuilder bar = new StringBuilder("В§7[");
                 int filledBars = percentage / 10;
                 for (int i = 0; i < 10; i++) {
                     if (i < filledBars) {
-                        bar.append("§a█");
+                        bar.append("В§aв–€");
                     } else {
-                        bar.append("§7░");
+                        bar.append("В§7в–‘");
                     }
                 }
-                bar.append("§7]");
+                bar.append("В§7]");
                 
-                // Форматируем время
+                // Р¤РѕСЂРјР°С‚РёСЂСѓРµРј РІСЂРµРјСЏ
                 int minutes = (int)(secondsLeft / 60);
                 double seconds = secondsLeft % 60;
                 String timeFormatted;
                 if (minutes > 0) {
-                    timeFormatted = String.format("%d мин %02.0f сек", minutes, seconds);
+                    timeFormatted = String.format("%d РјРёРЅ %02.0f СЃРµРє", minutes, seconds);
                 } else {
-                    timeFormatted = String.format("%.1f сек", seconds);
+                    timeFormatted = String.format("%.1f СЃРµРє", seconds);
                 }
                 
-                // Отправляем сообщение в action bar (над хотбаром) - обновляется каждый тик
-                player.sendMessage(Text.literal("§6Суперпрыжок: " + bar.toString() + " §e" + timeFormatted + " §7до окончания перезарядки"), true);
+                // РћС‚РїСЂР°РІР»СЏРµРј СЃРѕРѕР±С‰РµРЅРёРµ РІ action bar (РЅР°Рґ С…РѕС‚Р±Р°СЂРѕРј) - РѕР±РЅРѕРІР»СЏРµС‚СЃСЏ РєР°Р¶РґС‹Р№ С‚РёРє
+                player.sendMessage(Text.literal("В§6РЎСѓРїРµСЂРїСЂС‹Р¶РѕРє: " + bar.toString() + " В§e" + timeFormatted + " В§7РґРѕ РѕРєРѕРЅС‡Р°РЅРёСЏ РїРµСЂРµР·Р°СЂСЏРґРєРё"), true);
             }
         }
     }

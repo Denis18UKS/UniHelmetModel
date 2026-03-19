@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.ScareType;
+import com.z_mods.atm.network.ScareType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -12,8 +12,8 @@ public class ScareScreen extends Screen {
     private final Screen parent;
     private final ScareType type;
 
-    // ========== НАСТРОЙКИ ВРЕМЕНИ ==========
-    // Время показа скримера в тиках (20 тиков = 1 секунда)
+    // ========== РќРђРЎРўР РћР™РљР Р’Р Р•РњР•РќР ==========
+    // Р’СЂРµРјСЏ РїРѕРєР°Р·Р° СЃРєСЂРёРјРµСЂР° РІ С‚РёРєР°С… (20 С‚РёРєРѕРІ = 1 СЃРµРєСѓРЅРґР°)
     private static final int SCARE_DURATION_TICKS = 200;
     // ========================================
 
@@ -32,23 +32,23 @@ public class ScareScreen extends Screen {
 
     private Identifier getTexture() {
         return switch (type) {
-            case FACE1 -> Identifier.of("uni_workwear_models", "textures/gui/scare1.png");
-            case FACE2 -> Identifier.of("uni_workwear_models", "textures/gui/scare2.png");
-            case FACE3 -> Identifier.of("uni_workwear_models", "textures/gui/scare3.png");
-            case FACE4 -> Identifier.of("uni_workwear_models", "textures/gui/scare4.png");
-            case FACE5 -> Identifier.of("uni_workwear_models", "textures/gui/scare5.png");
-            case FACE6 -> Identifier.of("uni_workwear_models", "textures/gui/scare6.png");
-            case FACE7 -> Identifier.of("uni_workwear_models", "textures/gui/scare7.png");
-            case FACE8 -> Identifier.of("uni_workwear_models", "textures/gui/scare8.png");
+            case FACE1 -> Identifier.of("atm", "textures/gui/scare1.png");
+            case FACE2 -> Identifier.of("atm", "textures/gui/scare2.png");
+            case FACE3 -> Identifier.of("atm", "textures/gui/scare3.png");
+            case FACE4 -> Identifier.of("atm", "textures/gui/scare4.png");
+            case FACE5 -> Identifier.of("atm", "textures/gui/scare5.png");
+            case FACE6 -> Identifier.of("atm", "textures/gui/scare6.png");
+            case FACE7 -> Identifier.of("atm", "textures/gui/scare7.png");
+            case FACE8 -> Identifier.of("atm", "textures/gui/scare8.png");
         };
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Чёрный фон
+        // Р§С‘СЂРЅС‹Р№ С„РѕРЅ
         context.fill(0, 0, width, height, 0xFF000000);
 
-        // Рисуем PNG на весь экран
+        // Р РёСЃСѓРµРј PNG РЅР° РІРµСЃСЊ СЌРєСЂР°РЅ
         context.drawTexture(
                 getTexture(),
                 0,
@@ -63,7 +63,7 @@ public class ScareScreen extends Screen {
 
         ticks++;
 
-        // Закрываем через SCARE_DURATION_TICKS (3 секунды вместо 2)
+        // Р—Р°РєСЂС‹РІР°РµРј С‡РµСЂРµР· SCARE_DURATION_TICKS (3 СЃРµРєСѓРЅРґС‹ РІРјРµСЃС‚Рѕ 2)
         if (ticks > SCARE_DURATION_TICKS) {
             MinecraftClient.getInstance().setScreen(parent);
         }

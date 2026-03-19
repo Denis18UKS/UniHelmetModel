@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -33,7 +33,7 @@ public final class NpcEggIdCommand {
                                             var player = ctx.getSource().getPlayerOrThrow();
                                             ItemStack stack = player.getMainHandStack();
                                             if (!(stack.getItem() instanceof SpawnEggItem)) {
-                                                ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] держи яйцо спавна в руке."));
+                                                ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] РґРµСЂР¶Рё СЏР№С†Рѕ СЃРїР°РІРЅР° РІ СЂСѓРєРµ."));
                                                 return 0;
                                             }
                                             String raw = StringArgumentType.getString(ctx, "id");
@@ -51,7 +51,7 @@ public final class NpcEggIdCommand {
                                     var player = ctx.getSource().getPlayerOrThrow();
                                     ItemStack stack = player.getMainHandStack();
                                     if (!(stack.getItem() instanceof SpawnEggItem)) {
-                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] держи яйцо спавна в руке."));
+                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] РґРµСЂР¶Рё СЏР№С†Рѕ СЃРїР°РІРЅР° РІ СЂСѓРєРµ."));
                                         return 0;
                                     }
                                     String id = getEggId(stack);
@@ -63,13 +63,13 @@ public final class NpcEggIdCommand {
                                     var player = ctx.getSource().getPlayerOrThrow();
                                     ItemStack stack = player.getMainHandStack();
                                     if (!(stack.getItem() instanceof SpawnEggItem)) {
-                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] держи яйцо спавна в руке."));
+                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] РґРµСЂР¶Рё СЏР№С†Рѕ СЃРїР°РІРЅР° РІ СЂСѓРєРµ."));
                                         return 0;
                                     }
                                     NbtCompound nbt = getNbt(stack);
                                     NbtCompound entityTag = getEntityTag(stack, nbt);
                                     if (entityTag == null || entityTag.isEmpty()) {
-                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] уже пусто."));
+                                        ctx.getSource().sendMessage(Text.literal("[NPC Egg Id] СѓР¶Рµ РїСѓСЃС‚Рѕ."));
                                         return 1;
                                     }
                                     entityTag.remove(NPC_CUSTOM_ID);

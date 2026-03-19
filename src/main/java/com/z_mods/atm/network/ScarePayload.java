@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.network;
+package com.z_mods.atm.network;
 
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -8,7 +8,7 @@ import net.minecraft.util.Identifier;
 public record ScarePayload(ScareType type) implements CustomPayload {
 
     public static final CustomPayload.Id<ScarePayload> ID =
-            new CustomPayload.Id<>(Identifier.of("uni_workwear_models", "scare_packet"));
+            new CustomPayload.Id<>(Identifier.of("atm", "scare_packet"));
 
     public static final PacketCodec<RegistryByteBuf, ScarePayload> CODEC =
             PacketCodec.of(

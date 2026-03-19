@@ -1,12 +1,12 @@
-package com.dvsh_mods.uni_workwear_models.init;
+package com.z_mods.atm.init;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.*;
+import com.z_mods.atm.armor.item.*;
 import net.minecraft.item.*;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 import static net.minecraft.item.ArmorItem.Type.*;
 
 public class ModArmors {

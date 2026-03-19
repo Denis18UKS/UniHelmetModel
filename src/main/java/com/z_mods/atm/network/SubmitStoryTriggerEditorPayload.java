@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.network;
+package com.z_mods.atm.network;
 
-import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
+import com.z_mods.atm.UniWorkwearModels;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;

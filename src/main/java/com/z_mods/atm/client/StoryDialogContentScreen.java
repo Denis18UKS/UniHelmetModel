@@ -1,11 +1,11 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogPreviewPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryDialogLine;
-import com.dvsh_mods.uni_workwear_models.story.StoryTeleportCatalog;
-import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
-import com.dvsh_mods.uni_workwear_models.story.StoryUtils;
+import com.z_mods.atm.network.SubmitStoryDialogPreviewPayload;
+import com.z_mods.atm.network.SubmitStoryDialogEditorPayload;
+import com.z_mods.atm.story.StoryDialogLine;
+import com.z_mods.atm.story.StoryTeleportCatalog;
+import com.z_mods.atm.story.StoryTrigger;
+import com.z_mods.atm.story.StoryUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -180,9 +180,9 @@ public class StoryDialogContentScreen extends Screen {
     String animationTimingLabel(Row row, String timing) {
         String value = animationValue(row, timing);
         String shortTiming = switch (timing) {
-            case StoryDialogLine.PHASE_BEFORE -> "До";
-            case StoryDialogLine.PHASE_AFTER -> "После";
-            default -> "Во время";
+            case StoryDialogLine.PHASE_BEFORE -> "Р”Рѕ";
+            case StoryDialogLine.PHASE_AFTER -> "РџРѕСЃР»Рµ";
+            default -> "Р’Рѕ РІСЂРµРјСЏ";
         };
         if (value.isBlank() || "-".equals(value)) {
             return shortTiming + ": NONE";

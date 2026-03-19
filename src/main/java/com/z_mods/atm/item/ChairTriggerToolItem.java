@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.item;
+package com.z_mods.atm.item;
 
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerMode;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
+import com.z_mods.atm.story.StoryTriggerMode;
+import com.z_mods.atm.story.StoryTriggerPlacer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,7 +34,7 @@ public class ChairTriggerToolItem extends Item {
             return TypedActionResult.success(stack);
         }
 
-        player.sendMessage(Text.literal("§e[TriggerTool] ПКМ по блоку = поставить/редактировать trigger, Shift+ПКМ = сменить режим"), true);
+        player.sendMessage(Text.literal("В§e[TriggerTool] РџРљРњ РїРѕ Р±Р»РѕРєСѓ = РїРѕСЃС‚Р°РІРёС‚СЊ/СЂРµРґР°РєС‚РёСЂРѕРІР°С‚СЊ trigger, Shift+РџРљРњ = СЃРјРµРЅРёС‚СЊ СЂРµР¶РёРј"), true);
         StoryTriggerPlacer.openNearestEditor(player);
         return TypedActionResult.success(stack);
     }

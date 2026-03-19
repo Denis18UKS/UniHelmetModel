@@ -1,10 +1,10 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
-import com.dvsh_mods.uni_workwear_models.network.CameraMenuActionPayload;
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.network.CutsceneListPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.network.CameraListPayload;
+import com.z_mods.atm.network.CameraMenuActionPayload;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.network.CutsceneListPayload;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;

@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.init;
+package com.z_mods.atm.init;
 
-import com.dvsh_mods.uni_workwear_models.UniWorkwearModels;
+import com.z_mods.atm.UniWorkwearModels;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.registry.Registries;

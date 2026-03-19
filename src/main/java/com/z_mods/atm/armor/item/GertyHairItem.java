@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.GertyHairModel;
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
+import com.z_mods.atm.armor.render.GertyHairModel;
+import com.z_mods.atm.init.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
@@ -46,7 +46,7 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    // NBT ключи
+    // NBT РєР»СЋС‡Рё
     private static final String ATTACK_ACTIVE_KEY = "AttackActive";
     private static final String ATTACK_TIMER_KEY = "AttackTimer";
     private static final int ATTACK_DURATION = 20;
@@ -208,8 +208,8 @@ public final class GertyHairItem extends ArmorItem implements GeoItem {
             target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 3));
         }
 
-        player.sendMessage(net.minecraft.text.Text.literal("§6✧ ВИХРЕВАЯ АТАКА §e✧"), false);
-        player.sendMessage(net.minecraft.text.Text.literal("§7Отброшено целей: §f" + targetCount), false);
+        player.sendMessage(net.minecraft.text.Text.literal("В§6вњ§ Р’РРҐР Р•Р’РђРЇ РђРўРђРљРђ В§eвњ§"), false);
+        player.sendMessage(net.minecraft.text.Text.literal("В§7РћС‚Р±СЂРѕС€РµРЅРѕ С†РµР»РµР№: В§f" + targetCount), false);
     }
 
     @Override

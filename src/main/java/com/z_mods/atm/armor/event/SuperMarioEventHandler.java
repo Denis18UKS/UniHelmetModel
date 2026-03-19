@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.armor.event;
+package com.z_mods.atm.armor.event;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;

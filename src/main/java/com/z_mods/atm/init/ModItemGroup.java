@@ -1,4 +1,4 @@
-    package com.dvsh_mods.uni_workwear_models.init;
+    package com.z_mods.atm.init;
 
     import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
     import net.minecraft.item.Items;
@@ -8,16 +8,16 @@
     import net.minecraft.registry.Registry;
     import net.minecraft.text.Text;
     import net.minecraft.util.Identifier;
-    import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+    import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
     public class ModItemGroup {
         public static ItemGroup ITEM_GROUP;
 
         public static void init() {
             ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
-                    Identifier.of(MOD_ID, "uni_workwear_models_items"),
+                    Identifier.of(MOD_ID, "atm_items"),
                     FabricItemGroup.builder()
-                            .displayName(Text.translatable("itemGroup.uni_workwear_models.uni_workwear_models"))
+                            .displayName(Text.translatable("itemGroup.atm.atm"))
                             .icon(() -> new ItemStack(Items.DIAMOND))
                             .entries((enabledFeatures, entries) -> {
                                 addHairs(entries);

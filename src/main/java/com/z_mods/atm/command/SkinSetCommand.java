@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
-import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
+import com.z_mods.atm.skin.SkinManager;
+import com.z_mods.atm.network.SyncSkinPayload;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -61,23 +61,23 @@ public class SkinSetCommand {
         String playerRole = RoleCommand.getPlayerRole(player);
         
         if (playerRole == null) {
-            source.sendMessage(Text.literal("§c[Ошибка] §fСначала установите роль с помощью /role"));
+            source.sendMessage(Text.literal("В§c[РћС€РёР±РєР°] В§fРЎРЅР°С‡Р°Р»Р° СѓСЃС‚Р°РЅРѕРІРёС‚Рµ СЂРѕР»СЊ СЃ РїРѕРјРѕС‰СЊСЋ /role"));
             return 0;
         }
         
         boolean skinValid = SkinManager.isSkinValidForRole(skinType, playerRole);
         
         if (!skinValid) {
-            source.sendMessage(Text.literal("§c[Ошибка] §fСкин §e" + skinType + " §fнедоступен для вашей роли"));
+            source.sendMessage(Text.literal("В§c[РћС€РёР±РєР°] В§fРЎРєРёРЅ В§e" + skinType + " В§fРЅРµРґРѕСЃС‚СѓРїРµРЅ РґР»СЏ РІР°С€РµР№ СЂРѕР»Рё"));
             return 0;
         }
         
         SkinManager.setPlayerSkin(player.getUuid(), skinType);
         
-        // Отправляем пакет на клиент
+        // РћС‚РїСЂР°РІР»СЏРµРј РїР°РєРµС‚ РЅР° РєР»РёРµРЅС‚
         ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skinType));
         
-        source.sendMessage(Text.literal("§a[Скин] §fВаш скин установлен: §e" + skinType));
+        source.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fР’Р°С€ СЃРєРёРЅ СѓСЃС‚Р°РЅРѕРІР»РµРЅ: В§e" + skinType));
         
         return 1;
     }
@@ -90,17 +90,17 @@ public class SkinSetCommand {
         
         if (currentSkin != null) {
             SkinManager.resetPlayerSkin(player.getUuid());
-            // Отправляем пакет на клиент для сброса
+            // РћС‚РїСЂР°РІР»СЏРµРј РїР°РєРµС‚ РЅР° РєР»РёРµРЅС‚ РґР»СЏ СЃР±СЂРѕСЃР°
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), ""));
-            source.sendMessage(Text.literal("§a[Скин] §fВаш скин сброшен на стандартный"));
+            source.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fР’Р°С€ СЃРєРёРЅ СЃР±СЂРѕС€РµРЅ РЅР° СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№"));
         } else {
-            source.sendMessage(Text.literal("§a[Скин] §fУ вас не был установлен кастомный скин"));
+            source.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fРЈ РІР°СЃ РЅРµ Р±С‹Р» СѓСЃС‚Р°РЅРѕРІР»РµРЅ РєР°СЃС‚РѕРјРЅС‹Р№ СЃРєРёРЅ"));
         }
         
         return 1;
     }
     
-    // Публичный метод для получения скина игрока
+    // РџСѓР±Р»РёС‡РЅС‹Р№ РјРµС‚РѕРґ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ СЃРєРёРЅР° РёРіСЂРѕРєР°
     public static String getPlayerSkin(ServerPlayerEntity player) {
         return SkinManager.getPlayerSkin(player.getUuid());
     }

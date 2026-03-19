@@ -1,13 +1,13 @@
-package com.dvsh_mods.uni_workwear_models.init;
+package com.z_mods.atm.init;
 
-import com.dvsh_mods.uni_workwear_models.item.SonicGravityPaintItem;
-import com.dvsh_mods.uni_workwear_models.item.SonicCurveStickItem;
-import com.dvsh_mods.uni_workwear_models.item.ChairTriggerToolItem;
-import com.dvsh_mods.uni_workwear_models.item.StoryAnimationToolItem;
-import com.dvsh_mods.uni_workwear_models.item.StoryDialogToolItem;
-import com.dvsh_mods.uni_workwear_models.item.StoryMarkerToolItem;
-import com.dvsh_mods.uni_workwear_models.item.CutsceneCameraToolItem;
-import com.dvsh_mods.uni_workwear_models.item.PhotoCameraItem;
+import com.z_mods.atm.item.SonicGravityPaintItem;
+import com.z_mods.atm.item.SonicCurveStickItem;
+import com.z_mods.atm.item.ChairTriggerToolItem;
+import com.z_mods.atm.item.StoryAnimationToolItem;
+import com.z_mods.atm.item.StoryDialogToolItem;
+import com.z_mods.atm.item.StoryMarkerToolItem;
+import com.z_mods.atm.item.CutsceneCameraToolItem;
+import com.z_mods.atm.item.PhotoCameraItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -19,7 +19,7 @@ import net.minecraft.util.Identifier;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public class ModItems {
 

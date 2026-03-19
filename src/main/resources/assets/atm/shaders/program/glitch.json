@@ -4,8 +4,8 @@
         "srcrgb": "srcalpha",
         "dstrgb": "1-srcalpha"
     },
-    "vertex": "uni_workwear_models:glitch",
-    "fragment": "uni_workwear_models:glitch",
+    "vertex": "atm:glitch",
+    "fragment": "atm:glitch",
     "attributes": [
         "Position"
     ],

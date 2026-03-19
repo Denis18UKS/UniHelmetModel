@@ -1,12 +1,12 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
-import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
-import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRider;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRiderManager;
+import com.z_mods.atm.init.ModSounds;
+import com.z_mods.atm.network.SyncLoopCurvePayload;
+import com.z_mods.atm.sonic.SonicGravityLogic;
+import com.z_mods.atm.sonic.curve.LoopCurve;
+import com.z_mods.atm.sonic.curve.LoopCurveManager;
+import com.z_mods.atm.sonic.curve.LoopCurveRider;
+import com.z_mods.atm.sonic.curve.LoopCurveRiderManager;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -36,14 +36,14 @@ import java.util.UUID;
 public class PlayerSonicMovementMixin {
     @Unique
     private static final EntityAttributeModifier SONIC_SPEED_MODIFIER = new EntityAttributeModifier(
-            Identifier.of("uni_workwear_models", "sonic_speed_boost"),
+            Identifier.of("atm", "sonic_speed_boost"),
             1.6D,
             EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
     );
 
     @Unique
     private static final EntityAttributeModifier SONIC_STEP_MODIFIER = new EntityAttributeModifier(
-            Identifier.of("uni_workwear_models", "sonic_step_boost"),
+            Identifier.of("atm", "sonic_step_boost"),
             1.2D,
             EntityAttributeModifier.Operation.ADD_VALUE
     );
@@ -63,7 +63,7 @@ public class PlayerSonicMovementMixin {
     private static final int SWITCH_CONFIRM_TICKS = 3;
 
     @Inject(method = "tick", at = @At("TAIL"))
-    private void uni_workwear_models$sonicMovement(CallbackInfo ci) {
+    private void atm$sonicMovement(CallbackInfo ci) {
         PlayerEntity player = (PlayerEntity) (Object) this;
         World world = player.getEntityWorld();
         UUID id = player.getUuid();

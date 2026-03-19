@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.block;
+package com.z_mods.atm.block;
 
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
+import com.z_mods.atm.init.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;

@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.sonic.curve;
+package com.z_mods.atm.sonic.curve;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Vec3d;
@@ -6,30 +6,24 @@ import net.minecraft.util.math.Vec3d;
 public record LoopCurvePoint(Vec3d position, Vec3d up, float yaw, float pitch, boolean hasRotation) {
     public NbtCompound toNbt() {
         NbtCompound nbt = new NbtCompound();
-        nbt.putDouble("px", position.x);
-        nbt.putDouble("py", position.y);
-        nbt.putDouble("pz", position.z);
+        nbt.putDouble("x", position.x);
+        nbt.putDouble("y", position.y);
+        nbt.putDouble("z", position.z);
         nbt.putDouble("ux", up.x);
         nbt.putDouble("uy", up.y);
         nbt.putDouble("uz", up.z);
-        nbt.putBoolean("hr", hasRotation);
-        if (hasRotation) {
-            nbt.putFloat("yaw", yaw);
-            nbt.putFloat("pitch", pitch);
-        }
+        nbt.putFloat("yaw", yaw);
+        nbt.putFloat("pitch", pitch);
+        nbt.putBoolean("has_rotation", hasRotation);
         return nbt;
     }
 
     public static LoopCurvePoint fromNbt(NbtCompound nbt) {
-        boolean hasRotation = nbt.getBoolean("hr");
         return new LoopCurvePoint(
-                new Vec3d(nbt.getDouble("px"), nbt.getDouble("py"), nbt.getDouble("pz")),
+                new Vec3d(nbt.getDouble("x"), nbt.getDouble("y"), nbt.getDouble("z")),
                 new Vec3d(nbt.getDouble("ux"), nbt.getDouble("uy"), nbt.getDouble("uz")),
-                hasRotation ? nbt.getFloat("yaw") : 0f,
-                hasRotation ? nbt.getFloat("pitch") : 0f,
-                hasRotation);
-    }
-    public LoopCurvePoint(Vec3d position, Vec3d up) {
-        this(position, up, 0f, 0f, false);
+                nbt.getFloat("yaw"),
+                nbt.getFloat("pitch"),
+                nbt.getBoolean("has_rotation"));
     }
 }

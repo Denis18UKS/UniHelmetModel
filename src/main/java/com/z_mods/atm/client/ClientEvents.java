@@ -1,9 +1,9 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
-import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
-import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
-import com.dvsh_mods.uni_workwear_models.shaders.SamantaGlitch;
+import com.z_mods.atm.init.ModSounds;
+import com.z_mods.atm.network.ScarePayload;
+import com.z_mods.atm.network.GlitchPayload;
+import com.z_mods.atm.shaders.SamantaGlitch;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;

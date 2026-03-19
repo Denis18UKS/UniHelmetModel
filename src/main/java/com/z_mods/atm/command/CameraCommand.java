@@ -1,9 +1,9 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
-import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.story.CameraRecordingManager;
+import com.z_mods.atm.story.CameraViewState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;

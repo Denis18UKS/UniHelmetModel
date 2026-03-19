@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.item;
+package com.z_mods.atm.item;
 
-import com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand;
+import com.z_mods.atm.command.SonicCurveCommand;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.server.network.ServerPlayerEntity;

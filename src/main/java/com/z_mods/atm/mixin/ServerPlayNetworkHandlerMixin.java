@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.story.CutsceneRecordPrompt;
+import com.z_mods.atm.story.CutsceneRecordPrompt;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayNetworkHandler.class)
 public class ServerPlayNetworkHandlerMixin {
     @Inject(method = "onChatMessage", at = @At("HEAD"), cancellable = true)
-    private void uni_workwear_models$onChatMessage(ChatMessageC2SPacket packet, CallbackInfo ci) {
+    private void atm$onChatMessage(ChatMessageC2SPacket packet, CallbackInfo ci) {
         ServerPlayerEntity player = ((ServerPlayNetworkHandler) (Object) this).player;
         String message = packet.chatMessage();
         if (CutsceneRecordPrompt.consumeName(player, message)) {

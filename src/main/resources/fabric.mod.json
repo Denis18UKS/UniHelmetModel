@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "id": "uni_workwear_models",
+  "id": "atm",
   "name": "${mod_name}",
   "version": "${mod_version}",
   "description": "${mod_description}",
   "authors": ["${mod_authors}"],
-  "icon": "assets/uni_workwear_models/icon.png",
+  "icon": "assets/atm/icon.png",
   "contact": {},
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.dvsh_mods.uni_workwear_models.UniWorkwearModels"],
+    "main": ["com.z_mods.atm.UniWorkwearModels"],
     "client": [
-      "com.dvsh_mods.uni_workwear_models.client.ClientEvents",
-      "com.dvsh_mods.uni_workwear_models.client.UniWorkwearModelsClient"
+      "com.z_mods.atm.client.ClientEvents",
+      "com.z_mods.atm.client.UniWorkwearModelsClient"
     ]
   },
   "mixins": ["uni_helmet_model.mixins.json"],

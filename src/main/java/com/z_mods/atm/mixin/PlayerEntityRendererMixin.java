@@ -1,11 +1,11 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.client.sonic.SonicSurfaceClientState;
-import com.dvsh_mods.uni_workwear_models.client.CameraHudClientState;
-import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
-import com.dvsh_mods.uni_workwear_models.sonic.SonicGravityLogic;
-import com.dvsh_mods.uni_workwear_models.util.RoleStorage;
+import com.z_mods.atm.client.sonic.SonicSurfaceClientState;
+import com.z_mods.atm.client.CameraHudClientState;
+import com.z_mods.atm.client.PlayerVisibilityClientState;
+import com.z_mods.atm.skin.SkinManager;
+import com.z_mods.atm.sonic.SonicGravityLogic;
+import com.z_mods.atm.util.RoleStorage;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class PlayerEntityRendererMixin {
     @Inject(method = "render(Lnet/minecraft/client/network/AbstractClientPlayerEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
             at = @At("HEAD"), cancellable = true)
-    private void uni_workwear_models$hideLocalPlayerInCamera(AbstractClientPlayerEntity player,
+    private void atm$hideLocalPlayerInCamera(AbstractClientPlayerEntity player,
                                                              float entityYaw,
                                                              float tickDelta,
                                                              MatrixStack matrices,
@@ -56,7 +56,7 @@ public class PlayerEntityRendererMixin {
     }
 
     @Inject(method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V", at = @At("TAIL"))
-    private void uni_workwear_models$applySonicBodyRoll(AbstractClientPlayerEntity player,
+    private void atm$applySonicBodyRoll(AbstractClientPlayerEntity player,
                                                          MatrixStack matrices,
                                                          float animationProgress,
                                                          float bodyYaw,

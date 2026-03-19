@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
+import com.z_mods.atm.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -55,7 +55,7 @@ public final class VillageSalonStoryController {
         initialized = true;
         ServerTickEvents.END_SERVER_TICK.register(VillageSalonStoryController::tick);
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
-            if (stage == Stage.WAITING_FRED_REPLY && "да".equalsIgnoreCase(message.getContent().getString().trim())) {
+            if (stage == Stage.WAITING_FRED_REPLY && "РґР°".equalsIgnoreCase(message.getContent().getString().trim())) {
                 sender.getServer().execute(() -> onFredAccepted(sender.getServerWorld()));
             }
             return true;
@@ -104,7 +104,7 @@ public final class VillageSalonStoryController {
         String normalized = text.trim().toLowerCase();
         if (isNo(normalized) || "\u043d\u0435\u0442".equals(normalized)) {
             if (noReplyDetectionEnabled) {
-                StoryUtils.broadcast(sender.getServerWorld(), "Фред", StoryUtils.COLOR_FRED, "Тебя и не спрашивали");
+                StoryUtils.broadcast(sender.getServerWorld(), "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўРµР±СЏ Рё РЅРµ СЃРїСЂР°С€РёРІР°Р»Рё");
             }
             return;
         }
@@ -113,7 +113,7 @@ public final class VillageSalonStoryController {
         }
         String role = RoleCommand.getPlayerRole(sender);
         if (!isUnikrolRole(role)) {
-            StoryUtils.broadcast(sender.getServerWorld(), "Фред", StoryUtils.COLOR_FRED, "Ответ \"да\" может дать только Юни");
+            StoryUtils.broadcast(sender.getServerWorld(), "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РћС‚РІРµС‚ \"РґР°\" РјРѕР¶РµС‚ РґР°С‚СЊ С‚РѕР»СЊРєРѕ Р®РЅРё");
             return;
         }
         fredApprovedPlayer = sender.getUuid();
@@ -121,11 +121,11 @@ public final class VillageSalonStoryController {
     }
 
     private static boolean isYes(String text) {
-        return "да".equals(text) || "yes".equals(text);
+        return "РґР°".equals(text) || "yes".equals(text);
     }
 
     private static boolean isNo(String text) {
-        return "нет".equals(text) || "no".equals(text);
+        return "РЅРµС‚".equals(text) || "no".equals(text);
     }
 
     private static boolean isUnikrolRole(String role) {
@@ -190,9 +190,9 @@ public final class VillageSalonStoryController {
         }
         fredApprovedPlayer = null;
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "Тогда, прошу — присаживайтесь в кресла.", 0);
-        CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "Так уж и быть…", 40);
-        CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "Первая причёска — в подарок.", 40);
+        CutsceneDirector.addAuto("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўРѕРіРґР°, РїСЂРѕС€Сѓ вЂ” РїСЂРёСЃР°Р¶РёРІР°Р№С‚РµСЃСЊ РІ РєСЂРµСЃР»Р°.", 0);
+        CutsceneDirector.addAuto("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўР°Рє СѓР¶ Рё Р±С‹С‚СЊвЂ¦", 40);
+        CutsceneDirector.addAuto("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РџРµСЂРІР°СЏ РїСЂРёС‡С‘СЃРєР° вЂ” РІ РїРѕРґР°СЂРѕРє.", 40);
         CutsceneDirector.play(world);
         stage = Stage.WAITING_CHAIRS;
     }
@@ -219,7 +219,7 @@ public final class VillageSalonStoryController {
         }
 
         if (seated > 0 && world.getTime() % 40L == 0L) {
-            StoryUtils.broadcast(world, "Фред", StoryUtils.COLOR_FRED, "Начинаем магическую укладку...");
+            StoryUtils.broadcast(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РќР°С‡РёРЅР°РµРј РјР°РіРёС‡РµСЃРєСѓСЋ СѓРєР»Р°РґРєСѓ...");
             BlockPos soundPos = world.getPlayers().isEmpty() ? BlockPos.ORIGIN : world.getPlayers().get(0).getBlockPos();
             world.playSound(null, soundPos, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.MASTER, 0.7F, 1.2F);
         }
@@ -263,67 +263,67 @@ public final class VillageSalonStoryController {
 
     private static void loadAdmanShout() {
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Внимание-внимание!", 0);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Самый крутой салон красоты в этой деревне приглашает новых клиентов!", 50);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Причёски, которые меняют не только внешность, но и судьбу!", 50);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Только сегодня, только сейчас!", 50);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Испытайте на себе магическую укладку от мастера Фреда!", 50);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Первые модели — бесплатно!", 50);
-        CutsceneDirector.addAuto("Рекламщик", StoryUtils.COLOR_ADMAN, "Измените свою жизнь… с головы!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "Р’РЅРёРјР°РЅРёРµ-РІРЅРёРјР°РЅРёРµ!", 0);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РЎР°РјС‹Р№ РєСЂСѓС‚РѕР№ СЃР°Р»РѕРЅ РєСЂР°СЃРѕС‚С‹ РІ СЌС‚РѕР№ РґРµСЂРµРІРЅРµ РїСЂРёРіР»Р°С€Р°РµС‚ РЅРѕРІС‹С… РєР»РёРµРЅС‚РѕРІ!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РџСЂРёС‡С‘СЃРєРё, РєРѕС‚РѕСЂС‹Рµ РјРµРЅСЏСЋС‚ РЅРµ С‚РѕР»СЊРєРѕ РІРЅРµС€РЅРѕСЃС‚СЊ, РЅРѕ Рё СЃСѓРґСЊР±Сѓ!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РўРѕР»СЊРєРѕ СЃРµРіРѕРґРЅСЏ, С‚РѕР»СЊРєРѕ СЃРµР№С‡Р°СЃ!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РСЃРїС‹С‚Р°Р№С‚Рµ РЅР° СЃРµР±Рµ РјР°РіРёС‡РµСЃРєСѓСЋ СѓРєР»Р°РґРєСѓ РѕС‚ РјР°СЃС‚РµСЂР° Р¤СЂРµРґР°!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РџРµСЂРІС‹Рµ РјРѕРґРµР»Рё вЂ” Р±РµСЃРїР»Р°С‚РЅРѕ!", 50);
+        CutsceneDirector.addAuto("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РР·РјРµРЅРёС‚Рµ СЃРІРѕСЋ Р¶РёР·РЅСЊвЂ¦ СЃ РіРѕР»РѕРІС‹!", 50);
     }
 
     private static void loadAdmanApproach() {
         CutsceneDirector.clear();
-        CutsceneDirector.addButton("Рекламщик", StoryUtils.COLOR_ADMAN, "Добрый день!");
-        CutsceneDirector.addButton("Рекламщик", StoryUtils.COLOR_ADMAN, "Приглашаем вас посетить салон красоты \"Штрих\"!");
-        CutsceneDirector.addButton("Рекламщик", StoryUtils.COLOR_ADMAN, "Магия, стиль и изменения — всё в одном флаконе!");
-        CutsceneDirector.addButton("Рекламщик", StoryUtils.COLOR_ADMAN, "Вот, держите — флаер с маршрутом.");
-        CutsceneDirector.addButton("Рекламщик", StoryUtils.COLOR_ADMAN, "Только не заблудитесь!");
+        CutsceneDirector.addButton("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "Р”РѕР±СЂС‹Р№ РґРµРЅСЊ!");
+        CutsceneDirector.addButton("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РџСЂРёРіР»Р°С€Р°РµРј РІР°СЃ РїРѕСЃРµС‚РёС‚СЊ СЃР°Р»РѕРЅ РєСЂР°СЃРѕС‚С‹ \"РЁС‚СЂРёС…\"!");
+        CutsceneDirector.addButton("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РњР°РіРёСЏ, СЃС‚РёР»СЊ Рё РёР·РјРµРЅРµРЅРёСЏ вЂ” РІСЃС‘ РІ РѕРґРЅРѕРј С„Р»Р°РєРѕРЅРµ!");
+        CutsceneDirector.addButton("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "Р’РѕС‚, РґРµСЂР¶РёС‚Рµ вЂ” С„Р»Р°РµСЂ СЃ РјР°СЂС€СЂСѓС‚РѕРј.");
+        CutsceneDirector.addButton("Р РµРєР»Р°РјС‰РёРє", StoryUtils.COLOR_ADMAN, "РўРѕР»СЊРєРѕ РЅРµ Р·Р°Р±Р»СѓРґРёС‚РµСЃСЊ!");
     }
 
     private static void loadResidentTalk() {
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Житель", StoryUtils.COLOR_RESIDENT, "Добрый день. Вы тут новенькие?", 0);
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Не видел вас раньше…");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Но вы выглядите как люди, которым можно довериться.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Так вот, слушайте…");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "С тех пор как в нашей деревне появился Фред со своим салоном — все мы стали выглядеть шикарно.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Как будто сошли с обложки модных журналов!");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Но потом началось странное…");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Каждый день стал как под копирку. Всё повторяется.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Я не помню, что делал вчера.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "И было ли \"вчера\" вообще…");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Мы словно заперты в ловушке.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Если вы действительно не отсюда — может, вы сможете нам помочь.");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Пожалуйста…");
-        CutsceneDirector.addButton("Житель", StoryUtils.COLOR_RESIDENT, "Просто сходите туда. Посмотрите, что это за Фред такой.");
+        CutsceneDirector.addAuto("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "Р”РѕР±СЂС‹Р№ РґРµРЅСЊ. Р’С‹ С‚СѓС‚ РЅРѕРІРµРЅСЊРєРёРµ?", 0);
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РќРµ РІРёРґРµР» РІР°СЃ СЂР°РЅСЊС€РµвЂ¦");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РќРѕ РІС‹ РІС‹РіР»СЏРґРёС‚Рµ РєР°Рє Р»СЋРґРё, РєРѕС‚РѕСЂС‹Рј РјРѕР¶РЅРѕ РґРѕРІРµСЂРёС‚СЊСЃСЏ.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РўР°Рє РІРѕС‚, СЃР»СѓС€Р°Р№С‚РµвЂ¦");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РЎ С‚РµС… РїРѕСЂ РєР°Рє РІ РЅР°С€РµР№ РґРµСЂРµРІРЅРµ РїРѕСЏРІРёР»СЃСЏ Р¤СЂРµРґ СЃРѕ СЃРІРѕРёРј СЃР°Р»РѕРЅРѕРј вЂ” РІСЃРµ РјС‹ СЃС‚Р°Р»Рё РІС‹РіР»СЏРґРµС‚СЊ С€РёРєР°СЂРЅРѕ.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РљР°Рє Р±СѓРґС‚Рѕ СЃРѕС€Р»Рё СЃ РѕР±Р»РѕР¶РєРё РјРѕРґРЅС‹С… Р¶СѓСЂРЅР°Р»РѕРІ!");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РќРѕ РїРѕС‚РѕРј РЅР°С‡Р°Р»РѕСЃСЊ СЃС‚СЂР°РЅРЅРѕРµвЂ¦");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РљР°Р¶РґС‹Р№ РґРµРЅСЊ СЃС‚Р°Р» РєР°Рє РїРѕРґ РєРѕРїРёСЂРєСѓ. Р’СЃС‘ РїРѕРІС‚РѕСЂСЏРµС‚СЃСЏ.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РЇ РЅРµ РїРѕРјРЅСЋ, С‡С‚Рѕ РґРµР»Р°Р» РІС‡РµСЂР°.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "Р Р±С‹Р»Рѕ Р»Рё \"РІС‡РµСЂР°\" РІРѕРѕР±С‰РµвЂ¦");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РњС‹ СЃР»РѕРІРЅРѕ Р·Р°РїРµСЂС‚С‹ РІ Р»РѕРІСѓС€РєРµ.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "Р•СЃР»Рё РІС‹ РґРµР№СЃС‚РІРёС‚РµР»СЊРЅРѕ РЅРµ РѕС‚СЃСЋРґР° вЂ” РјРѕР¶РµС‚, РІС‹ СЃРјРѕР¶РµС‚Рµ РЅР°Рј РїРѕРјРѕС‡СЊ.");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РџРѕР¶Р°Р»СѓР№СЃС‚Р°вЂ¦");
+        CutsceneDirector.addButton("Р–РёС‚РµР»СЊ", StoryUtils.COLOR_RESIDENT, "РџСЂРѕСЃС‚Рѕ СЃС…РѕРґРёС‚Рµ С‚СѓРґР°. РџРѕСЃРјРѕС‚СЂРёС‚Рµ, С‡С‚Рѕ СЌС‚Рѕ Р·Р° Р¤СЂРµРґ С‚Р°РєРѕР№.");
     }
 
     private static void loadFredTalk() {
         CutsceneDirector.clear();
-        CutsceneDirector.addAuto("Фред", StoryUtils.COLOR_FRED, "О, а вот и новые клиенты!", 0);
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Какие… интересные головы пожаловали в мой обитель стиля.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Неужели по объявлению?");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Вы же понимаете, к кому пришли?");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Я — Фред.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Стилист, маг и…");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Немного манипулятор.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Я тот самый человек, который может превратить любой пучок на вашей голове…");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "В настоящую легенду!");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Ох, батюшки!");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "То, что у вас сейчас на голове — это преступление против моды!");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Но не переживайте.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Здесь никто не остаётся прежним.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Фред ещё никого не отпускал… недовольным.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Сегодня вам повезло.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Считайте, что это ваш самый счастливый день.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Я даю вам причёски.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "С небольшими… особенностями.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Но с одним условием, ведь ничего не возникает просто так.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Вам придётся выполнить парочку маленьких поручений…");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "В тех местах, где всё происходит по моим правилам.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "И добыть для меня кое-какие редкие материалы.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Только не задавайте лишних вопросов.");
-        CutsceneDirector.addButton("Фред", StoryUtils.COLOR_FRED, "Так что, вы согласны?");
+        CutsceneDirector.addAuto("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Рћ, Р° РІРѕС‚ Рё РЅРѕРІС‹Рµ РєР»РёРµРЅС‚С‹!", 0);
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РљР°РєРёРµвЂ¦ РёРЅС‚РµСЂРµСЃРЅС‹Рµ РіРѕР»РѕРІС‹ РїРѕР¶Р°Р»РѕРІР°Р»Рё РІ РјРѕР№ РѕР±РёС‚РµР»СЊ СЃС‚РёР»СЏ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РќРµСѓР¶РµР»Рё РїРѕ РѕР±СЉСЏРІР»РµРЅРёСЋ?");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р’С‹ Р¶Рµ РїРѕРЅРёРјР°РµС‚Рµ, Рє РєРѕРјСѓ РїСЂРёС€Р»Рё?");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЇ вЂ” Р¤СЂРµРґ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЎС‚РёР»РёСЃС‚, РјР°Рі РёвЂ¦");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РќРµРјРЅРѕРіРѕ РјР°РЅРёРїСѓР»СЏС‚РѕСЂ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЇ С‚РѕС‚ СЃР°РјС‹Р№ С‡РµР»РѕРІРµРє, РєРѕС‚РѕСЂС‹Р№ РјРѕР¶РµС‚ РїСЂРµРІСЂР°С‚РёС‚СЊ Р»СЋР±РѕР№ РїСѓС‡РѕРє РЅР° РІР°С€РµР№ РіРѕР»РѕРІРµвЂ¦");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р’ РЅР°СЃС‚РѕСЏС‰СѓСЋ Р»РµРіРµРЅРґСѓ!");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РћС…, Р±Р°С‚СЋС€РєРё!");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўРѕ, С‡С‚Рѕ Сѓ РІР°СЃ СЃРµР№С‡Р°СЃ РЅР° РіРѕР»РѕРІРµ вЂ” СЌС‚Рѕ РїСЂРµСЃС‚СѓРїР»РµРЅРёРµ РїСЂРѕС‚РёРІ РјРѕРґС‹!");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РќРѕ РЅРµ РїРµСЂРµР¶РёРІР°Р№С‚Рµ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р—РґРµСЃСЊ РЅРёРєС‚Рѕ РЅРµ РѕСЃС‚Р°С‘С‚СЃСЏ РїСЂРµР¶РЅРёРј.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р¤СЂРµРґ РµС‰С‘ РЅРёРєРѕРіРѕ РЅРµ РѕС‚РїСѓСЃРєР°Р»вЂ¦ РЅРµРґРѕРІРѕР»СЊРЅС‹Рј.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЎРµРіРѕРґРЅСЏ РІР°Рј РїРѕРІРµР·Р»Рѕ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЎС‡РёС‚Р°Р№С‚Рµ, С‡С‚Рѕ СЌС‚Рѕ РІР°С€ СЃР°РјС‹Р№ СЃС‡Р°СЃС‚Р»РёРІС‹Р№ РґРµРЅСЊ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЇ РґР°СЋ РІР°Рј РїСЂРёС‡С‘СЃРєРё.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РЎ РЅРµР±РѕР»СЊС€РёРјРёвЂ¦ РѕСЃРѕР±РµРЅРЅРѕСЃС‚СЏРјРё.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РќРѕ СЃ РѕРґРЅРёРј СѓСЃР»РѕРІРёРµРј, РІРµРґСЊ РЅРёС‡РµРіРѕ РЅРµ РІРѕР·РЅРёРєР°РµС‚ РїСЂРѕСЃС‚Рѕ С‚Р°Рє.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р’Р°Рј РїСЂРёРґС‘С‚СЃСЏ РІС‹РїРѕР»РЅРёС‚СЊ РїР°СЂРѕС‡РєСѓ РјР°Р»РµРЅСЊРєРёС… РїРѕСЂСѓС‡РµРЅРёР№вЂ¦");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р’ С‚РµС… РјРµСЃС‚Р°С…, РіРґРµ РІСЃС‘ РїСЂРѕРёСЃС…РѕРґРёС‚ РїРѕ РјРѕРёРј РїСЂР°РІРёР»Р°Рј.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "Р РґРѕР±С‹С‚СЊ РґР»СЏ РјРµРЅСЏ РєРѕРµ-РєР°РєРёРµ СЂРµРґРєРёРµ РјР°С‚РµСЂРёР°Р»С‹.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўРѕР»СЊРєРѕ РЅРµ Р·Р°РґР°РІР°Р№С‚Рµ Р»РёС€РЅРёС… РІРѕРїСЂРѕСЃРѕРІ.");
+        CutsceneDirector.addButton("Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РўР°Рє С‡С‚Рѕ, РІС‹ СЃРѕРіР»Р°СЃРЅС‹?");
     }
 }

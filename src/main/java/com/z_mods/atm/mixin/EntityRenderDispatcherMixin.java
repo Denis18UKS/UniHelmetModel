@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.client.PlayerVisibilityClientState;
+import com.z_mods.atm.client.PlayerVisibilityClientState;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
     @Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true)
-    private static void uni_workwear_models$hidePlayerShadow(MatrixStack matrices,
+    private static void atm$hidePlayerShadow(MatrixStack matrices,
                                                              VertexConsumerProvider vertexConsumers,
                                                              Entity entity,
                                                              float opacity,

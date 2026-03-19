@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -22,7 +22,7 @@ public final class StoryDebugState {
         if (!triggerDebugEnabled || world == null) {
             return;
         }
-        Text text = Text.literal("§8[TriggerDebug] §f" + message);
+        Text text = Text.literal("В§8[TriggerDebug] В§f" + message);
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.hasPermissionLevel(2)) {
                 player.sendMessage(text, false);

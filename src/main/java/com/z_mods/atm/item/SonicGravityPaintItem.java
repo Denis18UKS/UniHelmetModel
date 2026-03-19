@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.item;
+package com.z_mods.atm.item;
 
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
+import com.z_mods.atm.init.ModBlocks;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -33,7 +33,7 @@ public class SonicGravityPaintItem extends Item {
 
         if (world.isAir(targetPos) || !world.getBlockState(targetPos).isSolid()) {
 
-            BlockState newState = ModBlocks.SONIC_GRAVITY_PLATE.getDefaultState().with(com.dvsh_mods.uni_workwear_models.block.SonicGravityPlateBlock.FACING, side);
+            BlockState newState = ModBlocks.SONIC_GRAVITY_PLATE.getDefaultState().with(com.z_mods.atm.block.SonicGravityPlateBlock.FACING, side);
 
             world.setBlockState(targetPos, newState);
             world.playSound(null, targetPos, SoundEvents.BLOCK_AMETHYST_BLOCK_PLACE, SoundCategory.BLOCKS, 1.0f, 1.0f);

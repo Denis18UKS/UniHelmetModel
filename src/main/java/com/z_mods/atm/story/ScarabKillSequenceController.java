@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
-import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
+import com.z_mods.atm.command.RoleCommand;
+import com.z_mods.atm.entities.ScarabeyEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -23,8 +23,8 @@ public final class ScarabKillSequenceController {
     private static final int LINE_DELAY_TICKS = 40; // 2 seconds
     private static final String ROLE_FIX = "F1xPlay";
     private static final String ROLE_UNI = "Unikrol";
-    private static final String SPEAKER_FIX = "Змея на голове Фикса";
-    private static final String SPEAKER_UNI = "Змея на голове Юни";
+    private static final String SPEAKER_FIX = "Р—РјРµСЏ РЅР° РіРѕР»РѕРІРµ Р¤РёРєСЃР°";
+    private static final String SPEAKER_UNI = "Р—РјРµСЏ РЅР° РіРѕР»РѕРІРµ Р®РЅРё";
 
     private static boolean initialized = false;
     private static final Map<RegistryKey<World>, Boolean> waitingFixByWorld = new HashMap<>();
@@ -74,9 +74,9 @@ public final class ScarabKillSequenceController {
 
     private static void queueDialog(ServerWorld world) {
         long now = world.getTime();
-        pendingLines.add(new PendingLine(world.getRegistryKey(), now, SPEAKER_FIX, "Как весело!"));
-        pendingLines.add(new PendingLine(world.getRegistryKey(), now + LINE_DELAY_TICKS, SPEAKER_UNI, "Слышите?"));
-        pendingLines.add(new PendingLine(world.getRegistryKey(), now + (LINE_DELAY_TICKS * 2L), SPEAKER_UNI, "Это хруст их панцирей. Приятный звук."));
+        pendingLines.add(new PendingLine(world.getRegistryKey(), now, SPEAKER_FIX, "РљР°Рє РІРµСЃРµР»Рѕ!"));
+        pendingLines.add(new PendingLine(world.getRegistryKey(), now + LINE_DELAY_TICKS, SPEAKER_UNI, "РЎР»С‹С€РёС‚Рµ?"));
+        pendingLines.add(new PendingLine(world.getRegistryKey(), now + (LINE_DELAY_TICKS * 2L), SPEAKER_UNI, "Р­С‚Рѕ С…СЂСѓСЃС‚ РёС… РїР°РЅС†РёСЂРµР№. РџСЂРёСЏС‚РЅС‹Р№ Р·РІСѓРє."));
     }
 
     private static void tick(MinecraftServer server) {

@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.GargonaHairArmorRenderer;
-import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
+import com.z_mods.atm.armor.render.GargonaHairArmorRenderer;
+import com.z_mods.atm.entities.ScarabeyEntity;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -191,7 +191,7 @@ public final class GorgonaHairItem extends ArmorItem implements GeoItem {
     private static void playHissSound(ServerWorld world, PlayerEntity player) {
         SoundEvent sound =
                 SoundEvent.of(
-                        Identifier.of("uni_workwear_models", "gorgona_hiss")
+                        Identifier.of("atm", "gorgona_hiss")
                 );
 
         world.playSound(

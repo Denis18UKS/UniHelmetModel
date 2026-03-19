@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.entities;
+package com.z_mods.atm.entities;
 
-import com.dvsh_mods.uni_workwear_models.story.HorrorAnimationRegistry;
+import com.z_mods.atm.story.HorrorAnimationRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;

@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
 import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.dvsh_mods.uni_workwear_models.entities.ScarabeyEntity;
+import com.z_mods.atm.entities.ScarabeyEntity;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -14,10 +14,10 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class ScarabeyRendererMixin {
 
     private static final Identifier PETRIFIED_TEXTURE =
-            Identifier.of("uni_workwear_models", "textures/entity/scarabey_stone.png");
+            Identifier.of("atm", "textures/entity/scarabey_stone.png");
 
     /**
-     * Внедряется в метод getTextureLocation и возвращает текстуру окаменелого жука.
+     * Р’РЅРµРґСЂСЏРµС‚СЃСЏ РІ РјРµС‚РѕРґ getTextureLocation Рё РІРѕР·РІСЂР°С‰Р°РµС‚ С‚РµРєСЃС‚СѓСЂСѓ РѕРєР°РјРµРЅРµР»РѕРіРѕ Р¶СѓРєР°.
      */
     @Inject(method = "getTextureLocation", at = @At("RETURN"), cancellable = true, remap = false)
     private void uniworkwear$swapTexture(GeoAnimatable animatable, CallbackInfoReturnable<Identifier> cir) {

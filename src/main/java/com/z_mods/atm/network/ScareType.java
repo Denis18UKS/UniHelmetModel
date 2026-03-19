@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.network;
+package com.z_mods.atm.network;
 
 public enum ScareType {
     FACE1,

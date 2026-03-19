@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.TanosHairArmorRenderer;
+import com.z_mods.atm.armor.render.TanosHairArmorRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -63,7 +63,7 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
     }
 
     private static MutableText getThanosText(String message) {
-        return Text.literal("<Танос> ").withColor(THANOS_COLOR)
+        return Text.literal("<РўР°РЅРѕСЃ> ").withColor(THANOS_COLOR)
                 .append(Text.literal(message).withColor(0xFFFFFF));
     }
 
@@ -79,7 +79,7 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
         long currentTime = player.getWorld().getTime();
 
         if (nbt.getBoolean(ACTIVE_KEY)) {
-            player.sendMessage(Text.literal("§cСпособность уже активна!"), true);
+            player.sendMessage(Text.literal("В§cРЎРїРѕСЃРѕР±РЅРѕСЃС‚СЊ СѓР¶Рµ Р°РєС‚РёРІРЅР°!"), true);
             return;
         }
 
@@ -90,7 +90,7 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
             if (ticksPassed < COOLDOWN_TICKS) {
                 double secondsLeft = (COOLDOWN_TICKS - ticksPassed) / 20.0;
                 player.sendMessage(Text.literal(
-                        "§cСпособность перезаряжается! Осталось: §e" + String.format("%.1f", secondsLeft) + " §cсек"),
+                        "В§cРЎРїРѕСЃРѕР±РЅРѕСЃС‚СЊ РїРµСЂРµР·Р°СЂСЏР¶Р°РµС‚СЃСЏ! РћСЃС‚Р°Р»РѕСЃСЊ: В§e" + String.format("%.1f", secondsLeft) + " В§cСЃРµРє"),
                         true);
                 return;
             }
@@ -100,8 +100,8 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
         nbt.putLong(ACTIVATION_TIME_KEY, currentTime);
 
         for (ServerPlayerEntity p : player.server.getPlayerManager().getPlayerList()) {
-            p.sendMessage(getThanosText("Пока мир замер на паузе — вы в движении."), false);
-            p.sendMessage(getThanosText("Но не чаще, чем раз в полминуты. Не жадничайте."), false);
+            p.sendMessage(getThanosText("РџРѕРєР° РјРёСЂ Р·Р°РјРµСЂ РЅР° РїР°СѓР·Рµ вЂ” РІС‹ РІ РґРІРёР¶РµРЅРёРё."), false);
+            p.sendMessage(getThanosText("РќРѕ РЅРµ С‡Р°С‰Рµ, С‡РµРј СЂР°Р· РІ РїРѕР»РјРёРЅСѓС‚С‹. РќРµ Р¶Р°РґРЅРёС‡Р°Р№С‚Рµ."), false);
         }
 
         item.setNbt(helmet, nbt);
@@ -109,7 +109,7 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
         player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1.0F, 1.2F);
 
-        player.sendMessage(Text.literal("§a✨ ИММУНИТЕТ АКТИВИРОВАН! Двигайтесь! ✨"), true);
+        player.sendMessage(Text.literal("В§aвњЁ РРњРњРЈРќРРўР•Рў РђРљРўРР’РР РћР’РђРќ! Р”РІРёРіР°Р№С‚РµСЃСЊ! вњЁ"), true);
 
         player.addCommandTag("thanos_immune");
     }
@@ -144,12 +144,12 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
                         SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.PLAYERS, 1.0F, 0.8F);
 
                 if (!world.isClient) {
-                    player.sendMessage(Text.literal("§cИммунитет закончился! Замрите!"), true);
+                    player.sendMessage(Text.literal("В§cРРјРјСѓРЅРёС‚РµС‚ Р·Р°РєРѕРЅС‡РёР»СЃСЏ! Р—Р°РјСЂРёС‚Рµ!"), true);
                 }
             } else {
                 double secondsLeft = (DURATION_TICKS - activeTicks) / 20.0;
                 if (!world.isClient) {
-                    player.sendMessage(Text.literal("§aИммунитет: §f" + String.format("%.1f", secondsLeft) + " сек"),
+                    player.sendMessage(Text.literal("В§aРРјРјСѓРЅРёС‚РµС‚: В§f" + String.format("%.1f", secondsLeft) + " СЃРµРє"),
                             true);
                 }
             }
@@ -165,18 +165,18 @@ public final class TanosHairItem extends ArmorItem implements GeoItem {
                 double secondsLeft = ticksLeft / 20.0;
                 int percentage = (int) ((ticksPassed * 100) / COOLDOWN_TICKS);
 
-                StringBuilder bar = new StringBuilder("§7[");
+                StringBuilder bar = new StringBuilder("В§7[");
                 int filledBars = percentage / 10;
                 for (int i = 0; i < 10; i++) {
                     if (i < filledBars)
-                        bar.append("§a█");
+                        bar.append("В§aв–€");
                     else
-                        bar.append("§7░");
+                        bar.append("В§7в–‘");
                 }
-                bar.append("§7]");
+                bar.append("В§7]");
 
                 player.sendMessage(
-                        Text.literal("§2Иммунитет: " + bar.toString() + " §e" + String.format("%.1f сек", secondsLeft)),
+                        Text.literal("В§2РРјРјСѓРЅРёС‚РµС‚: " + bar.toString() + " В§e" + String.format("%.1f СЃРµРє", secondsLeft)),
                         true);
             }
         }

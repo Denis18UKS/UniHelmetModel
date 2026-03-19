@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerNamePayload;
+import com.z_mods.atm.network.SubmitStoryTriggerNamePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -14,7 +14,7 @@ public class StoryTriggerNameScreen extends Screen {
     private TextFieldWidget nameField;
 
     public StoryTriggerNameScreen(String modeName, String suggestedName) {
-        super(Text.literal("Имя story trigger"));
+        super(Text.literal("РРјСЏ story trigger"));
         this.modeName = modeName;
         this.suggestedName = suggestedName == null ? "" : suggestedName;
     }
@@ -25,16 +25,16 @@ public class StoryTriggerNameScreen extends Screen {
         int centerX = this.width / 2;
         int y = this.height / 2 - 10;
 
-        nameField = new TextFieldWidget(this.textRenderer, centerX - boxWidth / 2, y, boxWidth, 20, Text.literal("Имя"));
+        nameField = new TextFieldWidget(this.textRenderer, centerX - boxWidth / 2, y, boxWidth, 20, Text.literal("РРјСЏ"));
         nameField.setMaxLength(64);
         nameField.setText(suggestedName);
         addSelectableChild(nameField);
         setInitialFocus(nameField);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Сохранить"), button -> submit())
+        addDrawableChild(ButtonWidget.builder(Text.literal("РЎРѕС…СЂР°РЅРёС‚СЊ"), button -> submit())
                 .dimensions(centerX - boxWidth / 2, y + 28, 106, 20)
                 .build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Отмена"), button -> close())
+        addDrawableChild(ButtonWidget.builder(Text.literal("РћС‚РјРµРЅР°"), button -> close())
                 .dimensions(centerX + 4, y + 28, 106, 20)
                 .build());
     }
@@ -63,8 +63,8 @@ public class StoryTriggerNameScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Новый объект: " + modeName, this.width / 2, this.height / 2 - 34, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Введите имя точки, области или маршрута", this.width / 2, this.height / 2 - 22, 0xB8B8B8);
+        context.drawCenteredTextWithShadow(this.textRenderer, "РќРѕРІС‹Р№ РѕР±СЉРµРєС‚: " + modeName, this.width / 2, this.height / 2 - 34, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, "Р’РІРµРґРёС‚Рµ РёРјСЏ С‚РѕС‡РєРё, РѕР±Р»Р°СЃС‚Рё РёР»Рё РјР°СЂС€СЂСѓС‚Р°", this.width / 2, this.height / 2 - 22, 0xB8B8B8);
         nameField.render(context, mouseX, mouseY, delta);
     }
 

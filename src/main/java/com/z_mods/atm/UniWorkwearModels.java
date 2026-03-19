@@ -1,94 +1,94 @@
-package com.dvsh_mods.uni_workwear_models;
+package com.z_mods.atm;
 
-import com.dvsh_mods.uni_workwear_models.armor.event.ArmorEquipEventHandler;
-import com.dvsh_mods.uni_workwear_models.armor.event.SuperMarioEventHandler;
-import com.dvsh_mods.uni_workwear_models.armor.item.GertyAttackHandler;
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
-import com.dvsh_mods.uni_workwear_models.command.RingTrailCommand;
-import com.dvsh_mods.uni_workwear_models.command.ScreamerCommand;
-import com.dvsh_mods.uni_workwear_models.command.SgScanAreaCommand;
-import com.dvsh_mods.uni_workwear_models.command.FableDirectorCommand;
-import com.dvsh_mods.uni_workwear_models.command.FlightCommand;
-import com.dvsh_mods.uni_workwear_models.command.FredReplyCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcItemTransformCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcLookCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcSkinCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcRouteCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcDoorCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcHeadCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcIdCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcEggIdCommand;
-import com.dvsh_mods.uni_workwear_models.command.NpcSummonCommand;
-import com.dvsh_mods.uni_workwear_models.command.CutsceneCommand;
-import com.dvsh_mods.uni_workwear_models.command.CameraCommand;
-import com.dvsh_mods.uni_workwear_models.command.MarioPackCommand;
-import com.dvsh_mods.uni_workwear_models.command.SkinSetCommand;
-import com.dvsh_mods.uni_workwear_models.command.SonicRingsCommand;
-import com.dvsh_mods.uni_workwear_models.command.SgStoryCommand;
-import com.dvsh_mods.uni_workwear_models.command.SgStartCommand;
-import com.dvsh_mods.uni_workwear_models.command.TpFadeCommand;
-import com.dvsh_mods.uni_workwear_models.command.PlayerVisibilityCommand;
-import com.dvsh_mods.uni_workwear_models.network.SyncPlayerVisibilityPayload;
-import com.dvsh_mods.uni_workwear_models.command.DespawnCommand;
-import com.dvsh_mods.uni_workwear_models.collect.CollectibleAutoPickupManager;
-import com.dvsh_mods.uni_workwear_models.init.ModArmors;
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
-import com.dvsh_mods.uni_workwear_models.init.ModItemGroup;
-import com.dvsh_mods.uni_workwear_models.init.ModBlockGroup;
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
-import com.dvsh_mods.uni_workwear_models.init.ModEntities;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.network.CameraMenuActionPayload;
-import com.dvsh_mods.uni_workwear_models.network.CameraListPayload;
-import com.dvsh_mods.uni_workwear_models.network.CutsceneListPayload;
-import com.dvsh_mods.uni_workwear_models.network.BossFightStatePayload;
-import com.dvsh_mods.uni_workwear_models.network.GlitchPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryDialogEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.ScarePayload;
-import com.dvsh_mods.uni_workwear_models.network.StoryNextPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryTriggerEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryDialogPreviewPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationTogglesPayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.network.SubmitCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.network.CapturePhotoPayload;
-import com.dvsh_mods.uni_workwear_models.network.SuperJumpPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartGamePressedPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartOverlayChatPayload;
-import com.dvsh_mods.uni_workwear_models.network.ShowStartGameScreenPayload;
-import com.dvsh_mods.uni_workwear_models.network.StartTransitionPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncRolePayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncSonicRingsPayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncLoopCurvePayload;
-import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
-import com.dvsh_mods.uni_workwear_models.network.MarioPackPayload;
-import com.dvsh_mods.uni_workwear_models.network.RingCourseStatePayload;
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
-import com.dvsh_mods.uni_workwear_models.sonic.SonicRingProgressManager;
-import com.dvsh_mods.uni_workwear_models.ring.GertyRingCourseManager;
-import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
-import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
-import com.dvsh_mods.uni_workwear_models.story.CameraMenuActionHandler;
-import com.dvsh_mods.uni_workwear_models.story.StartGameSequenceController;
-import com.dvsh_mods.uni_workwear_models.story.StoryAnimationRuntime;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerPlacer;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRenderer;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerRuntime;
-import com.dvsh_mods.uni_workwear_models.story.ScarabKillSequenceController;
-import com.dvsh_mods.uni_workwear_models.story.StoryDialogEditorManager;
-import com.dvsh_mods.uni_workwear_models.story.StoryAnimationEditorManager;
-import com.dvsh_mods.uni_workwear_models.story.StoryTeleportRuntime;
-import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
-import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
-import com.dvsh_mods.uni_workwear_models.story.VillageSalonStoryController;
-import com.dvsh_mods.uni_workwear_models.story.BossFightRuntime;
-import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
+import com.z_mods.atm.armor.event.ArmorEquipEventHandler;
+import com.z_mods.atm.armor.event.SuperMarioEventHandler;
+import com.z_mods.atm.armor.item.GertyAttackHandler;
+import com.z_mods.atm.command.RoleCommand;
+import com.z_mods.atm.command.RingTrailCommand;
+import com.z_mods.atm.command.ScreamerCommand;
+import com.z_mods.atm.command.SgScanAreaCommand;
+import com.z_mods.atm.command.FableDirectorCommand;
+import com.z_mods.atm.command.FlightCommand;
+import com.z_mods.atm.command.FredReplyCommand;
+import com.z_mods.atm.command.NpcItemTransformCommand;
+import com.z_mods.atm.command.NpcLookCommand;
+import com.z_mods.atm.command.NpcSkinCommand;
+import com.z_mods.atm.command.NpcRouteCommand;
+import com.z_mods.atm.command.NpcDoorCommand;
+import com.z_mods.atm.command.NpcHeadCommand;
+import com.z_mods.atm.command.NpcIdCommand;
+import com.z_mods.atm.command.NpcEggIdCommand;
+import com.z_mods.atm.command.NpcSummonCommand;
+import com.z_mods.atm.command.CutsceneCommand;
+import com.z_mods.atm.command.CameraCommand;
+import com.z_mods.atm.command.MarioPackCommand;
+import com.z_mods.atm.command.SkinSetCommand;
+import com.z_mods.atm.command.SonicRingsCommand;
+import com.z_mods.atm.command.SgStoryCommand;
+import com.z_mods.atm.command.SgStartCommand;
+import com.z_mods.atm.command.TpFadeCommand;
+import com.z_mods.atm.command.PlayerVisibilityCommand;
+import com.z_mods.atm.network.SyncPlayerVisibilityPayload;
+import com.z_mods.atm.command.DespawnCommand;
+import com.z_mods.atm.collect.CollectibleAutoPickupManager;
+import com.z_mods.atm.init.ModArmors;
+import com.z_mods.atm.init.ModBlocks;
+import com.z_mods.atm.init.ModItemGroup;
+import com.z_mods.atm.init.ModBlockGroup;
+import com.z_mods.atm.init.ModSounds;
+import com.z_mods.atm.init.ModEntities;
+import com.z_mods.atm.init.ModItems;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.network.CameraMenuActionPayload;
+import com.z_mods.atm.network.CameraListPayload;
+import com.z_mods.atm.network.CutsceneListPayload;
+import com.z_mods.atm.network.BossFightStatePayload;
+import com.z_mods.atm.network.GlitchPayload;
+import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
+import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
+import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
+import com.z_mods.atm.network.ScarePayload;
+import com.z_mods.atm.network.StoryNextPayload;
+import com.z_mods.atm.network.SubmitStoryTriggerEditorPayload;
+import com.z_mods.atm.network.SubmitStoryDialogEditorPayload;
+import com.z_mods.atm.network.SubmitStoryDialogPreviewPayload;
+import com.z_mods.atm.network.SubmitStoryAnimationEditorPayload;
+import com.z_mods.atm.network.SubmitStoryAnimationTogglesPayload;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.network.SubmitCameraAdjustPayload;
+import com.z_mods.atm.network.CapturePhotoPayload;
+import com.z_mods.atm.network.SuperJumpPayload;
+import com.z_mods.atm.network.StartGamePressedPayload;
+import com.z_mods.atm.network.StartOverlayChatPayload;
+import com.z_mods.atm.network.ShowStartGameScreenPayload;
+import com.z_mods.atm.network.StartTransitionPayload;
+import com.z_mods.atm.network.SyncRolePayload;
+import com.z_mods.atm.network.SyncSkinPayload;
+import com.z_mods.atm.network.SyncSonicRingsPayload;
+import com.z_mods.atm.network.SyncLoopCurvePayload;
+import com.z_mods.atm.network.SyncCurveDebugPayload;
+import com.z_mods.atm.network.MarioPackPayload;
+import com.z_mods.atm.network.RingCourseStatePayload;
+import com.z_mods.atm.skin.SkinManager;
+import com.z_mods.atm.sonic.SonicRingProgressManager;
+import com.z_mods.atm.ring.GertyRingCourseManager;
+import com.z_mods.atm.story.CutsceneDirector;
+import com.z_mods.atm.story.CameraRecordingManager;
+import com.z_mods.atm.story.CameraMenuActionHandler;
+import com.z_mods.atm.story.StartGameSequenceController;
+import com.z_mods.atm.story.StoryAnimationRuntime;
+import com.z_mods.atm.story.StoryTriggerPlacer;
+import com.z_mods.atm.story.StoryTriggerRenderer;
+import com.z_mods.atm.story.StoryTriggerRuntime;
+import com.z_mods.atm.story.ScarabKillSequenceController;
+import com.z_mods.atm.story.StoryDialogEditorManager;
+import com.z_mods.atm.story.StoryAnimationEditorManager;
+import com.z_mods.atm.story.StoryTeleportRuntime;
+import com.z_mods.atm.story.StoryCutsceneRuntime;
+import com.z_mods.atm.story.RecordedCutsceneRuntime;
+import com.z_mods.atm.story.VillageSalonStoryController;
+import com.z_mods.atm.story.BossFightRuntime;
+import com.z_mods.atm.story.sg.SgDollStoryController;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -105,7 +105,7 @@ import net.minecraft.text.Text;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public class UniWorkwearModels implements ModInitializer {
-    public static final String MOD_ID = "uni_workwear_models";
+    public static final String MOD_ID = "atm";
 
     public UniWorkwearModels() {
     }
@@ -145,7 +145,7 @@ public class UniWorkwearModels implements ModInitializer {
         SonicRingProgressManager.init();
         GertyRingCourseManager.init();
 
-        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ
+        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С—Р В°Р С”Р ВµРЎвЂљР С•Р Р†
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
@@ -160,7 +160,7 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(CameraMenuActionPayload.ID, CameraMenuActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CapturePhotoPayload.ID, CapturePhotoPayload.CODEC);
 
-        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РїР°РєРµС‚РѕРІ РґР»СЏ СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё
+        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С—Р В°Р С”Р ВµРЎвЂљР С•Р Р† Р Т‘Р В»РЎРЏ РЎРѓР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘Р С‘
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPlayerVisibilityPayload.ID, SyncPlayerVisibilityPayload.CODEC);
@@ -181,18 +181,18 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(MarioPackPayload.ID, MarioPackPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(RingCourseStatePayload.ID, RingCourseStatePayload.CODEC);
 
-        // РћР±СЂР°Р±РѕС‚С‡РёРє РїР°РєРµС‚Р° СЃСѓРїРµСЂРїСЂС‹Р¶РєР° РЅР° СЃРµСЂРІРµСЂРµ
+        // Р С›Р В±РЎР‚Р В°Р В±Р С•РЎвЂљРЎвЂЎР С‘Р С” Р С—Р В°Р С”Р ВµРЎвЂљР В° РЎРѓРЎС“Р С—Р ВµРЎР‚Р С—РЎР‚РЎвЂ№Р В¶Р С”Р В° Р Р…Р В° РЎРѓР ВµРЎР‚Р Р†Р ВµРЎР‚Р Вµ
         ServerPlayNetworking.registerGlobalReceiver(SuperJumpPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
                 var player = context.player();
                 var helmet = player.getEquippedStack(EquipmentSlot.HEAD);
 
-                if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem) {
-                    com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem.performSuperJumpFromServer(player);
-                } else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem) {
-                    com.dvsh_mods.uni_workwear_models.armor.item.CatNoirHairItem.activateAbilityFromServer(player);
-                } else if (helmet.getItem() instanceof com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem) {
-                    com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem.activateAbilityFromServer(player);
+                if (helmet.getItem() instanceof com.z_mods.atm.armor.item.SuperMarioHairItem) {
+                    com.z_mods.atm.armor.item.SuperMarioHairItem.performSuperJumpFromServer(player);
+                } else if (helmet.getItem() instanceof com.z_mods.atm.armor.item.CatNoirHairItem) {
+                    com.z_mods.atm.armor.item.CatNoirHairItem.activateAbilityFromServer(player);
+                } else if (helmet.getItem() instanceof com.z_mods.atm.armor.item.TanosHairItem) {
+                    com.z_mods.atm.armor.item.TanosHairItem.activateAbilityFromServer(player);
                 } else {
                     player.sendMessage(Text.literal("\u00A7c\u041F\u0440\u0438\u0447\u0451\u0441\u043A\u0430 \u043D\u0435 \u043D\u0430\u0434\u0435\u0442\u0430!"), true);
                 }
@@ -285,36 +285,36 @@ public class UniWorkwearModels implements ModInitializer {
                     if (!stack.isOf(ModItems.CAMERA)) {
                         return;
                     }
-                    com.dvsh_mods.uni_workwear_models.item.PhotoCameraItem.storePhoto(
+                    com.z_mods.atm.item.PhotoCameraItem.storePhoto(
                             stack,
                             payload.width(),
                             payload.height(),
                             payload.pngBytes());
-                    player.sendMessage(Text.literal("§a[Camera] Фото сохранено."), true);
+                    player.sendMessage(Text.literal("В§a[Camera] Р¤РѕС‚Рѕ СЃРѕС…СЂР°РЅРµРЅРѕ."), true);
                 }));
 
-        // РЎРёРЅС…СЂРѕРЅРёР·Р°С†РёСЏ РґР°РЅРЅС‹С… РїСЂРё РІС…РѕРґРµ РёРіСЂРѕРєР°
+        // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р В°РЎвЂ Р С‘РЎРЏ Р Т‘Р В°Р Р…Р Р…РЎвЂ№РЎвЂ¦ Р С—РЎР‚Р С‘ Р Р†РЎвЂ¦Р С•Р Т‘Р Вµ Р С‘Р С–РЎР‚Р С•Р С”Р В°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
 
-            // РЎРёРЅС…СЂРѕРЅРёР·РёСЂСѓРµРј СЂРѕР»СЊ
+            // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р С‘РЎР‚РЎС“Р ВµР С РЎР‚Р С•Р В»РЎРЉ
             String role = RoleCommand.getPlayerRole(player);
             if (role != null) {
                 ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
             }
 
-            // РЎРёРЅС…СЂРѕРЅРёР·РёСЂСѓРµРј СЃРєРёРЅ
+            // Р РЋР С‘Р Р…РЎвЂ¦РЎР‚Р С•Р Р…Р С‘Р В·Р С‘РЎР‚РЎС“Р ВµР С РЎРѓР С”Р С‘Р Р…
             String skin = SkinManager.getPlayerSkin(player.getUuid());
             if (skin != null) {
                 ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skin));
             }
-            com.dvsh_mods.uni_workwear_models.story.PlayerVisibilityService
+            com.z_mods.atm.story.PlayerVisibilityService
                     .syncAllToPlayer(player.getServerWorld(), player);
 
             SonicRingProgressManager.syncPlayer(player);
         });
 
-        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РєРѕРјР°РЅРґ
+        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С”Р С•Р СР В°Р Р…Р Т‘
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
@@ -339,16 +339,16 @@ public class UniWorkwearModels implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(MarioPackCommand::register);
         CommandRegistrationCallback.EVENT.register(TpFadeCommand::register);
         CommandRegistrationCallback.EVENT.register(PlayerVisibilityCommand::register);
-        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.AbilityCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.AbilityCommand::register);
         CommandRegistrationCallback.EVENT
-                .register(com.dvsh_mods.uni_workwear_models.command.SonicCurveCommand::register);
+                .register(com.z_mods.atm.command.SonicCurveCommand::register);
         CommandRegistrationCallback.EVENT.register(RingTrailCommand::register);
         CommandRegistrationCallback.EVENT.register(DespawnCommand::register);
-        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.NpcAnimAllCommand::register);
-        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.NpcScaleCommand::register);
-        CommandRegistrationCallback.EVENT.register(com.dvsh_mods.uni_workwear_models.command.BossFightCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.NpcAnimAllCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.NpcScaleCommand::register);
+        CommandRegistrationCallback.EVENT.register(com.z_mods.atm.command.BossFightCommand::register);
 
-        // Р РµРіРёСЃС‚СЂР°С†РёСЏ РѕР±СЂР°Р±РѕС‚С‡РёРєРѕРІ СЃРѕР±С‹С‚РёР№
+        // Р В Р ВµР С–Р С‘РЎРѓРЎвЂљРЎР‚Р В°РЎвЂ Р С‘РЎРЏ Р С•Р В±РЎР‚Р В°Р В±Р С•РЎвЂљРЎвЂЎР С‘Р С”Р С•Р Р† РЎРѓР С•Р В±РЎвЂ№РЎвЂљР С‘Р в„–
         GertyAttackHandler.register();
         SuperMarioEventHandler.register();
         ArmorEquipEventHandler.register();

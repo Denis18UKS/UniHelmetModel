@@ -1,11 +1,11 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.init.ModBlocks;
-import com.dvsh_mods.uni_workwear_models.network.SyncCurveDebugPayload;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurve;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveManager;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurvePoint;
-import com.dvsh_mods.uni_workwear_models.sonic.curve.LoopCurveRiderManager;
+import com.z_mods.atm.init.ModBlocks;
+import com.z_mods.atm.network.SyncCurveDebugPayload;
+import com.z_mods.atm.sonic.curve.LoopCurve;
+import com.z_mods.atm.sonic.curve.LoopCurveManager;
+import com.z_mods.atm.sonic.curve.LoopCurvePoint;
+import com.z_mods.atm.sonic.curve.LoopCurveRiderManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -102,7 +102,7 @@ public class SonicCurveCommand {
         if (player == null)
             return 0;
         EDITING_CURVES.put(player.getUuid(), new LoopCurve(name));
-        source.sendFeedback(() -> Text.literal("§aНачато создание кривой: " + name), false);
+        source.sendFeedback(() -> Text.literal("В§aРќР°С‡Р°С‚Рѕ СЃРѕР·РґР°РЅРёРµ РєСЂРёРІРѕР№: " + name), false);
         return 1;
     }
 
@@ -113,7 +113,7 @@ public class SonicCurveCommand {
             return 0;
         LoopCurve curve = EDITING_CURVES.get(player.getUuid());
         if (curve == null) {
-            source.sendError(Text.literal("§cСначала создайте кривую через /soniccurve create"));
+            source.sendError(Text.literal("В§cРЎРЅР°С‡Р°Р»Р° СЃРѕР·РґР°Р№С‚Рµ РєСЂРёРІСѓСЋ С‡РµСЂРµР· /soniccurve create"));
             return 0;
         }
 
@@ -125,11 +125,11 @@ public class SonicCurveCommand {
             curve.addPoint(pos, finalUp, yaw, pitch);
             source.sendFeedback(
                     () -> Text.literal(
-                            "§aТочка добавлена с поворотом: " + pos + " §7(yaw: " + yaw + ", pitch: " + pitch + ")"),
+                            "В§aРўРѕС‡РєР° РґРѕР±Р°РІР»РµРЅР° СЃ РїРѕРІРѕСЂРѕС‚РѕРј: " + pos + " В§7(yaw: " + yaw + ", pitch: " + pitch + ")"),
                     false);
         } else {
             curve.addPoint(pos, finalUp);
-            source.sendFeedback(() -> Text.literal("§aТочка добавлена: " + pos + " §7(up: " + formatVec(finalUp) + ")"),
+            source.sendFeedback(() -> Text.literal("В§aРўРѕС‡РєР° РґРѕР±Р°РІР»РµРЅР°: " + pos + " В§7(up: " + formatVec(finalUp) + ")"),
                     false);
         }
         return 1;
@@ -232,7 +232,7 @@ public class SonicCurveCommand {
         }
 
         LoopCurveManager.get(source.getWorld()).addCurve(curve);
-        source.sendFeedback(() -> Text.literal("§dПетля §e" + name + " §dсоздана радиусом " + radius), true);
+        source.sendFeedback(() -> Text.literal("В§dРџРµС‚Р»СЏ В§e" + name + " В§dСЃРѕР·РґР°РЅР° СЂР°РґРёСѓСЃРѕРј " + radius), true);
         syncDebug(source);
         return 1;
     }
@@ -243,11 +243,11 @@ public class SonicCurveCommand {
             return 0;
         LoopCurve curve = EDITING_CURVES.remove(player.getUuid());
         if (curve == null || curve.getPoints().size() < 4) {
-            source.sendError(Text.literal("§cНедостаточно точек (минимум 4)"));
+            source.sendError(Text.literal("В§cРќРµРґРѕСЃС‚Р°С‚РѕС‡РЅРѕ С‚РѕС‡РµРє (РјРёРЅРёРјСѓРј 4)"));
             return 0;
         }
         LoopCurveManager.get(source.getWorld()).addCurve(curve);
-        source.sendFeedback(() -> Text.literal("§aКривая §e" + curve.getName() + " §aсохранена!"), true);
+        source.sendFeedback(() -> Text.literal("В§aРљСЂРёРІР°СЏ В§e" + curve.getName() + " В§aСЃРѕС…СЂР°РЅРµРЅР°!"), true);
         syncDebug(source);
         return 1;
     }
@@ -261,17 +261,17 @@ public class SonicCurveCommand {
         LoopCurveManager manager = LoopCurveManager.get(source.getWorld());
         LoopCurve sourceCurve = manager.getCurve(sourceCurveName);
         if (sourceCurve == null) {
-            source.sendError(Text.literal("§cКривая не найдена: " + sourceCurveName));
+            source.sendError(Text.literal("В§cРљСЂРёРІР°СЏ РЅРµ РЅР°Р№РґРµРЅР°: " + sourceCurveName));
             return 0;
         }
         if (sourceCurve.getPoints().size() < 4) {
-            source.sendError(Text.literal("§cИсходная кривая слишком короткая (нужно минимум 4 точки)"));
+            source.sendError(Text.literal("В§cРСЃС…РѕРґРЅР°СЏ РєСЂРёРІР°СЏ СЃР»РёС€РєРѕРј РєРѕСЂРѕС‚РєР°СЏ (РЅСѓР¶РЅРѕ РјРёРЅРёРјСѓРј 4 С‚РѕС‡РєРё)"));
             return 0;
         }
 
         BlockPos triggerPos = findNearestTriggerBlock(player, 8);
         if (triggerPos == null) {
-            source.sendError(Text.literal("§cПоставьте рядом блок sonic_loop_trigger и повторите команду"));
+            source.sendError(Text.literal("В§cРџРѕСЃС‚Р°РІСЊС‚Рµ СЂСЏРґРѕРј Р±Р»РѕРє sonic_loop_trigger Рё РїРѕРІС‚РѕСЂРёС‚Рµ РєРѕРјР°РЅРґСѓ"));
             return 0;
         }
 
@@ -281,7 +281,7 @@ public class SonicCurveCommand {
                 rotationDeg);
         manager.addCurve(clone);
 
-        source.sendFeedback(() -> Text.literal("§aКривая §e" + newName + " §aзагружена на триггер §f" + triggerPos), true);
+        source.sendFeedback(() -> Text.literal("В§aРљСЂРёРІР°СЏ В§e" + newName + " В§aР·Р°РіСЂСѓР¶РµРЅР° РЅР° С‚СЂРёРіРіРµСЂ В§f" + triggerPos), true);
         syncDebug(source);
         return 1;
     }
@@ -293,7 +293,7 @@ public class SonicCurveCommand {
         LoopCurve curve = EDITING_CURVES.get(player.getUuid());
         if (curve != null)
             curve.setSpeed(speed);
-        source.sendFeedback(() -> Text.literal("§aСкорость установлена: " + speed), false);
+        source.sendFeedback(() -> Text.literal("В§aРЎРєРѕСЂРѕСЃС‚СЊ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°: " + speed), false);
         return 1;
     }
 
@@ -304,7 +304,7 @@ public class SonicCurveCommand {
         LoopCurve curve = EDITING_CURVES.get(player.getUuid());
         if (curve != null)
             curve.setTriggerPos(player.getBlockPos());
-        source.sendFeedback(() -> Text.literal("§aТриггер установлен на ваши координаты"), false);
+        source.sendFeedback(() -> Text.literal("В§aРўСЂРёРіРіРµСЂ СѓСЃС‚Р°РЅРѕРІР»РµРЅ РЅР° РІР°С€Рё РєРѕРѕСЂРґРёРЅР°С‚С‹"), false);
         return 1;
     }
 
@@ -315,19 +315,19 @@ public class SonicCurveCommand {
         LoopCurve curve = EDITING_CURVES.get(player.getUuid());
         if (curve != null)
             curve.setTriggerRadius(radius);
-        source.sendFeedback(() -> Text.literal("§aРадиус триггера: " + radius), false);
+        source.sendFeedback(() -> Text.literal("В§aР Р°РґРёСѓСЃ С‚СЂРёРіРіРµСЂР°: " + radius), false);
         return 1;
     }
 
     private static int listCurves(ServerCommandSource source) {
         Map<String, LoopCurve> curves = LoopCurveManager.get(source.getWorld()).getAllCurves();
-        source.sendFeedback(() -> Text.literal("§eСписок кривых: §f" + String.join(", ", curves.keySet())), false);
+        source.sendFeedback(() -> Text.literal("В§eРЎРїРёСЃРѕРє РєСЂРёРІС‹С…: В§f" + String.join(", ", curves.keySet())), false);
         return 1;
     }
 
     private static int deleteCurve(ServerCommandSource source, String name) {
         LoopCurveManager.get(source.getWorld()).removeCurve(name);
-        source.sendFeedback(() -> Text.literal("§cКривая " + name + " удалена"), true);
+        source.sendFeedback(() -> Text.literal("В§cРљСЂРёРІР°СЏ " + name + " СѓРґР°Р»РµРЅР°"), true);
         syncDebug(source);
         return 1;
     }
@@ -339,9 +339,9 @@ public class SonicCurveCommand {
         LoopCurve curve = LoopCurveManager.get(source.getWorld()).getCurve(name);
         if (curve != null) {
             LoopCurveRiderManager.startRiding(player, curve);
-            source.sendFeedback(() -> Text.literal("§bЗапуск теста: " + name), false);
+            source.sendFeedback(() -> Text.literal("В§bР—Р°РїСѓСЃРє С‚РµСЃС‚Р°: " + name), false);
         } else {
-            source.sendError(Text.literal("§cКривая не найдена"));
+            source.sendError(Text.literal("В§cРљСЂРёРІР°СЏ РЅРµ РЅР°Р№РґРµРЅР°"));
         }
         return 1;
     }
@@ -410,7 +410,7 @@ public class SonicCurveCommand {
         nbt.put("curves", list);
 
         ServerPlayNetworking.send(player, new SyncCurveDebugPayload(nbt));
-        source.sendFeedback(() -> Text.literal("§dДанные дебага отправлены на клиент"), false);
+        source.sendFeedback(() -> Text.literal("В§dР”Р°РЅРЅС‹Рµ РґРµР±Р°РіР° РѕС‚РїСЂР°РІР»РµРЅС‹ РЅР° РєР»РёРµРЅС‚"), false);
         return 1;
     }
 }

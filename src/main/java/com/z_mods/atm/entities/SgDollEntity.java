@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.entities;
+package com.z_mods.atm.entities;
 
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
-import com.dvsh_mods.uni_workwear_models.story.sg.SgDollStoryController;
+import com.z_mods.atm.init.ModSounds;
+import com.z_mods.atm.story.sg.SgDollStoryController;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -140,8 +140,8 @@ public class SgDollEntity extends PassiveEntity implements GeoEntity {
 
     private void announcePhase(ServerWorld world) {
         Text msg = scanning
-                ? Text.literal("<Кукла> Красный свет").styled(s -> s.withColor(0xFF3B30))
-                : Text.literal("<Кукла> Зелёный свет").styled(s -> s.withColor(0x34C759));
+                ? Text.literal("<РљСѓРєР»Р°> РљСЂР°СЃРЅС‹Р№ СЃРІРµС‚").styled(s -> s.withColor(0xFF3B30))
+                : Text.literal("<РљСѓРєР»Р°> Р—РµР»С‘РЅС‹Р№ СЃРІРµС‚").styled(s -> s.withColor(0x34C759));
 
         for (PlayerEntity player : world.getPlayers()) {
             player.sendMessage(msg, false);

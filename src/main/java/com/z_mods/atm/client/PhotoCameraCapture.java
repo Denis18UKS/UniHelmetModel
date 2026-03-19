@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
-import com.dvsh_mods.uni_workwear_models.network.CapturePhotoPayload;
+import com.z_mods.atm.init.ModItems;
+import com.z_mods.atm.network.CapturePhotoPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
@@ -37,10 +37,10 @@ public final class PhotoCameraCapture {
         try {
             byte[] bytes = captureFrame(client.getFramebuffer());
             ClientPlayNetworking.send(new CapturePhotoPayload(hand == Hand.MAIN_HAND, PHOTO_WIDTH, PHOTO_HEIGHT, bytes));
-            client.player.sendMessage(Text.literal("§a[Camera] Щёлк."), true);
+            client.player.sendMessage(Text.literal("В§a[Camera] Р©С‘Р»Рє."), true);
             return true;
         } catch (IOException | RuntimeException ex) {
-            client.player.sendMessage(Text.literal("§c[Camera] Не удалось сохранить снимок."), true);
+            client.player.sendMessage(Text.literal("В§c[Camera] РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ СЃРЅРёРјРѕРє."), true);
             return false;
         }
     }

@@ -1,9 +1,9 @@
-package com.dvsh_mods.uni_workwear_models.armor.event;
+package com.z_mods.atm.armor.event;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.*;
-import com.dvsh_mods.uni_workwear_models.command.RoleCommand;
-import com.dvsh_mods.uni_workwear_models.network.SyncSkinPayload;
-import com.dvsh_mods.uni_workwear_models.skin.SkinManager;
+import com.z_mods.atm.armor.item.*;
+import com.z_mods.atm.command.RoleCommand;
+import com.z_mods.atm.network.SyncSkinPayload;
+import com.z_mods.atm.skin.SkinManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EquipmentSlot;
@@ -18,17 +18,17 @@ import java.util.UUID;
 
 public class ArmorEquipEventHandler {
     
-    // Храним предыдущее состояние экипировки для каждого игрока
+    // РҐСЂР°РЅРёРј РїСЂРµРґС‹РґСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ СЌРєРёРїРёСЂРѕРІРєРё РґР»СЏ РєР°Р¶РґРѕРіРѕ РёРіСЂРѕРєР°
     private static final Map<UUID, ItemStack> previousHelmet = new HashMap<>();
     
-    // Соответствие между прическами и скинами для роли F1xPlay
+    // РЎРѕРѕС‚РІРµС‚СЃС‚РІРёРµ РјРµР¶РґСѓ РїСЂРёС‡РµСЃРєР°РјРё Рё СЃРєРёРЅР°РјРё РґР»СЏ СЂРѕР»Рё F1xPlay
     private static final Map<Class<? extends Item>, String> FIXPLAY_SKIN_MAP = new HashMap<>();
     
-    // Соответствие между прическами и скинами для роли Unikrol
+    // РЎРѕРѕС‚РІРµС‚СЃС‚РІРёРµ РјРµР¶РґСѓ РїСЂРёС‡РµСЃРєР°РјРё Рё СЃРєРёРЅР°РјРё РґР»СЏ СЂРѕР»Рё Unikrol
     private static final Map<Class<? extends Item>, String> UNIKROL_SKIN_MAP = new HashMap<>();
     
     static {
-        // Инициализация маппинга для роли F1xPlay
+        // РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РјР°РїРїРёРЅРіР° РґР»СЏ СЂРѕР»Рё F1xPlay
         FIXPLAY_SKIN_MAP.put(TanosHairItem.class, "igrok");
         FIXPLAY_SKIN_MAP.put(RickHairItem.class, "science");
         FIXPLAY_SKIN_MAP.put(GertyHairItem.class, "lisik");
@@ -38,7 +38,7 @@ public class ArmorEquipEventHandler {
         FIXPLAY_SKIN_MAP.put(CatNoirHairItem.class, "super_cat");
         FIXPLAY_SKIN_MAP.put(SuperMarioHairItem.class, "lisik");
         
-        // Инициализация маппинга для роли Unikrol
+        // РРЅРёС†РёР°Р»РёР·Р°С†РёСЏ РјР°РїРїРёРЅРіР° РґР»СЏ СЂРѕР»Рё Unikrol
         UNIKROL_SKIN_MAP.put(TanosHairItem.class, "igrok");
         UNIKROL_SKIN_MAP.put(RickHairItem.class, "science");
         UNIKROL_SKIN_MAP.put(GertyHairItem.class, "lisik");
@@ -50,7 +50,7 @@ public class ArmorEquipEventHandler {
     }
     
     public static void register() {
-        // Используем серверный тик для проверки изменений экипировки
+        // РСЃРїРѕР»СЊР·СѓРµРј СЃРµСЂРІРµСЂРЅС‹Р№ С‚РёРє РґР»СЏ РїСЂРѕРІРµСЂРєРё РёР·РјРµРЅРµРЅРёР№ СЌРєРёРїРёСЂРѕРІРєРё
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 checkHelmetChange(player);
@@ -63,32 +63,32 @@ public class ArmorEquipEventHandler {
         ItemStack currentHelmet = player.getEquippedStack(EquipmentSlot.HEAD);
         ItemStack previousHelmetStack = previousHelmet.get(playerUuid);
         
-        // Если это первый раз для игрока, просто сохраняем текущее состояние
+        // Р•СЃР»Рё СЌС‚Рѕ РїРµСЂРІС‹Р№ СЂР°Р· РґР»СЏ РёРіСЂРѕРєР°, РїСЂРѕСЃС‚Рѕ СЃРѕС…СЂР°РЅСЏРµРј С‚РµРєСѓС‰РµРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
         if (previousHelmetStack == null) {
             previousHelmet.put(playerUuid, currentHelmet.copy());
             return;
         }
         
-        // Проверяем, изменился ли предмет
+        // РџСЂРѕРІРµСЂСЏРµРј, РёР·РјРµРЅРёР»СЃСЏ Р»Рё РїСЂРµРґРјРµС‚
         if (!ItemStack.areEqual(previousHelmetStack, currentHelmet)) {
-            // Предмет изменился - вызываем обработчик
+            // РџСЂРµРґРјРµС‚ РёР·РјРµРЅРёР»СЃСЏ - РІС‹Р·С‹РІР°РµРј РѕР±СЂР°Р±РѕС‚С‡РёРє
             onHelmetChange(player, previousHelmetStack, currentHelmet);
             
-            // Обновляем сохраненное состояние
+            // РћР±РЅРѕРІР»СЏРµРј СЃРѕС…СЂР°РЅРµРЅРЅРѕРµ СЃРѕСЃС‚РѕСЏРЅРёРµ
             previousHelmet.put(playerUuid, currentHelmet.copy());
         }
     }
     
     private static void onHelmetChange(ServerPlayerEntity player, ItemStack previousStack, ItemStack currentStack) {
-        // Получаем роль игрока
+        // РџРѕР»СѓС‡Р°РµРј СЂРѕР»СЊ РёРіСЂРѕРєР°
         String playerRole = RoleCommand.getPlayerRole(player);
         if (playerRole == null) return;
         
-        // Обработка для роли F1xPlay
+        // РћР±СЂР°Р±РѕС‚РєР° РґР»СЏ СЂРѕР»Рё F1xPlay
         if ("F1xPlay".equals(playerRole)) {
             handleF1xPlayEquipment(player, previousStack, currentStack);
         }
-        // Обработка для роли Unikrol
+        // РћР±СЂР°Р±РѕС‚РєР° РґР»СЏ СЂРѕР»Рё Unikrol
         else if ("Unikrol".equals(playerRole)) {
             handleUnikrolEquipment(player, previousStack, currentStack);
         }
@@ -97,7 +97,7 @@ public class ArmorEquipEventHandler {
     private static void handleF1xPlayEquipment(ServerPlayerEntity player, ItemStack previousStack, ItemStack currentStack) {
         String skinToSet = null;
         
-        // Проверяем, надел ли игрок какую-либо прическу из маппинга
+        // РџСЂРѕРІРµСЂСЏРµРј, РЅР°РґРµР» Р»Рё РёРіСЂРѕРє РєР°РєСѓСЋ-Р»РёР±Рѕ РїСЂРёС‡РµСЃРєСѓ РёР· РјР°РїРїРёРЅРіР°
         for (Map.Entry<Class<? extends Item>, String> entry : FIXPLAY_SKIN_MAP.entrySet()) {
             if (entry.getKey().isInstance(currentStack.getItem())) {
                 skinToSet = entry.getValue();
@@ -106,13 +106,13 @@ public class ArmorEquipEventHandler {
         }
         
         if (skinToSet != null) {
-            // Устанавливаем соответствующий скин
+            // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёР№ СЃРєРёРЅ
             SkinManager.setPlayerSkin(player.getUuid(), skinToSet);
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skinToSet));
-            player.sendMessage(Text.literal("§a[Скин] §fАвтоматически установлен скин: §e" + skinToSet), true);
+            player.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fРђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё СѓСЃС‚Р°РЅРѕРІР»РµРЅ СЃРєРёРЅ: В§e" + skinToSet), true);
         }
         
-        // Проверяем, снял ли игрок какую-либо прическу
+        // РџСЂРѕРІРµСЂСЏРµРј, СЃРЅСЏР» Р»Рё РёРіСЂРѕРє РєР°РєСѓСЋ-Р»РёР±Рѕ РїСЂРёС‡РµСЃРєСѓ
         boolean hadSpecialHelmet = false;
         for (Map.Entry<Class<? extends Item>, String> entry : FIXPLAY_SKIN_MAP.entrySet()) {
             if (entry.getKey().isInstance(previousStack.getItem())) {
@@ -130,17 +130,17 @@ public class ArmorEquipEventHandler {
         }
         
         if (hadSpecialHelmet && !stillHasSpecialHelmet) {
-            // Сбрасываем скин
+            // РЎР±СЂР°СЃС‹РІР°РµРј СЃРєРёРЅ
             SkinManager.resetPlayerSkin(player.getUuid());
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), ""));
-            player.sendMessage(Text.literal("§a[Скин] §fСкин сброшен (причёска снята)"), true);
+            player.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fРЎРєРёРЅ СЃР±СЂРѕС€РµРЅ (РїСЂРёС‡С‘СЃРєР° СЃРЅСЏС‚Р°)"), true);
         }
     }
     
     private static void handleUnikrolEquipment(ServerPlayerEntity player, ItemStack previousStack, ItemStack currentStack) {
         String skinToSet = null;
         
-        // Проверяем, надел ли игрок какую-либо прическу из маппинга
+        // РџСЂРѕРІРµСЂСЏРµРј, РЅР°РґРµР» Р»Рё РёРіСЂРѕРє РєР°РєСѓСЋ-Р»РёР±Рѕ РїСЂРёС‡РµСЃРєСѓ РёР· РјР°РїРїРёРЅРіР°
         for (Map.Entry<Class<? extends Item>, String> entry : UNIKROL_SKIN_MAP.entrySet()) {
             if (entry.getKey().isInstance(currentStack.getItem())) {
                 skinToSet = entry.getValue();
@@ -149,13 +149,13 @@ public class ArmorEquipEventHandler {
         }
         
         if (skinToSet != null) {
-            // Устанавливаем соответствующий скин
+            // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЃРѕРѕС‚РІРµС‚СЃС‚РІСѓСЋС‰РёР№ СЃРєРёРЅ
             SkinManager.setPlayerSkin(player.getUuid(), skinToSet);
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), skinToSet));
-            player.sendMessage(Text.literal("§a[Скин] §fАвтоматически установлен скин: §e" + skinToSet), true);
+            player.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fРђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё СѓСЃС‚Р°РЅРѕРІР»РµРЅ СЃРєРёРЅ: В§e" + skinToSet), true);
         }
         
-        // Проверяем, снял ли игрок какую-либо прическу
+        // РџСЂРѕРІРµСЂСЏРµРј, СЃРЅСЏР» Р»Рё РёРіСЂРѕРє РєР°РєСѓСЋ-Р»РёР±Рѕ РїСЂРёС‡РµСЃРєСѓ
         boolean hadSpecialHelmet = false;
         for (Map.Entry<Class<? extends Item>, String> entry : UNIKROL_SKIN_MAP.entrySet()) {
             if (entry.getKey().isInstance(previousStack.getItem())) {
@@ -173,14 +173,14 @@ public class ArmorEquipEventHandler {
         }
         
         if (hadSpecialHelmet && !stillHasSpecialHelmet) {
-            // Сбрасываем скин
+            // РЎР±СЂР°СЃС‹РІР°РµРј СЃРєРёРЅ
             SkinManager.resetPlayerSkin(player.getUuid());
             ServerPlayNetworking.send(player, new SyncSkinPayload(player.getUuid(), ""));
-            player.sendMessage(Text.literal("§a[Скин] §fСкин сброшен (причёска снята)"), true);
+            player.sendMessage(Text.literal("В§a[РЎРєРёРЅ] В§fРЎРєРёРЅ СЃР±СЂРѕС€РµРЅ (РїСЂРёС‡С‘СЃРєР° СЃРЅСЏС‚Р°)"), true);
         }
     }
     
-    // Метод для получения скина по прическе и роли (может пригодиться)
+    // РњРµС‚РѕРґ РґР»СЏ РїРѕР»СѓС‡РµРЅРёСЏ СЃРєРёРЅР° РїРѕ РїСЂРёС‡РµСЃРєРµ Рё СЂРѕР»Рё (РјРѕР¶РµС‚ РїСЂРёРіРѕРґРёС‚СЊСЃСЏ)
     public static String getSkinForHair(Item item, String role) {
         if ("F1xPlay".equals(role)) {
             for (Map.Entry<Class<? extends Item>, String> entry : FIXPLAY_SKIN_MAP.entrySet()) {

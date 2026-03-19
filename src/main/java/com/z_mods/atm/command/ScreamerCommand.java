@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.config.ScreamerConfig;
+import com.z_mods.atm.config.ScreamerConfig;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.command.CommandRegistryAccess;
@@ -20,7 +20,7 @@ public class ScreamerCommand {
                     boolean value = BoolArgumentType.getBool(context, "value");
                     ScreamerConfig.ENABLED = value;
                     context.getSource().sendMessage(
-                        Text.literal("§6[Саманта] §fСкримеры: " + (value ? "§aвключены" : "§cотключены"))
+                        Text.literal("В§6[РЎР°РјР°РЅС‚Р°] В§fРЎРєСЂРёРјРµСЂС‹: " + (value ? "В§aРІРєР»СЋС‡РµРЅС‹" : "В§cРѕС‚РєР»СЋС‡РµРЅС‹"))
                     );
                     return 1;
                 }))

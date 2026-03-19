@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.item;
+package com.z_mods.atm.item;
 
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneRuntime;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.story.StoryCutsceneRuntime;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.player.PlayerEntity;

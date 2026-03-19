@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.entities;
+package com.z_mods.atm.entities;
 
-import com.dvsh_mods.uni_workwear_models.story.StoryEntityAnimationResolver;
-import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
+import com.z_mods.atm.story.StoryEntityAnimationResolver;
+import com.z_mods.atm.story.StoryTrigger;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -34,7 +34,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.dvsh_mods.uni_workwear_models.init.ModArmors;
+import com.z_mods.atm.init.ModArmors;
 
 public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
     private static final TrackedData<String> FORCED_ANIMATION =
@@ -622,8 +622,8 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
         if (routeName == null || routeName.isBlank()) {
             return List.of();
         }
-        var trigger = com.dvsh_mods.uni_workwear_models.story.StoryTriggerState.get(world).get(routeName);
-        if (trigger == null || trigger.mode() != com.dvsh_mods.uni_workwear_models.story.StoryTriggerMode.ROUTE) {
+        var trigger = com.z_mods.atm.story.StoryTriggerState.get(world).get(routeName);
+        if (trigger == null || trigger.mode() != com.z_mods.atm.story.StoryTriggerMode.ROUTE) {
             return List.of();
         }
         return trigger.routePoints();
@@ -637,7 +637,7 @@ public class StorySteveNpcEntity extends MobEntity implements GeoEntity {
             return;
         }
         String typePath = Registries.ENTITY_TYPE.getId(getType()).getPath();
-        com.dvsh_mods.uni_workwear_models.story.StoryAppliedAnimationState.get(world)
+        com.z_mods.atm.story.StoryAppliedAnimationState.get(world)
                 .replaceForEntity(typePath, java.util.List.of());
         this.getDataTracker().set(FORCED_ANIMATION, "");
         this.getDataTracker().set(FORCED_ANIMATION_2, "");

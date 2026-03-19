@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.entities.EgyptNpcEntity;
+import com.z_mods.atm.entities.EgyptNpcEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
@@ -24,7 +24,7 @@ public class EgyptGuardConeRenderMixin {
     private static final DustParticleEffect RED_CONE_PARTICLE = new DustParticleEffect(new Vector3f(1.0F, 0.08F, 0.08F), 1.15F);
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void uni_workwear_models$renderEgyptCones(RenderTickCounter tickCounter,
+    private void atm$renderEgyptCones(RenderTickCounter tickCounter,
                                                        boolean renderBlockOutline,
                                                        Camera camera,
                                                        GameRenderer gameRenderer,

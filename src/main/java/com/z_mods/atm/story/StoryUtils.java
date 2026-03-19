@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -47,9 +47,9 @@ public class StoryUtils {
     public static int colorForSpeakerName(String speaker) {
         String normalized = StoryTrigger.normalize(speaker);
         return switch (normalized) {
-            case "фред", "fred" -> COLOR_FRED;
-            case "рекламщик", "reklamshik", "adman" -> COLOR_ADMAN;
-            case "житель", "resident" -> COLOR_RESIDENT;
+            case "С„СЂРµРґ", "fred" -> COLOR_FRED;
+            case "СЂРµРєР»Р°РјС‰РёРє", "reklamshik", "adman" -> COLOR_ADMAN;
+            case "Р¶РёС‚РµР»СЊ", "resident" -> COLOR_RESIDENT;
             default -> 0xFFFFFF;
         };
     }

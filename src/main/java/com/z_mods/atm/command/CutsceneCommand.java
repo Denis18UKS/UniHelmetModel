@@ -1,13 +1,13 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.network.CameraViewModePayload;
-import com.dvsh_mods.uni_workwear_models.network.OpenCameraAdjustPayload;
-import com.dvsh_mods.uni_workwear_models.story.CameraRecordingManager;
-import com.dvsh_mods.uni_workwear_models.story.CameraViewState;
-import com.dvsh_mods.uni_workwear_models.story.CutsceneRecordPrompt;
-import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneState;
-import com.dvsh_mods.uni_workwear_models.story.RecordedCutsceneRuntime;
-import com.dvsh_mods.uni_workwear_models.story.StoryCutsceneState;
+import com.z_mods.atm.network.CameraViewModePayload;
+import com.z_mods.atm.network.OpenCameraAdjustPayload;
+import com.z_mods.atm.story.CameraRecordingManager;
+import com.z_mods.atm.story.CameraViewState;
+import com.z_mods.atm.story.CutsceneRecordPrompt;
+import com.z_mods.atm.story.RecordedCutsceneState;
+import com.z_mods.atm.story.RecordedCutsceneRuntime;
+import com.z_mods.atm.story.StoryCutsceneState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;

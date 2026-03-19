@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.mixin;
+package com.z_mods.atm.mixin;
 
-import com.dvsh_mods.uni_workwear_models.client.StoryDialogColorPickerScreen;
+import com.z_mods.atm.client.StoryDialogColorPickerScreen;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ public abstract class ScreenBlurMixin {
     protected int height;
 
     @Inject(method = "renderBackground", at = @At("HEAD"), cancellable = true)
-    private void uni_workwear_models$disableBlurForColorPicker(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+    private void atm$disableBlurForColorPicker(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if ((Object) this instanceof StoryDialogColorPickerScreen) {
             context.fill(0, 0, width, height, 0xFF0F0F0F);
             ci.cancel();

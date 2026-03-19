@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.client;
+package com.z_mods.atm.client;
 
-import com.dvsh_mods.uni_workwear_models.network.SubmitStoryAnimationEditorPayload;
-import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
+import com.z_mods.atm.network.SubmitStoryAnimationEditorPayload;
+import com.z_mods.atm.story.StoryTrigger;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -52,7 +52,7 @@ public class StoryAnimationContentScreen extends Screen {
                     " " + shortLabel("A", animationLabel(row.animationIndex), 8);
             addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> openRowEditor(idx))
                     .dimensions(left, y, panelWidth - 24, 18).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("К"), b -> openCommandEditor(idx))
+            addDrawableChild(ButtonWidget.builder(Text.literal("Рљ"), b -> openCommandEditor(idx))
                     .dimensions(left + panelWidth - 22, y, 22, 18).build());
             y += 20;
         }

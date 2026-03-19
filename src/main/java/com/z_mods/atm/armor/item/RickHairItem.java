@@ -1,8 +1,8 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.HairRenderManager;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
-import com.dvsh_mods.uni_workwear_models.init.ModSounds;
+import com.z_mods.atm.armor.render.HairRenderManager;
+import com.z_mods.atm.init.ModItems;
+import com.z_mods.atm.init.ModSounds;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -147,7 +147,7 @@ public final class RickHairItem extends ArmorItem implements GeoItem {
                     @Nullable EquipmentSlot equipmentSlot, 
                     @Nullable BipedEntityModel<T> original) {
                 
-                // Если это клиент и живое существо - игрок, используем динамический рендерер
+                // Р•СЃР»Рё СЌС‚Рѕ РєР»РёРµРЅС‚ Рё Р¶РёРІРѕРµ СЃСѓС‰РµСЃС‚РІРѕ - РёРіСЂРѕРє, РёСЃРїРѕР»СЊР·СѓРµРј РґРёРЅР°РјРёС‡РµСЃРєРёР№ СЂРµРЅРґРµСЂРµСЂ
                 if (livingEntity instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
                     GeoArmorRenderer<?> dynamicRenderer = HairRenderManager.getRendererForHair(itemStack, player);
                     if (dynamicRenderer != null) {
@@ -155,9 +155,9 @@ public final class RickHairItem extends ArmorItem implements GeoItem {
                     }
                 }
                 
-                // Иначе используем стандартный рендерер
+                // РРЅР°С‡Рµ РёСЃРїРѕР»СЊР·СѓРµРј СЃС‚Р°РЅРґР°СЂС‚РЅС‹Р№ СЂРµРЅРґРµСЂРµСЂ
                 if (this.renderer == null) {
-                    this.renderer = new com.dvsh_mods.uni_workwear_models.armor.render.RickHairArmorRenderer();
+                    this.renderer = new com.z_mods.atm.armor.render.RickHairArmorRenderer();
                 }
                 return this.renderer;
             }

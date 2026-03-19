@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -49,7 +49,7 @@ public final class NpcSummonCommand {
 
         Entity entity = type.create(world);
         if (entity == null) {
-            source.sendError(Text.literal("[NPC Summon] не удалось создать сущность."));
+            source.sendError(Text.literal("[NPC Summon] РЅРµ СѓРґР°Р»РѕСЃСЊ СЃРѕР·РґР°С‚СЊ СЃСѓС‰РЅРѕСЃС‚СЊ."));
             return 0;
         }
 
@@ -62,7 +62,7 @@ public final class NpcSummonCommand {
         }
 
         if (!world.spawnEntity(entity)) {
-            source.sendError(Text.literal("[NPC Summon] не удалось заспавнить сущность."));
+            source.sendError(Text.literal("[NPC Summon] РЅРµ СѓРґР°Р»РѕСЃСЊ Р·Р°СЃРїР°РІРЅРёС‚СЊ СЃСѓС‰РЅРѕСЃС‚СЊ."));
             return 0;
         }
 

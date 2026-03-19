@@ -1,9 +1,9 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.entities.StorySteveNpcEntity;
-import com.dvsh_mods.uni_workwear_models.story.StoryTrigger;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerMode;
-import com.dvsh_mods.uni_workwear_models.story.StoryTriggerState;
+import com.z_mods.atm.entities.StorySteveNpcEntity;
+import com.z_mods.atm.story.StoryTrigger;
+import com.z_mods.atm.story.StoryTriggerMode;
+import com.z_mods.atm.story.StoryTriggerState;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;

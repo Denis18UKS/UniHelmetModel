@@ -1,10 +1,10 @@
-package com.dvsh_mods.uni_workwear_models.client.model;
+package com.z_mods.atm.client.model;
 
-import com.dvsh_mods.uni_workwear_models.entities.SgDollEntity;
+import com.z_mods.atm.entities.SgDollEntity;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.GeoModel;
 
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public class SgDollModel extends GeoModel<SgDollEntity> {
     @Override

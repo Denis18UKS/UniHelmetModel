@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.armor.item;
+package com.z_mods.atm.armor.item;
 
-import com.dvsh_mods.uni_workwear_models.armor.render.CatNoirHairArmorRenderer;
+import com.z_mods.atm.armor.render.CatNoirHairArmorRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -38,7 +38,7 @@ public final class CatNoirHairItem extends ArmorItem implements GeoItem {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private static final String LAST_ABILITY_TICK_KEY = "CatNoirLastAbilityTick";
-    private static final long COOLDOWN_TICKS = 200; // 10 секунд
+    private static final long COOLDOWN_TICKS = 200; // 10 СЃРµРєСѓРЅРґ
 
     public CatNoirHairItem(RegistryEntry<ArmorMaterial> armorMaterial, Type type, Settings settings) {
         super(armorMaterial, type, settings);

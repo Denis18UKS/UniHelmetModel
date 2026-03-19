@@ -4,7 +4,7 @@
     ],
     "passes": [
         {
-            "name": "uni_workwear_models:glitch",
+            "name": "atm:glitch",
             "intarget": "minecraft:main",
             "outtarget": "swap",
             "auxtargets": [

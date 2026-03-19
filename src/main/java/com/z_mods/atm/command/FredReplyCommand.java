@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.command;
+package com.z_mods.atm.command;
 
-import com.dvsh_mods.uni_workwear_models.story.CutsceneDirector;
+import com.z_mods.atm.story.CutsceneDirector;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
@@ -24,12 +24,12 @@ public final class FredReplyCommand {
 
     private static int setNoDetect(ServerCommandSource source, boolean enabled) {
         CutsceneDirector.setFredNoDetectionEnabled(enabled);
-        source.sendFeedback(() -> Text.literal("§a[FredReply] no-detect = " + (enabled ? "ON" : "OFF")), false);
+        source.sendFeedback(() -> Text.literal("В§a[FredReply] no-detect = " + (enabled ? "ON" : "OFF")), false);
         return 1;
     }
 
     private static int statusNoDetect(ServerCommandSource source) {
-        source.sendMessage(Text.literal("§e[FredReply] no-detect = "
+        source.sendMessage(Text.literal("В§e[FredReply] no-detect = "
                 + (CutsceneDirector.isFredNoDetectionEnabled() ? "ON" : "OFF")));
         return 1;
     }

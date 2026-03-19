@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryAnimationEditorPayload;
+import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -56,7 +56,7 @@ public final class StoryAnimationEditorManager {
 
     public static boolean save(ServerPlayerEntity player, String groupName, String serializedRows) {
         if (groupName == null || groupName.isBlank()) {
-            player.sendMessage(Text.literal("§c[AnimationTool] Имя набора не может быть пустым"), true);
+            player.sendMessage(Text.literal("В§c[AnimationTool] РРјСЏ РЅР°Р±РѕСЂР° РЅРµ РјРѕР¶РµС‚ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј"), true);
             return false;
         }
 
@@ -65,7 +65,7 @@ public final class StoryAnimationEditorManager {
         List<String> animationOptions = buildAnimationOptions(player.getServerWorld());
         List<RowData> rows = deserializeRows(serializedRows, entityOptions, animationOptions);
         if (rows.isEmpty()) {
-            player.sendMessage(Text.literal("§c[AnimationTool] Нужна хотя бы одна связь"), true);
+            player.sendMessage(Text.literal("В§c[AnimationTool] РќСѓР¶РЅР° С…РѕС‚СЏ Р±С‹ РѕРґРЅР° СЃРІСЏР·СЊ"), true);
             return false;
         }
 
@@ -84,24 +84,24 @@ public final class StoryAnimationEditorManager {
                     row.command
             ));
         }
-        player.sendMessage(Text.literal("§a[AnimationTool] Набор сохранён: §f" + groupName), true);
+        player.sendMessage(Text.literal("В§a[AnimationTool] РќР°Р±РѕСЂ СЃРѕС…СЂР°РЅС‘РЅ: В§f" + groupName), true);
         return true;
     }
 
     public static void applySavedGroup(ServerPlayerEntity player, String groupName) {
         if (groupName == null || groupName.isBlank()) {
-            player.sendMessage(Text.literal("§c[AnimationTool] Сначала сохрани набор"), true);
+            player.sendMessage(Text.literal("В§c[AnimationTool] РЎРЅР°С‡Р°Р»Р° СЃРѕС…СЂР°РЅРё РЅР°Р±РѕСЂ"), true);
             return;
         }
 
         ServerWorld world = player.getServerWorld();
         Collection<StoryAnimationBinding> bindings = StoryAnimationBindingState.get(world).byGroup(groupName);
         if (bindings.isEmpty()) {
-            player.sendMessage(Text.literal("§c[AnimationTool] Нечего применять: набор пуст"), true);
+            player.sendMessage(Text.literal("В§c[AnimationTool] РќРµС‡РµРіРѕ РїСЂРёРјРµРЅСЏС‚СЊ: РЅР°Р±РѕСЂ РїСѓСЃС‚"), true);
             return;
         }
         StoryAnimationRuntime.applySavedGroup(world, groupName);
-        player.sendMessage(Text.literal("§a[AnimationTool] Применено: §f" + groupName), true);
+        player.sendMessage(Text.literal("В§a[AnimationTool] РџСЂРёРјРµРЅРµРЅРѕ: В§f" + groupName), true);
     }
 
     public static void saveAnimationToggles(ServerPlayerEntity player, String serializedToggles) {
@@ -110,7 +110,7 @@ public final class StoryAnimationEditorManager {
         for (ToggleData toggle : deserializeAnimationToggleRows(serializedToggles)) {
             state.setEnabled(toggle.animationKey, toggle.enabled);
         }
-        player.sendMessage(Text.literal("§a[AnimationTool] Переключатели анимаций сохранены"), true);
+        player.sendMessage(Text.literal("В§a[AnimationTool] РџРµСЂРµРєР»СЋС‡Р°С‚РµР»Рё Р°РЅРёРјР°С†РёР№ СЃРѕС…СЂР°РЅРµРЅС‹"), true);
     }
 
     private static String serializeBindings(Collection<StoryAnimationBinding> bindings, ServerWorld world,

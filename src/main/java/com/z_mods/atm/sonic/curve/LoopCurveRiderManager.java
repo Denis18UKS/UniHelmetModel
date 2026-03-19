@@ -1,39 +1,46 @@
-package com.dvsh_mods.uni_workwear_models.sonic.curve;
+package com.z_mods.atm.sonic.curve;
 
 import net.minecraft.entity.player.PlayerEntity;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-public class LoopCurveRiderManager {
-    private static final Map<UUID, LoopCurveRider> RIDERS = new HashMap<>();
+public final class LoopCurveRiderManager {
+    private static final Map<UUID, LoopCurveRider> RIDERS = new ConcurrentHashMap<>();
 
-    public static void startRiding(PlayerEntity player, LoopCurve curve) {
-        RIDERS.put(player.getUuid(), new LoopCurveRider(curve));
+    private LoopCurveRiderManager() {
     }
 
     public static boolean isRiding(PlayerEntity player) {
-        LoopCurveRider rider = RIDERS.get(player.getUuid());
-        return rider != null && rider.isActive();
+        return player != null && RIDERS.containsKey(player.getUuid());
+    }
+
+    public static LoopCurveRider getRider(PlayerEntity player) {
+        return player == null ? null : RIDERS.get(player.getUuid());
+    }
+
+    public static void startRiding(PlayerEntity player, LoopCurve curve) {
+        if (player == null || curve == null) {
+            return;
+        }
+        RIDERS.put(player.getUuid(), new LoopCurveRider(curve));
     }
 
     public static void tick(PlayerEntity player) {
-        LoopCurveRider rider = RIDERS.get(player.getUuid());
-        if (rider != null) {
-            if (rider.isActive()) {
-                rider.tick(player);
-            } else {
-                RIDERS.remove(player.getUuid());
-            }
+        LoopCurveRider rider = getRider(player);
+        if (rider == null) {
+            return;
+        }
+        rider.tick();
+        if (!rider.isActive()) {
+            RIDERS.remove(player.getUuid());
         }
     }
 
     public static void stopRiding(PlayerEntity player) {
-        RIDERS.remove(player.getUuid());
-    }
-
-    public static LoopCurveRider getRider(PlayerEntity player) {
-        return RIDERS.get(player.getUuid());
+        if (player != null) {
+            RIDERS.remove(player.getUuid());
+        }
     }
 }

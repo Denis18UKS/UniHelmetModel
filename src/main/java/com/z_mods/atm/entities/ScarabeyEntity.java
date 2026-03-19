@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.entities;
+package com.z_mods.atm.entities;
 
-import com.dvsh_mods.uni_workwear_models.init.ModEntities;
-import com.dvsh_mods.uni_workwear_models.init.ModItems;
+import com.z_mods.atm.init.ModEntities;
+import com.z_mods.atm.init.ModItems;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -48,7 +48,7 @@ public class ScarabeyEntity extends MobEntity implements GeoEntity {
         super(type, world);
     }
 
-    /* ✅ НОВЫЙ API 1.21 */
+    /* вњ… РќРћР’Р«Р™ API 1.21 */
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
@@ -97,15 +97,15 @@ public class ScarabeyEntity extends MobEntity implements GeoEntity {
         if (!getWorld().isClient && !isPetrified() && getTarget() != null) {
             setAngry(true);
             
-            // Движение к цели
+            // Р”РІРёР¶РµРЅРёРµ Рє С†РµР»Рё
             if (canSee(getTarget()) && getTarget().isAlive()) {
                 double distance = squaredDistanceTo(getTarget());
                 
-                // Если цель далеко - идём к ней
+                // Р•СЃР»Рё С†РµР»СЊ РґР°Р»РµРєРѕ - РёРґС‘Рј Рє РЅРµР№
                 if (distance > 2.25) {
                     getNavigation().startMovingTo(getTarget(), 0.6);
                 } else {
-                    // Атака цели
+                    // РђС‚Р°РєР° С†РµР»Рё
                     float damage = (float) this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
                     getTarget().damage(this.getDamageSources().mobAttack(this), damage);
                 }

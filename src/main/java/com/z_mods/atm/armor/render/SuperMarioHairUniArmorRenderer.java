@@ -1,7 +1,7 @@
-package com.dvsh_mods.uni_workwear_models.armor.render;
+package com.z_mods.atm.armor.render;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.SuperMarioHairItem;
-import com.dvsh_mods.uni_workwear_models.armor.model.SuperMarioHairUniModel;
+import com.z_mods.atm.armor.item.SuperMarioHairItem;
+import com.z_mods.atm.armor.model.SuperMarioHairUniModel;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
 public class SuperMarioHairUniArmorRenderer extends GeoArmorRenderer<SuperMarioHairItem> {

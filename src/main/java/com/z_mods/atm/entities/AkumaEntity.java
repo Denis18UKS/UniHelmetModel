@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.entities;
+package com.z_mods.atm.entities;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;

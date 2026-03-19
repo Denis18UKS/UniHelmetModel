@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.story.sg;
+package com.z_mods.atm.story.sg;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -22,22 +22,22 @@ public final class SgDollStoryController {
 
     private static final List<QueuedLine> QUEUE = new ArrayList<>();
 
-    private static final String DOLL = "Кукла";
-    private static final String THANOS = "Танос";
+    private static final String DOLL = "РљСѓРєР»Р°";
+    private static final String THANOS = "РўР°РЅРѕСЃ";
 
     private static final List<Line> INTRO_LINES = List.of(
-            new Line(DOLL, Formatting.GREEN, "Правила просты: Когда кукла говорит \"Зелёный свет\" — вы можете двигаться."),
-            new Line(DOLL, Formatting.RED, "Когда кукла говорит \"Красный свет\" — стойте как статуи."),
-            new Line(DOLL, Formatting.RED, "Любое движение — и вы… больше не с нами."),
-            new Line(DOLL, Formatting.GREEN, "И пусть удача будет на вашей стороне!"),
-            new Line(THANOS, Formatting.LIGHT_PURPLE, "Воу-воу, это вам не детский сад!"),
-            new Line(THANOS, Formatting.LIGHT_PURPLE, "Игра простая — выжил, забрал бабки.")
+            new Line(DOLL, Formatting.GREEN, "РџСЂР°РІРёР»Р° РїСЂРѕСЃС‚С‹: РљРѕРіРґР° РєСѓРєР»Р° РіРѕРІРѕСЂРёС‚ \"Р—РµР»С‘РЅС‹Р№ СЃРІРµС‚\" вЂ” РІС‹ РјРѕР¶РµС‚Рµ РґРІРёРіР°С‚СЊСЃСЏ."),
+            new Line(DOLL, Formatting.RED, "РљРѕРіРґР° РєСѓРєР»Р° РіРѕРІРѕСЂРёС‚ \"РљСЂР°СЃРЅС‹Р№ СЃРІРµС‚\" вЂ” СЃС‚РѕР№С‚Рµ РєР°Рє СЃС‚Р°С‚СѓРё."),
+            new Line(DOLL, Formatting.RED, "Р›СЋР±РѕРµ РґРІРёР¶РµРЅРёРµ вЂ” Рё РІС‹вЂ¦ Р±РѕР»СЊС€Рµ РЅРµ СЃ РЅР°РјРё."),
+            new Line(DOLL, Formatting.GREEN, "Р РїСѓСЃС‚СЊ СѓРґР°С‡Р° Р±СѓРґРµС‚ РЅР° РІР°С€РµР№ СЃС‚РѕСЂРѕРЅРµ!"),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Р’РѕСѓ-РІРѕСѓ, СЌС‚Рѕ РІР°Рј РЅРµ РґРµС‚СЃРєРёР№ СЃР°Рґ!"),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "РРіСЂР° РїСЂРѕСЃС‚Р°СЏ вЂ” РІС‹Р¶РёР», Р·Р°Р±СЂР°Р» Р±Р°Р±РєРё.")
     );
 
     private static final List<Line> MOTIVATION_LINES = List.of(
-            new Line(THANOS, Formatting.LIGHT_PURPLE, "Главное — поймать бит и сделать шаг вперёд."),
-            new Line(THANOS, Formatting.LIGHT_PURPLE, "Двигайтесь, но с умом, не кипишуйте."),
-            new Line(THANOS, Formatting.LIGHT_PURPLE, "Вижу в вас силу, чувствую движ.")
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Р“Р»Р°РІРЅРѕРµ вЂ” РїРѕР№РјР°С‚СЊ Р±РёС‚ Рё СЃРґРµР»Р°С‚СЊ С€Р°Рі РІРїРµСЂС‘Рґ."),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Р”РІРёРіР°Р№С‚РµСЃСЊ, РЅРѕ СЃ СѓРјРѕРј, РЅРµ РєРёРїРёС€СѓР№С‚Рµ."),
+            new Line(THANOS, Formatting.LIGHT_PURPLE, "Р’РёР¶Сѓ РІ РІР°СЃ СЃРёР»Сѓ, С‡СѓРІСЃС‚РІСѓСЋ РґРІРёР¶.")
     );
 
     private static boolean initialized = false;
@@ -62,24 +62,24 @@ public final class SgDollStoryController {
         redBanterDone = false;
         QUEUE.clear();
 
-        // Авто-фраза после появления на локации
-        send(world, DOLL, "Добро пожаловать в \"Красный свет — Зелёный свет\".", Formatting.RED);
-        sendSystem(world, "Продолжение по кнопке сюжета (F8).");
+        // РђРІС‚Рѕ-С„СЂР°Р·Р° РїРѕСЃР»Рµ РїРѕСЏРІР»РµРЅРёСЏ РЅР° Р»РѕРєР°С†РёРё
+        send(world, DOLL, "Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ РІ \"РљСЂР°СЃРЅС‹Р№ СЃРІРµС‚ вЂ” Р—РµР»С‘РЅС‹Р№ СЃРІРµС‚\".", Formatting.RED);
+        sendSystem(world, "РџСЂРѕРґРѕР»Р¶РµРЅРёРµ РїРѕ РєРЅРѕРїРєРµ СЃСЋР¶РµС‚Р° (F8).");
     }
 
     public static void startStage2(ServerWorld world) {
         stage = Stage.THANOS_MOTIVATION;
         step = 0;
 
-        // Авто-фраза второй стадии
-        send(world, THANOS, "Время — фейк, бро.", Formatting.LIGHT_PURPLE);
-        sendSystem(world, "Продолжение по кнопке сюжета (F8).");
+        // РђРІС‚Рѕ-С„СЂР°Р·Р° РІС‚РѕСЂРѕР№ СЃС‚Р°РґРёРё
+        send(world, THANOS, "Р’СЂРµРјСЏ вЂ” С„РµР№Рє, Р±СЂРѕ.", Formatting.LIGHT_PURPLE);
+        sendSystem(world, "РџСЂРѕРґРѕР»Р¶РµРЅРёРµ РїРѕ РєРЅРѕРїРєРµ СЃСЋР¶РµС‚Р° (F8).");
     }
 
     public static void next(ServerWorld world) {
         switch (stage) {
-            case INTRO -> sendNextFrom(world, INTRO_LINES, "Стадия INTRO завершена. Запускайте вторую: /sgstory stage2");
-            case THANOS_MOTIVATION -> sendNextFrom(world, MOTIVATION_LINES, "Стадия THANOS_MOTIVATION завершена. Финал: /sgstory finish");
+            case INTRO -> sendNextFrom(world, INTRO_LINES, "РЎС‚Р°РґРёСЏ INTRO Р·Р°РІРµСЂС€РµРЅР°. Р—Р°РїСѓСЃРєР°Р№С‚Рµ РІС‚РѕСЂСѓСЋ: /sgstory stage2");
+            case THANOS_MOTIVATION -> sendNextFrom(world, MOTIVATION_LINES, "РЎС‚Р°РґРёСЏ THANOS_MOTIVATION Р·Р°РІРµСЂС€РµРЅР°. Р¤РёРЅР°Р»: /sgstory finish");
             case NONE -> {
                 // Silent: F8 is a global story key and should not spam chat.
             }
@@ -89,8 +89,8 @@ public final class SgDollStoryController {
     public static void onRedLight(ServerWorld world) {
         if (!redBanterDone) {
             redBanterDone = true;
-            send(world, THANOS, "Я шагнул, когда весь мир замер — и остался в игре.", Formatting.LIGHT_PURPLE);
-            queue(world, 40, THANOS, "Значит, у Вселенной ко мне респект, смекаете?", Formatting.LIGHT_PURPLE);
+            send(world, THANOS, "РЇ С€Р°РіРЅСѓР», РєРѕРіРґР° РІРµСЃСЊ РјРёСЂ Р·Р°РјРµСЂ вЂ” Рё РѕСЃС‚Р°Р»СЃСЏ РІ РёРіСЂРµ.", Formatting.LIGHT_PURPLE);
+            queue(world, 40, THANOS, "Р—РЅР°С‡РёС‚, Сѓ Р’СЃРµР»РµРЅРЅРѕР№ РєРѕ РјРЅРµ СЂРµСЃРїРµРєС‚, СЃРјРµРєР°РµС‚Рµ?", Formatting.LIGHT_PURPLE);
         }
     }
 
@@ -101,13 +101,13 @@ public final class SgDollStoryController {
     public static void onFirstImmuneMove(ServerWorld world) {
         if (firstImmuneMoveDone) return;
         firstImmuneMoveDone = true;
-        send(world, THANOS, "Пока мир замер на паузе — вы в движении.", Formatting.LIGHT_PURPLE);
-        queue(world, 40, THANOS, "Но не чаще, чем раз в полминуты. Не жадничайте.", Formatting.LIGHT_PURPLE);
+        send(world, THANOS, "РџРѕРєР° РјРёСЂ Р·Р°РјРµСЂ РЅР° РїР°СѓР·Рµ вЂ” РІС‹ РІ РґРІРёР¶РµРЅРёРё.", Formatting.LIGHT_PURPLE);
+        queue(world, 40, THANOS, "РќРѕ РЅРµ С‡Р°С‰Рµ, С‡РµРј СЂР°Р· РІ РїРѕР»РјРёРЅСѓС‚С‹. РќРµ Р¶Р°РґРЅРёС‡Р°Р№С‚Рµ.", Formatting.LIGHT_PURPLE);
     }
 
     public static void finish(ServerWorld world) {
-        send(world, THANOS, "Финиш? Это не конец. Это начало хайпа.", Formatting.LIGHT_PURPLE);
-        queue(world, 40, THANOS, "Вы — легенды. Не забывайте, кто это сказал.", Formatting.LIGHT_PURPLE);
+        send(world, THANOS, "Р¤РёРЅРёС€? Р­С‚Рѕ РЅРµ РєРѕРЅРµС†. Р­С‚Рѕ РЅР°С‡Р°Р»Рѕ С…Р°Р№РїР°.", Formatting.LIGHT_PURPLE);
+        queue(world, 40, THANOS, "Р’С‹ вЂ” Р»РµРіРµРЅРґС‹. РќРµ Р·Р°Р±С‹РІР°Р№С‚Рµ, РєС‚Рѕ СЌС‚Рѕ СЃРєР°Р·Р°Р».", Formatting.LIGHT_PURPLE);
     }
 
     public static String getStatus() {
@@ -121,7 +121,7 @@ public final class SgDollStoryController {
     public static void setGameEnabled(ServerWorld world, boolean enabled) {
         gameEnabled = enabled;
         if (world != null) {
-            sendSystem(world, "Режим игры: " + (gameEnabled ? "ON" : "OFF"));
+            sendSystem(world, "Р РµР¶РёРј РёРіСЂС‹: " + (gameEnabled ? "ON" : "OFF"));
         }
     }
 

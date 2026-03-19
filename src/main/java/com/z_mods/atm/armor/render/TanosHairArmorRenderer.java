@@ -1,10 +1,10 @@
-package com.dvsh_mods.uni_workwear_models.armor.render;
+package com.z_mods.atm.armor.render;
 
-import com.dvsh_mods.uni_workwear_models.armor.item.TanosHairItem;
+import com.z_mods.atm.armor.item.TanosHairItem;
 import net.minecraft.util.Identifier;
 import software.bernie.geckolib.model.DefaultedItemGeoModel;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
-import static com.dvsh_mods.uni_workwear_models.UniWorkwearModels.MOD_ID;
+import static com.z_mods.atm.UniWorkwearModels.MOD_ID;
 
 public final class TanosHairArmorRenderer extends GeoArmorRenderer<TanosHairItem> {
     public TanosHairArmorRenderer() {

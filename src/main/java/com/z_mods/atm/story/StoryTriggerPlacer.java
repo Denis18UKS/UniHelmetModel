@@ -1,6 +1,6 @@
-package com.dvsh_mods.uni_workwear_models.story;
+package com.z_mods.atm.story;
 
-import com.dvsh_mods.uni_workwear_models.network.OpenStoryTriggerEditorPayload;
+import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -30,7 +30,7 @@ public final class StoryTriggerPlacer {
         clearPendingSelections(player);
         StoryTriggerMode next = getMode(player).next();
         MODES.put(player.getUuid(), next);
-        player.sendMessage(Text.literal("§e[TriggerTool] Mode: §f" + next.displayName()), true);
+        player.sendMessage(Text.literal("В§e[TriggerTool] Mode: В§f" + next.displayName()), true);
         return next;
     }
 
@@ -51,7 +51,7 @@ public final class StoryTriggerPlacer {
                 if (first == null) {
                     FIRST_POINTS.put(player.getUuid(), pos.toImmutable());
                     String message = mode == StoryTriggerMode.AREA ? "First area point" : "Route start point";
-                    player.sendMessage(Text.literal("§a[TriggerTool] " + message + ": §f" + pos.toShortString()), true);
+                    player.sendMessage(Text.literal("В§a[TriggerTool] " + message + ": В§f" + pos.toShortString()), true);
                     return;
                 }
                 FIRST_POINTS.remove(player.getUuid());
@@ -67,7 +67,7 @@ public final class StoryTriggerPlacer {
                 .min(Comparator.comparingDouble(candidate -> candidate.center().squaredDistanceTo(player.getPos())))
                 .orElse(null);
         if (trigger == null || trigger.center().squaredDistanceTo(player.getPos()) > 64.0) {
-            player.sendMessage(Text.literal("§c[TriggerTool] No nearby trigger"), true);
+            player.sendMessage(Text.literal("В§c[TriggerTool] No nearby trigger"), true);
             return;
         }
         openExistingEditor(player, trigger);
@@ -76,7 +76,7 @@ public final class StoryTriggerPlacer {
     public static void openEditorByName(ServerPlayerEntity player, String name) {
         StoryTrigger trigger = StoryTriggerState.get(player.getServerWorld()).get(name);
         if (trigger == null) {
-            player.sendMessage(Text.literal("§c[TriggerTool] Not found: " + name), true);
+            player.sendMessage(Text.literal("В§c[TriggerTool] Not found: " + name), true);
             return;
         }
         openExistingEditor(player, trigger);
@@ -91,11 +91,11 @@ public final class StoryTriggerPlacer {
 
         if (deleteRequested) {
             if (originalName == null || originalName.isBlank()) {
-                player.sendMessage(Text.literal("§c[TriggerTool] Nothing to delete"), true);
+                player.sendMessage(Text.literal("В§c[TriggerTool] Nothing to delete"), true);
                 return;
             }
             boolean removed = triggerState.remove(originalName);
-            player.sendMessage(Text.literal(removed ? "§a[TriggerTool] Deleted: §f" + originalName : "§c[TriggerTool] Not found: " + originalName), true);
+            player.sendMessage(Text.literal(removed ? "В§a[TriggerTool] Deleted: В§f" + originalName : "В§c[TriggerTool] Not found: " + originalName), true);
             return;
         }
 
@@ -112,7 +112,7 @@ public final class StoryTriggerPlacer {
                 if (anchor != null) {
                     base = cloneGeometry(anchor, newName);
                 } else {
-                    player.sendMessage(Text.literal("§c[TriggerTool] No geometry source for save"), true);
+                    player.sendMessage(Text.literal("В§c[TriggerTool] No geometry source for save"), true);
                     return;
                 }
             }
@@ -120,7 +120,7 @@ public final class StoryTriggerPlacer {
 
         String normalizedName = StoryTrigger.normalize(newName);
         if (normalizedName.isBlank()) {
-            player.sendMessage(Text.literal("§c[TriggerTool] Trigger name cannot be empty"), true);
+            player.sendMessage(Text.literal("В§c[TriggerTool] Trigger name cannot be empty"), true);
             return;
         }
 
@@ -129,7 +129,7 @@ public final class StoryTriggerPlacer {
             triggerState.remove(originalName);
         }
         triggerState.put(updated);
-        player.sendMessage(Text.literal("§a[TriggerTool] Saved: §f" + updated.name()), true);
+        player.sendMessage(Text.literal("В§a[TriggerTool] Saved: В§f" + updated.name()), true);
     }
 
     private static StoryTrigger createFromPending(String name, PendingPlacement pending) {

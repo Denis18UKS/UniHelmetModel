@@ -1,4 +1,4 @@
-package com.dvsh_mods.uni_workwear_models.client.ring;
+package com.z_mods.atm.client.ring;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
