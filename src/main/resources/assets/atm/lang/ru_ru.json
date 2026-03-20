@@ -4,6 +4,7 @@
 
   "item.atm.camera": "Камера",
   "item.atm.printed_photo": "Распечатанная фотография",
+  "item.atm.ghost_women_spawn_egg": "Яйцо спавна призрачной женщины",
 
   "message.atm.camera.capture_hint": "[Камера] Нажми G, чтобы сделать снимок.",
   "message.atm.camera.capture_done": "[Камера] Снимок сделан.",
@@ -27,5 +28,6 @@
   "tooltip.atm.camera.capture": "G: сделать снимок",
   "tooltip.atm.camera.photo_count": "Снимков: %1$s / %2$s",
   "tooltip.atm.camera.open_gallery": "ПКМ: открыть галерею",
-  "tooltip.atm.printed_photo.view": "ПКМ: посмотреть фотографию"
+  "tooltip.atm.printed_photo.view": "ПКМ: посмотреть фотографию",
+  "entity.atm.ghost_women": "Призрачная женщина"
 }

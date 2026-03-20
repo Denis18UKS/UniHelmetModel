@@ -20,6 +20,10 @@ public final class PhotoCaptureRenderState {
         return captureInProgress;
     }
 
+    public static boolean isCapturingPhoto() {
+        return captureInProgress;
+    }
+
     public static boolean hasPendingCapture() {
         return captureInProgress && pendingHand != null;
     }

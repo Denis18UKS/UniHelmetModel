@@ -58,6 +58,7 @@ public class ModEntities {
     private static final Map<String, EntityType<StorySteveNpcEntity>> STORY_NPC_TYPES = new LinkedHashMap<>();
 
     private static final String[] HORROR_IDS = {
+            "ghost_women",
             "apollyon",
             "the_damned",
             "the_infector",

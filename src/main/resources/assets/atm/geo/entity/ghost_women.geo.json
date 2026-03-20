@@ -1,0 +1,98 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.ghost_women",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2.0,
+        "visible_bounds_height": 3.0,
+        "visible_bounds_offset": [0.0, 1.5, 0.0]
+      },
+      "bones": [
+        {
+          "name": "full_ghost",
+          "pivot": [0, 0, 0]
+        },
+        {
+          "name": "head",
+          "parent": "full_ghost",
+          "pivot": [0, 24, 0],
+          "cubes": [
+            {
+              "origin": [-4, 24, -4],
+              "size": [8, 8, 8],
+              "uv": [0, 0]
+            }
+          ]
+        },
+        {
+          "name": "body",
+          "parent": "full_ghost",
+          "pivot": [0, 24, 0],
+          "cubes": [
+            {
+              "origin": [-4, 12, -2],
+              "size": [8, 12, 4],
+              "uv": [16, 16]
+            }
+          ]
+        },
+        {
+          "name": "arm_left",
+          "parent": "full_ghost",
+          "pivot": [5, 22, 0],
+          "cubes": [
+            {
+              "origin": [4, 12, -2],
+              "size": [3, 12, 4],
+              "uv": [40, 16]
+            }
+          ]
+        },
+        {
+          "name": "arm_right",
+          "parent": "full_ghost",
+          "pivot": [-5, 22, 0],
+          "cubes": [
+            {
+              "origin": [-7, 12, -2],
+              "size": [3, 12, 4],
+              "uv": [32, 48]
+            }
+          ]
+        },
+        {
+          "name": "legs",
+          "parent": "full_ghost",
+          "pivot": [0, 12, 0]
+        },
+        {
+          "name": "leg_left",
+          "parent": "legs",
+          "pivot": [2, 12, 0],
+          "cubes": [
+            {
+              "origin": [0, 0, -2],
+              "size": [4, 12, 4],
+              "uv": [0, 16]
+            }
+          ]
+        },
+        {
+          "name": "leg_right",
+          "parent": "legs",
+          "pivot": [-2, 12, 0],
+          "cubes": [
+            {
+              "origin": [-4, 0, -2],
+              "size": [4, 12, 4],
+              "uv": [16, 48]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
