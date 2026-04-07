@@ -24,12 +24,17 @@ import com.z_mods.atm.init.ModBlockEntities;
 import com.z_mods.atm.init.ModItems;
 import com.z_mods.atm.network.CameraViewModePayload;
 import com.z_mods.atm.network.StoryNextPayload;
+import com.z_mods.atm.network.ActivateGhostAbilityPayload;
+import com.z_mods.atm.network.GhostPossessionControlPayload;
+import com.z_mods.atm.network.SyncGhostPossessionPayload;
+import com.z_mods.atm.network.SyncGhostPhaseConfigPayload;
 import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
 import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
 import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
 import com.z_mods.atm.network.OpenCameraAdjustPayload;
 import com.z_mods.atm.network.SuperJumpPayload;
 import com.z_mods.atm.network.SyncRolePayload;
+import com.z_mods.atm.network.SyncGhostTypePayload;
 import com.z_mods.atm.network.SyncSkinPayload;
 import com.z_mods.atm.network.SyncSonicRingsPayload;
 import com.z_mods.atm.network.SyncPlayerVisibilityPayload;
@@ -49,6 +54,8 @@ import com.z_mods.atm.network.MarioPackPayload;
 import com.z_mods.atm.UniWorkwearModels;
 import com.z_mods.atm.client.CameraListClientState;
 import com.z_mods.atm.client.CutsceneListClientState;
+import com.z_mods.atm.ghost.GhostPhaseRules;
+import com.z_mods.atm.ghost.GhostType;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
@@ -186,6 +193,35 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
             });
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(SyncGhostTypePayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                GhostType type = GhostType.byId(payload.ghostTypeId());
+                GhostTypeClientState.setState(
+                        type,
+                        payload.formerName(),
+                        payload.deathStory(),
+                        payload.cooldownOneMs(),
+                        payload.cooldownTwoMs(),
+                        payload.cooldownThreeMs(),
+                        payload.cooldownFourMs(),
+                        payload.cooldownFiveMs());
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncGhostPossessionPayload.ID, (payload, context) -> {
+            context.client().execute(() -> GhostPossessionClientState.set(
+                    payload.active(),
+                    payload.controller(),
+                    payload.counterpartUuid(),
+                    payload.counterpartName(),
+                    payload.ticksLeft()));
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncGhostPhaseConfigPayload.ID, (payload, context) -> {
+            context.client().execute(() -> GhostPhaseRules.replaceAll(
+                    payload.data().isBlank() ? java.util.Set.of() : java.util.Set.of(payload.data().split("\\n"))));
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(CutsceneListPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 CutsceneListClientState.update(payload.names());
@@ -266,6 +302,50 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
             if (client.player == null)
                 return;
 
+            while (KeyBindings.openGhostMenuKey.wasPressed()) {
+                if (client.currentScreen == null && isGhostPlayer(client.player)) {
+                    client.setScreen(new GhostTypeScreen());
+                }
+            }
+
+            while (KeyBindings.ghostAbilityOneKey.wasPressed()) {
+                triggerGhostAbility(0);
+            }
+            while (KeyBindings.ghostAbilityTwoKey.wasPressed()) {
+                triggerGhostAbility(1);
+            }
+            while (KeyBindings.ghostAbilityThreeKey.wasPressed()) {
+                triggerGhostAbility(2);
+            }
+            while (KeyBindings.ghostAbilityFourKey.wasPressed()) {
+                triggerGhostAbility(3);
+            }
+            while (KeyBindings.ghostAbilityFiveKey.wasPressed()) {
+                triggerGhostAbility(4);
+            }
+
+            if (GhostPossessionClientState.isController() && ClientPlayNetworking.canSend(GhostPossessionControlPayload.ID)) {
+                float forward = 0.0F;
+                float sideways = 0.0F;
+                if (client.options.forwardKey.isPressed()) {
+                    forward += 1.0F;
+                }
+                if (client.options.backKey.isPressed()) {
+                    forward -= 1.0F;
+                }
+                if (client.options.leftKey.isPressed()) {
+                    sideways += 1.0F;
+                }
+                if (client.options.rightKey.isPressed()) {
+                    sideways -= 1.0F;
+                }
+                ClientPlayNetworking.send(new GhostPossessionControlPayload(
+                        forward,
+                        sideways,
+                        client.options.jumpKey.isPressed(),
+                        client.player.getYaw()));
+            }
+
             while (KeyBindings.superJumpKey.wasPressed()) {
                 if (PhotoCameraCapture.captureHeldCamera(client)) {
                     continue;
@@ -301,6 +381,24 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         SonicHudRenderer.register();
         RingCourseHudRenderer.register();
         BossFightHudRenderer.register();
+        GhostHudRenderer.register();
         com.z_mods.atm.client.sonic.LoopCurveDebugRenderer.register();
+    }
+
+    private static boolean isGhostPlayer(PlayerEntity player) {
+        String role = RoleStorage.getPlayerRole(player.getUuid());
+        return role != null && "ghost".equalsIgnoreCase(role.trim());
+    }
+
+    private static void triggerGhostAbility(int slot) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.currentScreen != null || !isGhostPlayer(client.player)) {
+            return;
+        }
+        if (GhostTypeClientState.getCurrentType() == null) {
+            client.player.sendMessage(Text.translatable("message.atm.ghost_type.missing"), true);
+            return;
+        }
+        ClientPlayNetworking.send(new ActivateGhostAbilityPayload(slot, GhostTypeClientState.getSelectedSoundId()));
     }
 }

@@ -4,6 +4,8 @@ import com.z_mods.atm.armor.event.ArmorEquipEventHandler;
 import com.z_mods.atm.armor.event.SuperMarioEventHandler;
 import com.z_mods.atm.armor.item.GertyAttackHandler;
 import com.z_mods.atm.command.RoleCommand;
+import com.z_mods.atm.command.GhostBotCommand;
+import com.z_mods.atm.command.GhostTypeCommand;
 import com.z_mods.atm.command.RingTrailCommand;
 import com.z_mods.atm.command.ScreamerCommand;
 import com.z_mods.atm.command.SgScanAreaCommand;
@@ -35,6 +37,7 @@ import com.z_mods.atm.init.ModArmors;
 import com.z_mods.atm.init.ModBlockEntities;
 import com.z_mods.atm.init.ModBlocks;
 import com.z_mods.atm.init.ModItemGroup;
+import com.z_mods.atm.init.ModDevItemGroup;
 import com.z_mods.atm.init.ModBlockGroup;
 import com.z_mods.atm.init.ModSounds;
 import com.z_mods.atm.init.ModEntities;
@@ -49,6 +52,7 @@ import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
 import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
 import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
 import com.z_mods.atm.network.ScarePayload;
+import com.z_mods.atm.network.GhostBlackoutPayload;
 import com.z_mods.atm.network.StoryNextPayload;
 import com.z_mods.atm.network.SubmitStoryTriggerEditorPayload;
 import com.z_mods.atm.network.SubmitStoryDialogEditorPayload;
@@ -65,16 +69,23 @@ import com.z_mods.atm.network.StartOverlayChatPayload;
 import com.z_mods.atm.network.ShowStartGameScreenPayload;
 import com.z_mods.atm.network.StartTransitionPayload;
 import com.z_mods.atm.network.SyncRolePayload;
+import com.z_mods.atm.network.SyncGhostTypePayload;
+import com.z_mods.atm.network.SyncGhostPhaseConfigPayload;
 import com.z_mods.atm.network.SyncSkinPayload;
 import com.z_mods.atm.network.SyncSonicRingsPayload;
 import com.z_mods.atm.network.SyncLoopCurvePayload;
 import com.z_mods.atm.network.SyncCurveDebugPayload;
 import com.z_mods.atm.network.MarioPackPayload;
 import com.z_mods.atm.network.RingCourseStatePayload;
+import com.z_mods.atm.network.ActivateGhostAbilityPayload;
+import com.z_mods.atm.network.GhostPossessionControlPayload;
+import com.z_mods.atm.network.SyncGhostPossessionPayload;
 import com.z_mods.atm.item.PhotoGalleryStorage;
 import com.z_mods.atm.skin.SkinManager;
 import com.z_mods.atm.sonic.SonicRingProgressManager;
 import com.z_mods.atm.ring.GertyRingCourseManager;
+import com.z_mods.atm.ghost.GhostStateManager;
+import com.z_mods.atm.ghost.GhostPhaseState;
 import com.z_mods.atm.story.CutsceneDirector;
 import com.z_mods.atm.story.CameraRecordingManager;
 import com.z_mods.atm.story.CameraMenuActionHandler;
@@ -132,6 +143,7 @@ public class UniWorkwearModels implements ModInitializer {
         ModItems.init();
         ModBlockGroup.init();
         ModItemGroup.init();
+        ModDevItemGroup.init();
         ModSounds.init();
         SgDollStoryController.init();
         CutsceneDirector.init();
@@ -149,9 +161,11 @@ public class UniWorkwearModels implements ModInitializer {
         CollectibleAutoPickupManager.init();
         SonicRingProgressManager.init();
         GertyRingCourseManager.init();
+        GhostStateManager.init();
 
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ 
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(GhostBlackoutPayload.ID, GhostBlackoutPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StoryNextPayload.ID, StoryNextPayload.CODEC);
@@ -165,9 +179,14 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(CameraMenuActionPayload.ID, CameraMenuActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(CapturePhotoPayload.ID, CapturePhotoPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PrintPhotoPayload.ID, PrintPhotoPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ActivateGhostAbilityPayload.ID, ActivateGhostAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(GhostPossessionControlPayload.ID, GhostPossessionControlPayload.CODEC);
 
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ  Р В РўвЂР В Р’В»Р РЋР РЏ Р РЋР С“Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В Р’В°Р РЋРІР‚В Р В РЎвЂР В РЎвЂ
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncGhostTypePayload.ID, SyncGhostTypePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncGhostPossessionPayload.ID, SyncGhostPossessionPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncGhostPhaseConfigPayload.ID, SyncGhostPhaseConfigPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPlayerVisibilityPayload.ID, SyncPlayerVisibilityPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSonicRingsPayload.ID, SyncSonicRingsPayload.CODEC);
@@ -323,6 +342,13 @@ public class UniWorkwearModels implements ModInitializer {
                     player.sendMessage(Text.translatable("message.atm.camera.photo_printed"), true);
                 }));
 
+        ServerPlayNetworking.registerGlobalReceiver(ActivateGhostAbilityPayload.ID, (payload, context) ->
+                context.server().execute(() -> GhostStateManager.activateAbility(context.player(), payload.slot(), payload.soundId())));
+
+        ServerPlayNetworking.registerGlobalReceiver(GhostPossessionControlPayload.ID, (payload, context) ->
+                context.server().execute(() -> GhostStateManager.updatePossessionInput(
+                        context.player(), payload.forward(), payload.sideways(), payload.jumping(), payload.yaw())));
+
         // Р В Р Р‹Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РўвЂР В Р’В°Р В Р вЂ¦Р В Р вЂ¦Р РЋРІР‚в„–Р РЋРІР‚В¦ Р В РЎвЂ”Р РЋР вЂљР В РЎвЂ Р В Р вЂ Р РЋРІР‚В¦Р В РЎвЂўР В РўвЂР В Р’Вµ Р В РЎвЂР В РЎвЂ“Р РЋР вЂљР В РЎвЂўР В РЎвЂќР В Р’В°
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
@@ -332,6 +358,8 @@ public class UniWorkwearModels implements ModInitializer {
             if (role != null) {
                 ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), role));
             }
+            GhostStateManager.sync(player);
+            GhostPhaseState.get(player.getServerWorld()).syncTo(player);
 
             // Р В Р Р‹Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В РЎвЂР РЋР вЂљР РЋРЎвЂњР В Р’ВµР В РЎВ Р РЋР С“Р В РЎвЂќР В РЎвЂР В Р вЂ¦
             String skin = SkinManager.getPlayerSkin(player.getUuid());
@@ -347,6 +375,8 @@ public class UniWorkwearModels implements ModInitializer {
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂќР В РЎвЂўР В РЎВР В Р’В°Р В Р вЂ¦Р В РўвЂ
         CommandRegistrationCallback.EVENT.register(ScreamerCommand::register);
         CommandRegistrationCallback.EVENT.register(RoleCommand::register);
+        CommandRegistrationCallback.EVENT.register(GhostBotCommand::register);
+        CommandRegistrationCallback.EVENT.register(GhostTypeCommand::register);
         CommandRegistrationCallback.EVENT.register(SkinSetCommand::register);
         CommandRegistrationCallback.EVENT.register(SgStoryCommand::register);
         CommandRegistrationCallback.EVENT.register(SgStartCommand::register);

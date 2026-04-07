@@ -35,6 +35,10 @@ public class RoleCommand {
                 .executes(context -> setRole(context, "F1xPlay")))
             .then(CommandManager.literal("Unikrol")
                 .executes(context -> setRole(context, "Unikrol")))
+            .then(CommandManager.literal("ghost")
+                .executes(context -> setRole(context, "ghost")))
+            .then(CommandManager.literal("hunter")
+                .executes(context -> setRole(context, "hunter")))
             .then(CommandManager.literal("status")
                 .executes(RoleCommand::getStatus))
             .then(CommandManager.literal("reset")
@@ -55,13 +59,13 @@ public class RoleCommand {
             if (autoRole != null) {
                 // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј СЂРѕР»СЊ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё
                 setPlayerRole(player, autoRole);
-                player.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fРђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё СѓСЃС‚Р°РЅРѕРІР»РµРЅР° СЂРѕР»СЊ: В§e" + autoRole), false);
+                player.sendMessage(Text.literal("§a[Роль] §fАвтоматически установлена роль: §e" + autoRole), false);
             }
         });
         
         // РўР°РєР¶Рµ СЂРµРіРёСЃС‚СЂРёСЂСѓРµРј РѕР±СЂР°Р±РѕС‚С‡РёРє Р·Р°РіСЂСѓР·РєРё СЃРµСЂРІРµСЂР° РґР»СЏ РїСЂРµРґРІР°СЂРёС‚РµР»СЊРЅРѕР№ РёРЅРёС†РёР°Р»РёР·Р°С†РёРё
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            System.out.println("RoleCommand: РЎРµСЂРІРµСЂ Р·Р°РїСѓС‰РµРЅ, Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРёРµ СЂРѕР»Рё РіРѕС‚РѕРІС‹:");
+            System.out.println("RoleCommand: Сервер запущен, автоматические роли готовы:");
             System.out.println("  F1xPlay UUID: " + FIXPLAY_UUID);
             System.out.println("  Unikrol UUID: " + UNIKROL_UUID);
         });
@@ -87,7 +91,7 @@ public class RoleCommand {
         
         setPlayerRole(player, role);
         
-        source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fР’Р°С€Р° СЂРѕР»СЊ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°: В§e" + role));
+        source.sendMessage(Text.literal("§a[Роль] §fВаша роль установлена: §e" + role));
         
         return 1;
     }
@@ -99,14 +103,14 @@ public class RoleCommand {
         String currentRole = playerRoles.get(player.getUuid());
         
         if (currentRole != null) {
-            source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fР’Р°С€Р° С‚РµРєСѓС‰Р°СЏ СЂРѕР»СЊ: В§e" + currentRole));
+            source.sendMessage(Text.literal("§a[Роль] §fВаша текущая роль: §e" + currentRole));
         } else {
             // РџСЂРѕРІРµСЂСЏРµРј, РµСЃС‚СЊ Р»Рё Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЂРѕР»СЊ
             String autoRole = getAutoRoleForUUID(player.getUuid());
             if (autoRole != null) {
-                source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fРЈ РІР°СЃ РµСЃС‚СЊ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ СЂРѕР»СЊ: В§e" + autoRole + " В§7(РІРѕР№РґРёС‚Рµ Р·Р°РЅРѕРІРѕ РґР»СЏ Р°РєС‚РёРІР°С†РёРё)"));
+                source.sendMessage(Text.literal("§a[Роль] §fУ вас есть автоматическая роль: §e" + autoRole + " §7(зайдите заново для активации)"));
             } else {
-                source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fРЈ РІР°СЃ РЅРµС‚ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕР№ СЂРѕР»Рё"));
+                source.sendMessage(Text.literal("§a[Роль] §fУ вас нет установленной роли"));
             }
         }
         
@@ -123,9 +127,9 @@ public class RoleCommand {
         ServerPlayNetworking.send(player, new SyncRolePayload(player.getUuid(), ""));
         
         if (removedRole != null) {
-            source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fР’Р°С€Р° СЂРѕР»СЊ В§e" + removedRole + " В§fР±С‹Р»Р° СЃР±СЂРѕС€РµРЅР°"));
+            source.sendMessage(Text.literal("§a[Роль] §fВаша роль §e" + removedRole + " §fбыла сброшена"));
         } else {
-            source.sendMessage(Text.literal("В§a[Р РѕР»СЊ] В§fРЈ РІР°СЃ РЅРµ Р±С‹Р»Рѕ СѓСЃС‚Р°РЅРѕРІР»РµРЅРЅРѕР№ СЂРѕР»Рё"));
+            source.sendMessage(Text.literal("§a[Роль] §fУ вас не было установленной роли"));
         }
         
         return 1;

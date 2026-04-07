@@ -7,6 +7,7 @@ import com.z_mods.atm.item.StoryAnimationToolItem;
 import com.z_mods.atm.item.StoryDialogToolItem;
 import com.z_mods.atm.item.StoryMarkerToolItem;
 import com.z_mods.atm.item.CutsceneCameraToolItem;
+import com.z_mods.atm.item.GhostPhaseConfiguratorItem;
 import com.z_mods.atm.item.PhotoCameraItem;
 import com.z_mods.atm.item.PrintedPhotoItem;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -41,6 +42,7 @@ public class ModItems {
     public static Item CUTSCENE_CAMERA_TOOL;
     public static Item CAMERA;
     public static Item PRINTED_PHOTO;
+    public static Item GHOST_PHASE_TOOL;
     public static final Map<String, Item> NPC_STORY_SPAWN_EGGS = new LinkedHashMap<>();
     public static final Map<String, Item> HORROR_SPAWN_EGGS = new LinkedHashMap<>();
 
@@ -107,5 +109,6 @@ public class ModItems {
         CUTSCENE_CAMERA_TOOL = registerItem("cutscene_camera_tool", new CutsceneCameraToolItem(defaultSettings().maxCount(1)));
         CAMERA = registerItem("camera", new PhotoCameraItem(defaultSettings().maxCount(1)));
         PRINTED_PHOTO = registerItem("printed_photo", new PrintedPhotoItem(defaultSettings().maxCount(16)));
+        GHOST_PHASE_TOOL = registerItem("ghost_phase_tool", new GhostPhaseConfiguratorItem(defaultSettings().maxCount(1)));
     }
 }

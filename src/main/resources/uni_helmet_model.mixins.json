@@ -4,6 +4,7 @@
   "package": "com.z_mods.atm.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AbstractBlockStateGhostPhaseMixin",
     "LivingEntityMixin",
     "MobEntityDespawnMixin",
     "PlayerSonicMovementMixin",
@@ -21,6 +22,7 @@
     "CameraSonicRollMixin",
     "GameRendererPhotoCaptureMixin",
     "HeldItemRendererPhotoCaptureMixin",
+    "KeyboardInputPossessionMixin",
     "PlayerEntityRendererMixin",
     "SamantaGeoRedMixin",
     "SamantaRedMobMixin",

@@ -3,6 +3,7 @@ package com.z_mods.atm.client;
 import com.z_mods.atm.init.ModSounds;
 import com.z_mods.atm.network.ScarePayload;
 import com.z_mods.atm.network.GlitchPayload;
+import com.z_mods.atm.network.GhostBlackoutPayload;
 import com.z_mods.atm.shaders.SamantaGlitch;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -27,6 +28,13 @@ public class ClientEvents implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(GlitchPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 SamantaGlitch.INSTANCE.active = payload.active();
+            });
+        });
+
+        ClientPlayNetworking.registerGlobalReceiver(GhostBlackoutPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                MinecraftClient mc = MinecraftClient.getInstance();
+                mc.setScreen(new BlackoutScreen(payload.ticks()));
             });
         });
 
