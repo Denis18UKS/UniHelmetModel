@@ -96,10 +96,18 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(SyncRolePayload.ID, (payload, context) -> {
             context.client().execute(() -> {
+                String previousRole = RoleStorage.getPlayerRole(payload.playerUuid());
                 if (payload.role() == null || payload.role().isEmpty()) {
                     RoleStorage.removePlayer(payload.playerUuid());
                 } else {
                     RoleStorage.setPlayerRole(payload.playerUuid(), payload.role());
+                }
+                if (context.client().player != null && payload.playerUuid().equals(context.client().player.getUuid())) {
+                    boolean wasGhost = "ghost".equalsIgnoreCase(previousRole);
+                    boolean isGhost = "ghost".equalsIgnoreCase(payload.role());
+                    if (wasGhost != isGhost) {
+                        GhostRoleTransitionState.start(isGhost);
+                    }
                 }
             });
         });
@@ -299,6 +307,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
             StartTransitionClientState.tick();
+            GhostRoleTransitionState.tick();
             if (client.player == null)
                 return;
 
@@ -382,6 +391,7 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         RingCourseHudRenderer.register();
         BossFightHudRenderer.register();
         GhostHudRenderer.register();
+        GhostRoleTransitionHud.register();
         com.z_mods.atm.client.sonic.LoopCurveDebugRenderer.register();
     }
 

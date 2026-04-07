@@ -20,6 +20,9 @@
   "message.atm.ghost_ability.cooldown": "[Призрак] Способность ещё восстанавливается.",
   "message.atm.ghost_phase.passable": "[Dev] Призрак теперь может проходить через %1$s.",
   "message.atm.ghost_phase.blocked": "[Dev] Призрак больше не может проходить через %1$s.",
+  "message.atm.ghost_phase.mode": "[Dev] Режим применения: %1$s.",
+  "message.atm.ghost_phase.scope": "[Dev] Режим цели: %1$s.",
+  "message.atm.ghost_phase.all_doors": "все двери",
 
   "screen.atm.camera.gallery": "Галерея камеры",
   "screen.atm.camera.empty": "Галерея пуста",
@@ -52,6 +55,10 @@
   "tooltip.atm.printed_photo.view": "ПКМ: посмотреть фотографию",
   "tooltip.atm.ghost_phase_tool.passable": "ПКМ: призрак сможет проходить",
   "tooltip.atm.ghost_phase_tool.blocked": "Shift + ПКМ: запретить проход",
+  "tooltip.atm.ghost_phase_tool.mode": "Режим: %1$s",
+  "tooltip.atm.ghost_phase_tool.scope": "Цель: %1$s",
+  "tooltip.atm.ghost_phase_tool.use": "ПКМ в воздух: сменить режим применения",
+  "tooltip.atm.ghost_phase_tool.crouch": "Присед + ПКМ в воздух: сменить цель",
 
   "entity.atm.ghost_women": "Призрачная женщина",
 
@@ -115,5 +122,9 @@
   "ghost_sound.atm.minecraft_entity_creeper_primed": "Шипение крипера",
   "ghost_sound.atm.minecraft_entity_elder_guardian_curse": "Проклятие древнего стража",
   "ghost_sound.atm.minecraft_block_bell_resonate": "Резонанс колокола",
-  "ghost_sound.atm.minecraft_entity_lightning_bolt_thunder": "Удар грома"
+  "ghost_sound.atm.minecraft_entity_lightning_bolt_thunder": "Удар грома",
+  "mode.atm.ghost_phase.passable": "Проход разрешён",
+  "mode.atm.ghost_phase.blocked": "Проход запрещён",
+  "scope.atm.ghost_phase.single": "Один блок",
+  "scope.atm.ghost_phase.all_doors": "Все двери"
 }

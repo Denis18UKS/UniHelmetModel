@@ -20,6 +20,9 @@
   "message.atm.ghost_ability.cooldown": "[Ghost] This ability is still on cooldown.",
   "message.atm.ghost_phase.passable": "[Dev] Ghosts can now pass through %1$s.",
   "message.atm.ghost_phase.blocked": "[Dev] Ghosts can no longer pass through %1$s.",
+  "message.atm.ghost_phase.mode": "[Dev] Apply mode: %1$s.",
+  "message.atm.ghost_phase.scope": "[Dev] Target scope: %1$s.",
+  "message.atm.ghost_phase.all_doors": "all doors",
 
   "screen.atm.camera.gallery": "Camera Gallery",
   "screen.atm.camera.empty": "Gallery is empty",
@@ -52,6 +55,10 @@
   "tooltip.atm.printed_photo.view": "Right click: view photo",
   "tooltip.atm.ghost_phase_tool.passable": "Right click: allow ghost passage",
   "tooltip.atm.ghost_phase_tool.blocked": "Shift + Right click: block passage",
+  "tooltip.atm.ghost_phase_tool.mode": "Mode: %1$s",
+  "tooltip.atm.ghost_phase_tool.scope": "Scope: %1$s",
+  "tooltip.atm.ghost_phase_tool.use": "Right click in air: switch apply mode",
+  "tooltip.atm.ghost_phase_tool.crouch": "Sneak + right click in air: switch target scope",
 
   "entity.atm.ghost_women": "Ghost Woman",
 
@@ -115,5 +122,9 @@
   "ghost_sound.atm.minecraft_entity_creeper_primed": "Creeper Fuse",
   "ghost_sound.atm.minecraft_entity_elder_guardian_curse": "Elder Guardian Curse",
   "ghost_sound.atm.minecraft_block_bell_resonate": "Bell Resonance",
-  "ghost_sound.atm.minecraft_entity_lightning_bolt_thunder": "Thunder Strike"
+  "ghost_sound.atm.minecraft_entity_lightning_bolt_thunder": "Thunder Strike",
+  "mode.atm.ghost_phase.passable": "Passable",
+  "mode.atm.ghost_phase.blocked": "Blocked",
+  "scope.atm.ghost_phase.single": "Single block",
+  "scope.atm.ghost_phase.all_doors": "All doors"
 }

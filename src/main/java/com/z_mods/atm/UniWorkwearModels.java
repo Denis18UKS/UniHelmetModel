@@ -53,6 +53,7 @@ import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
 import com.z_mods.atm.network.OpenStoryAnimationEditorPayload;
 import com.z_mods.atm.network.ScarePayload;
 import com.z_mods.atm.network.GhostBlackoutPayload;
+import com.z_mods.atm.network.PlayGhostSoundPayload;
 import com.z_mods.atm.network.StoryNextPayload;
 import com.z_mods.atm.network.SubmitStoryTriggerEditorPayload;
 import com.z_mods.atm.network.SubmitStoryDialogEditorPayload;
@@ -166,6 +167,7 @@ public class UniWorkwearModels implements ModInitializer {
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ 
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GhostBlackoutPayload.ID, GhostBlackoutPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PlayGhostSoundPayload.ID, PlayGhostSoundPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(GlitchPayload.ID, GlitchPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SuperJumpPayload.ID, SuperJumpPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(StoryNextPayload.ID, StoryNextPayload.CODEC);

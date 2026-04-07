@@ -51,6 +51,7 @@ public final class SkinManager {
         return switch (role) {
             case "F1xPlay" -> FIXPLAY_SKINS.containsKey(skinName);
             case "Unikrol" -> UNIKROL_SKINS.containsKey(skinName);
+            case "ghost" -> "ghost_women".equals(skinName);
             default -> false;
         };
     }
@@ -63,6 +64,9 @@ public final class SkinManager {
         return switch (role) {
             case "F1xPlay" -> FIXPLAY_SKINS.get(selected);
             case "Unikrol" -> UNIKROL_SKINS.get(selected);
+            case "ghost" -> "ghost_women".equals(selected)
+                    ? Identifier.of("atm", "textures/entity/ghost_women.png")
+                    : null;
             default -> null;
         };
     }
@@ -74,6 +78,7 @@ public final class SkinManager {
         }
         return switch (role) {
             case "Unikrol" -> SkinTextures.Model.SLIM;
+            case "ghost" -> SkinTextures.Model.SLIM;
             default -> SkinTextures.Model.WIDE;
         };
     }

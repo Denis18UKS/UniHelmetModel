@@ -2,6 +2,7 @@ package com.z_mods.atm.ghost;
 
 import com.z_mods.atm.command.RoleCommand;
 import com.z_mods.atm.network.GhostBlackoutPayload;
+import com.z_mods.atm.network.PlayGhostSoundPayload;
 import com.z_mods.atm.network.ScarePayload;
 import com.z_mods.atm.network.ScareType;
 import com.z_mods.atm.network.SyncGhostPossessionPayload;
@@ -274,6 +275,12 @@ public final class GhostStateManager {
             sound = SoundEvents.AMBIENT_CAVE.value();
         }
         ghost.getServerWorld().playSound(null, ghost.getBlockPos(), sound, SoundCategory.HOSTILE, 1.35F, 1.0F);
+        String resolvedId = Registries.SOUND_EVENT.getId(sound).toString();
+        for (ServerPlayerEntity player : ghost.getServerWorld().getPlayers()) {
+            if (player.squaredDistanceTo(ghost) <= 24.0D * 24.0D || player == ghost) {
+                ServerPlayNetworking.send(player, new PlayGhostSoundPayload(resolvedId, 1.35F, 1.0F));
+            }
+        }
         spawnBurst(ghost, ParticleTypes.SOUL);
         return true;
     }
