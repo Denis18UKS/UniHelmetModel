@@ -79,13 +79,16 @@ import com.z_mods.atm.network.SyncCurveDebugPayload;
 import com.z_mods.atm.network.MarioPackPayload;
 import com.z_mods.atm.network.RingCourseStatePayload;
 import com.z_mods.atm.network.ActivateGhostAbilityPayload;
+import com.z_mods.atm.network.ActivateGhostMaterializationPayload;
 import com.z_mods.atm.network.GhostPossessionControlPayload;
 import com.z_mods.atm.network.SyncGhostPossessionPayload;
+import com.z_mods.atm.network.SyncGhostMaterializationPayload;
 import com.z_mods.atm.item.PhotoGalleryStorage;
 import com.z_mods.atm.skin.SkinManager;
 import com.z_mods.atm.sonic.SonicRingProgressManager;
 import com.z_mods.atm.ring.GertyRingCourseManager;
 import com.z_mods.atm.ghost.GhostStateManager;
+import com.z_mods.atm.ghost.GhostMaterializationManager;
 import com.z_mods.atm.ghost.GhostPhaseState;
 import com.z_mods.atm.story.CutsceneDirector;
 import com.z_mods.atm.story.CameraRecordingManager;
@@ -163,6 +166,7 @@ public class UniWorkwearModels implements ModInitializer {
         SonicRingProgressManager.init();
         GertyRingCourseManager.init();
         GhostStateManager.init();
+        GhostMaterializationManager.init();
 
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ 
         PayloadTypeRegistry.playS2C().register(ScarePayload.ID, ScarePayload.CODEC);
@@ -182,12 +186,14 @@ public class UniWorkwearModels implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(CapturePhotoPayload.ID, CapturePhotoPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PrintPhotoPayload.ID, PrintPhotoPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ActivateGhostAbilityPayload.ID, ActivateGhostAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ActivateGhostMaterializationPayload.ID, ActivateGhostMaterializationPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(GhostPossessionControlPayload.ID, GhostPossessionControlPayload.CODEC);
 
         // Р В Р’В Р В Р’ВµР В РЎвЂ“Р В РЎвЂР РЋР С“Р РЋРІР‚С™Р РЋР вЂљР В Р’В°Р РЋРІР‚В Р В РЎвЂР РЋР РЏ Р В РЎвЂ”Р В Р’В°Р В РЎвЂќР В Р’ВµР РЋРІР‚С™Р В РЎвЂўР В Р вЂ  Р В РўвЂР В Р’В»Р РЋР РЏ Р РЋР С“Р В РЎвЂР В Р вЂ¦Р РЋРІР‚В¦Р РЋР вЂљР В РЎвЂўР В Р вЂ¦Р В РЎвЂР В Р’В·Р В Р’В°Р РЋРІР‚В Р В РЎвЂР В РЎвЂ
         PayloadTypeRegistry.playS2C().register(SyncRolePayload.ID, SyncRolePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncGhostTypePayload.ID, SyncGhostTypePayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncGhostPossessionPayload.ID, SyncGhostPossessionPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SyncGhostMaterializationPayload.ID, SyncGhostMaterializationPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncGhostPhaseConfigPayload.ID, SyncGhostPhaseConfigPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSkinPayload.ID, SyncSkinPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncPlayerVisibilityPayload.ID, SyncPlayerVisibilityPayload.CODEC);
@@ -346,6 +352,9 @@ public class UniWorkwearModels implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(ActivateGhostAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> GhostStateManager.activateAbility(context.player(), payload.slot(), payload.soundId())));
+
+        ServerPlayNetworking.registerGlobalReceiver(ActivateGhostMaterializationPayload.ID, (payload, context) ->
+                context.server().execute(() -> GhostMaterializationManager.activate(context.player())));
 
         ServerPlayNetworking.registerGlobalReceiver(GhostPossessionControlPayload.ID, (payload, context) ->
                 context.server().execute(() -> GhostStateManager.updatePossessionInput(

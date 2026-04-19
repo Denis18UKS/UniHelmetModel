@@ -335,18 +335,7 @@ public final class BossFightRuntime {
     }
 
     private static void giveWeapons(List<ServerPlayerEntity> participants) {
-        for (ServerPlayerEntity player : participants) {
-            String role = RoleCommand.getPlayerRole(player);
-            if (role == null) {
-                continue;
-            }
-            if ("Unikrol".equalsIgnoreCase(role.trim())) {
-                player.getInventory().insertStack(new ItemStack(ModItems.YOYO_LADYBAG_ITEM));
-            }
-            if ("F1xPlay".equalsIgnoreCase(role.trim())) {
-                player.getInventory().insertStack(new ItemStack(ModItems.POLE_SUPER_CAT_ITEM));
-            }
-        }
+        // Role-specific boss weapon grants were removed with the old personal roles.
     }
 
     private static void stunBoss(StorySteveNpcEntity fred, int ticks) {
@@ -440,12 +429,12 @@ public final class BossFightRuntime {
                 player.sendMessage(Text.literal("В§e[Boss] Р РѕР»СЊ РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°. РСЃРїРѕР»СЊР·СѓР№ /role set ..."), false);
                 continue;
             }
-            if ("Unikrol".equalsIgnoreCase(role.trim()) || "F1xPlay".equalsIgnoreCase(role.trim())) {
+            if ("ghost".equalsIgnoreCase(role.trim()) || "hunter".equalsIgnoreCase(role.trim())) {
                 participants.add(player);
             }
         }
         if (participants.isEmpty()) {
-            source.sendMessage(Text.literal("В§c[Boss] РќРµС‚ РёРіСЂРѕРєРѕРІ СЃ СЂРѕР»СЏРјРё Unikrol/F1xPlay."));
+            source.sendMessage(Text.literal("[Boss] No players with ghost/hunter roles."));
             return List.of();
         }
         if (participants.size() > 2) {

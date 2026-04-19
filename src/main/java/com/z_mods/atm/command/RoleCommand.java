@@ -6,8 +6,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.z_mods.atm.network.SyncRolePayload;
 import com.z_mods.atm.network.SyncSkinPayload;
 import com.z_mods.atm.skin.SkinManager;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.command.CommandRegistryAccess;
@@ -24,15 +22,10 @@ import java.util.UUID;
 public class RoleCommand {
     private static final Map<UUID, String> PLAYER_ROLES = new HashMap<>();
 
-    private static final UUID FIXPLAY_UUID = UUID.fromString("6ba61c24-4205-4e04-a211-df3710bc26de");
-    private static final UUID UNIKROL_UUID = UUID.fromString("6c507332-efe6-4d74-a099-21f3f1143550");
-
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher,
                                 CommandRegistryAccess registryAccess,
                                 CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(CommandManager.literal("role")
-                .then(CommandManager.literal("F1xPlay").executes(context -> setRole(context, "F1xPlay")))
-                .then(CommandManager.literal("Unikrol").executes(context -> setRole(context, "Unikrol")))
                 .then(CommandManager.literal("ghost").executes(context -> setRole(context, "ghost")))
                 .then(CommandManager.literal("hunter").executes(context -> setRole(context, "hunter")))
                 .then(CommandManager.literal("status").executes(RoleCommand::getStatus))
@@ -44,12 +37,6 @@ public class RoleCommand {
     private static void registerJoinHandler() {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.getPlayer();
-            String autoRole = getAutoRoleForUUID(player.getUuid());
-            if (autoRole != null && !PLAYER_ROLES.containsKey(player.getUuid())) {
-                setPlayerRole(player, autoRole);
-                player.sendMessage(Text.literal("§a[Роль] §fАвтоматически установлена роль: §e" + autoRole), false);
-            }
-
             for (ServerPlayerEntity online : server.getPlayerManager().getPlayerList()) {
                 String role = getPlayerRole(online);
                 if (role != null) {
@@ -61,22 +48,6 @@ public class RoleCommand {
                 }
             }
         });
-
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            System.out.println("RoleCommand: сервер запущен, автоматические роли готовы:");
-            System.out.println("  F1xPlay UUID: " + FIXPLAY_UUID);
-            System.out.println("  Unikrol UUID: " + UNIKROL_UUID);
-        });
-    }
-
-    private static String getAutoRoleForUUID(UUID playerUuid) {
-        if (FIXPLAY_UUID.equals(playerUuid)) {
-            return "F1xPlay";
-        }
-        if (UNIKROL_UUID.equals(playerUuid)) {
-            return "Unikrol";
-        }
-        return null;
     }
 
     private static void setPlayerRole(ServerPlayerEntity player, String role) {
@@ -107,7 +78,7 @@ public class RoleCommand {
     private static int setRole(CommandContext<ServerCommandSource> context, String role) throws CommandSyntaxException {
         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
         setPlayerRole(player, role);
-        context.getSource().sendMessage(Text.literal("§a[Роль] §fВаша роль установлена: §e" + role));
+        context.getSource().sendMessage(Text.literal("[Role] Your role is now: " + role));
         return 1;
     }
 
@@ -115,9 +86,9 @@ public class RoleCommand {
         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
         String currentRole = getPlayerRole(player);
         if (currentRole != null) {
-            context.getSource().sendMessage(Text.literal("§a[Роль] §fТекущая роль: §e" + currentRole));
+            context.getSource().sendMessage(Text.literal("[Role] Current role: " + currentRole));
         } else {
-            context.getSource().sendMessage(Text.literal("§a[Роль] §fУ вас нет установленной роли."));
+            context.getSource().sendMessage(Text.literal("[Role] You have no role."));
         }
         return 1;
     }
@@ -133,9 +104,9 @@ public class RoleCommand {
         }
 
         if (removedRole != null) {
-            context.getSource().sendMessage(Text.literal("§a[Роль] §fРоль §e" + removedRole + " §fсброшена."));
+            context.getSource().sendMessage(Text.literal("[Role] Role reset: " + removedRole));
         } else {
-            context.getSource().sendMessage(Text.literal("§a[Роль] §fУ вас и так не было роли."));
+            context.getSource().sendMessage(Text.literal("[Role] You had no role."));
         }
         return 1;
     }
@@ -145,18 +116,17 @@ public class RoleCommand {
     }
 
     public static String getPlayerRole(UUID playerUuid) {
-        String role = PLAYER_ROLES.get(playerUuid);
-        if (role != null) {
-            return role;
-        }
-        role = getAutoRoleForUUID(playerUuid);
-        if (role != null) {
-            PLAYER_ROLES.put(playerUuid, role);
-        }
-        return role;
+        return playerUuid == null ? null : PLAYER_ROLES.get(playerUuid);
     }
 
     public static void forceSetRoleForUUID(UUID playerUuid, String role) {
-        PLAYER_ROLES.put(playerUuid, role);
+        if (playerUuid == null) {
+            return;
+        }
+        if (role == null || role.isBlank()) {
+            PLAYER_ROLES.remove(playerUuid);
+        } else {
+            PLAYER_ROLES.put(playerUuid, role);
+        }
     }
 }

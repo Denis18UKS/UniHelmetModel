@@ -68,6 +68,7 @@
   "key.atm.ghost_ability_3": "Способность призрака 3",
   "key.atm.ghost_ability_4": "Способность призрака 4",
   "key.atm.ghost_ability_5": "Способность призрака 5",
+  "key.atm.ghost_materialize": "Материализация призрака",
 
   "ghost_type.atm.drowned": "Утопленник",
   "ghost_type.atm.drowned.desc": "Рождён смертью в воде. Управляет влагой и холодом.",

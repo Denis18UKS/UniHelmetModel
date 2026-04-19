@@ -1,6 +1,5 @@
 package com.z_mods.atm.story;
 
-import com.z_mods.atm.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.server.command.ServerCommandSource;
@@ -339,16 +338,6 @@ public final class CutsceneDirector {
         }
 
         if (!("\u0434\u0430".equals(text) || "yes".equals(text))) {
-            return;
-        }
-
-        String role = RoleCommand.getPlayerRole(sender);
-        boolean isUnikrol = role != null
-                && ("Unikrol".equalsIgnoreCase(role.trim())
-                || "unikrol".equalsIgnoreCase(role.trim())
-                || "unikroll".equalsIgnoreCase(role.trim()));
-        if (!isUnikrol) {
-            send(world, "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РћС‚РІРµС‚ \"РґР°\" РјРѕР¶РµС‚ РґР°С‚СЊ С‚РѕР»СЊРєРѕ Р®РЅРё");
             return;
         }
 

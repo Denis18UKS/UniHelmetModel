@@ -1,6 +1,5 @@
 package com.z_mods.atm.story;
 
-import com.z_mods.atm.command.RoleCommand;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -111,11 +110,6 @@ public final class VillageSalonStoryController {
         if (!(isYes(normalized) || "\u0434\u0430".equals(normalized))) {
             return;
         }
-        String role = RoleCommand.getPlayerRole(sender);
-        if (!isUnikrolRole(role)) {
-            StoryUtils.broadcast(sender.getServerWorld(), "Р¤СЂРµРґ", StoryUtils.COLOR_FRED, "РћС‚РІРµС‚ \"РґР°\" РјРѕР¶РµС‚ РґР°С‚СЊ С‚РѕР»СЊРєРѕ Р®РЅРё");
-            return;
-        }
         fredApprovedPlayer = sender.getUuid();
         onFredAccepted(sender.getServerWorld());
     }
@@ -126,14 +120,6 @@ public final class VillageSalonStoryController {
 
     private static boolean isNo(String text) {
         return "РЅРµС‚".equals(text) || "no".equals(text);
-    }
-
-    private static boolean isUnikrolRole(String role) {
-        if (role == null) {
-            return false;
-        }
-        String normalized = role.trim();
-        return "Unikrol".equalsIgnoreCase(normalized) || "unikrol".equalsIgnoreCase(normalized);
     }
 
     private static void tick(MinecraftServer server) {

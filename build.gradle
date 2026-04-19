@@ -57,6 +57,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
+    it.options.incremental = false
 }
 
 java {
@@ -113,4 +114,8 @@ tasks.register("copyBuiltModJar", Copy) {
 
 tasks.named("build") {
     finalizedBy(tasks.named("copyBuiltModJar"))
+}
+
+tasks.named("runClient") {
+    dependsOn(tasks.named("classes"))
 }

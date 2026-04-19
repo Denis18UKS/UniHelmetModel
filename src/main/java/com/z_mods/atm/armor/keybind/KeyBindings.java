@@ -14,6 +14,7 @@ public class KeyBindings {
     public static KeyBinding ghostAbilityThreeKey;
     public static KeyBinding ghostAbilityFourKey;
     public static KeyBinding ghostAbilityFiveKey;
+    public static KeyBinding ghostMaterializeKey;
     
     public static void register() {
         superJumpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -69,6 +70,13 @@ public class KeyBindings {
             "key.atm.ghost_ability_5",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_B,
+            "category.atm.armor"
+        ));
+
+        ghostMaterializeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.atm.ghost_materialize",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_N,
             "category.atm.armor"
         ));
     }

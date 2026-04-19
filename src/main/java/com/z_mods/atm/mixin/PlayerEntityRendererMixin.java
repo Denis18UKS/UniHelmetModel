@@ -2,15 +2,14 @@ package com.z_mods.atm.mixin;
 
 import com.z_mods.atm.client.sonic.SonicSurfaceClientState;
 import com.z_mods.atm.client.CameraHudClientState;
+import com.z_mods.atm.client.GhostMaterializationClientState;
 import com.z_mods.atm.client.PlayerVisibilityClientState;
-import com.z_mods.atm.skin.SkinManager;
 import com.z_mods.atm.sonic.SonicGravityLogic;
 import com.z_mods.atm.util.RoleStorage;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -18,7 +17,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PlayerEntityRenderer.class)
 public class PlayerEntityRendererMixin {
@@ -36,22 +34,19 @@ public class PlayerEntityRendererMixin {
             ci.cancel();
             return;
         }
+
+        String role = RoleStorage.getPlayerRole(player.getUuid());
+        if ("ghost".equalsIgnoreCase(role) && (client.player == null || player != client.player)
+                && !GhostMaterializationClientState.isMaterialized(player.getUuid())) {
+            ci.cancel();
+            return;
+        }
+
         if (client.player == null || player != client.player) {
             return;
         }
         if (CameraHudClientState.isCameraViewActive()) {
             ci.cancel();
-        }
-    }
-
-    @Inject(method = "getTexture(Lnet/minecraft/client/network/AbstractClientPlayerEntity;)Lnet/minecraft/util/Identifier;", at = @At("HEAD"), cancellable = true)
-    private void onGetTexture(AbstractClientPlayerEntity player, CallbackInfoReturnable<Identifier> cir) {
-        String playerRole = RoleStorage.getPlayerRole(player.getUuid());
-        if (playerRole == null) return;
-
-        Identifier customTexture = SkinManager.getSkinTexture(player.getUuid(), playerRole);
-        if (customTexture != null) {
-            cir.setReturnValue(customTexture);
         }
     }
 

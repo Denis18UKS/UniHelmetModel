@@ -25,8 +25,10 @@ import com.z_mods.atm.init.ModItems;
 import com.z_mods.atm.network.CameraViewModePayload;
 import com.z_mods.atm.network.StoryNextPayload;
 import com.z_mods.atm.network.ActivateGhostAbilityPayload;
+import com.z_mods.atm.network.ActivateGhostMaterializationPayload;
 import com.z_mods.atm.network.GhostPossessionControlPayload;
 import com.z_mods.atm.network.SyncGhostPossessionPayload;
+import com.z_mods.atm.network.SyncGhostMaterializationPayload;
 import com.z_mods.atm.network.SyncGhostPhaseConfigPayload;
 import com.z_mods.atm.network.OpenStoryTriggerEditorPayload;
 import com.z_mods.atm.network.OpenStoryDialogEditorPayload;
@@ -106,7 +108,12 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     boolean wasGhost = "ghost".equalsIgnoreCase(previousRole);
                     boolean isGhost = "ghost".equalsIgnoreCase(payload.role());
                     if (wasGhost != isGhost) {
-                        GhostRoleTransitionState.start(isGhost);
+                        if (isGhost) {
+                            GhostSkinTransitionState.start(payload.playerUuid());
+                        } else {
+                            GhostSkinTransitionState.startReset(payload.playerUuid());
+                            GhostMaterializationClientState.set(payload.playerUuid(), 0);
+                        }
                     }
                 }
             });
@@ -115,9 +122,17 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(SyncSkinPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 if (payload.skinName() == null || payload.skinName().isEmpty()) {
+                    if ("ghost_women".equals(SkinManager.getPlayerSkin(payload.playerUuid()))
+                            || "ghost".equalsIgnoreCase(RoleStorage.getPlayerRole(payload.playerUuid()))) {
+                        GhostSkinTransitionState.startReset(payload.playerUuid());
+                    }
                     SkinManager.resetPlayerSkin(payload.playerUuid());
                 } else {
                     SkinManager.setPlayerSkin(payload.playerUuid(), payload.skinName());
+                    if ("ghost_women".equals(payload.skinName())
+                            && "ghost".equalsIgnoreCase(RoleStorage.getPlayerRole(payload.playerUuid()))) {
+                        GhostSkinTransitionState.start(payload.playerUuid());
+                    }
                 }
             });
         });
@@ -225,6 +240,11 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
                     payload.ticksLeft()));
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(SyncGhostMaterializationPayload.ID, (payload, context) -> {
+            context.client().execute(() ->
+                    GhostMaterializationClientState.set(payload.playerUuid(), payload.ticksLeft()));
+        });
+
         ClientPlayNetworking.registerGlobalReceiver(SyncGhostPhaseConfigPayload.ID, (payload, context) -> {
             context.client().execute(() -> GhostPhaseRules.replaceAll(
                     payload.data().isBlank() ? java.util.Set.of() : java.util.Set.of(payload.data().split("\\n"))));
@@ -307,7 +327,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SonicSurfaceClientState.tick(client);
             StartTransitionClientState.tick();
-            GhostRoleTransitionState.tick();
             if (client.player == null)
                 return;
 
@@ -331,6 +350,13 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
             }
             while (KeyBindings.ghostAbilityFiveKey.wasPressed()) {
                 triggerGhostAbility(4);
+            }
+
+            while (KeyBindings.ghostMaterializeKey.wasPressed()) {
+                if (client.currentScreen == null && isGhostPlayer(client.player)
+                        && ClientPlayNetworking.canSend(ActivateGhostMaterializationPayload.ID)) {
+                    ClientPlayNetworking.send(new ActivateGhostMaterializationPayload());
+                }
             }
 
             if (GhostPossessionClientState.isController() && ClientPlayNetworking.canSend(GhostPossessionControlPayload.ID)) {
@@ -391,7 +417,6 @@ public class UniWorkwearModelsClient implements ClientModInitializer {
         RingCourseHudRenderer.register();
         BossFightHudRenderer.register();
         GhostHudRenderer.register();
-        GhostRoleTransitionHud.register();
         com.z_mods.atm.client.sonic.LoopCurveDebugRenderer.register();
     }
 
